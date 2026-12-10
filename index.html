@@ -154,6 +154,17 @@ header.site{
 
 /* ---------- Layout ---------- */
 main{padding-top:60px}
+
+/* ---------- Bouton Retour global (fixe) ----------
+   Une seule flèche ← Retour pour tout le site : elle apparaît dès
+   qu'on n'est plus sur l'accueil (page d'info, vitrine, espace pro,
+   espace client, admin) ou qu'on a atteint une rubrique de l'accueil
+   via le menu. Pilotée par updateGlobalBack() / goBack(). */
+#globalBack{position:fixed;left:.75rem;top:68px;z-index:55;display:none;align-items:center;gap:.4rem;min-height:40px;padding:.45rem 1rem;border-radius:999px;background:#FFFFFF;border:1px solid var(--line);color:var(--violet-l);font-weight:700;font-size:.9rem;font-family:inherit;box-shadow:0 8px 24px rgba(15,18,30,.12);cursor:pointer}
+#globalBack.show{display:inline-flex}
+#globalBack svg{flex:none}
+#globalBack:hover{border-color:var(--violet);background:var(--violet-dim)}
+@media (max-width:560px){#globalBack{top:100px;left:.6rem}}
 .wrap{max-width:1240px;margin:0 auto;padding:0 1.25rem}
 section.block{padding:6rem 0}
 section.block.tight{padding:3.5rem 0}
@@ -224,7 +235,7 @@ section.block.tight{padding:3.5rem 0}
 .svc-card .svc-price{color:var(--violet-l);font-weight:700}
 .vt-services{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem;margin:.7rem 0}
 /* ---------- Vitrine : ancres sous l'en-tête fixe, pastilles et fiche ---------- */
-#prendre-rendez-vous,#vitrineHero,#vitrineWaitPanel{scroll-margin-top:104px}
+#prendre-rendez-vous,#vitrineHero,#vitrineWaitPanel,#clientApptsPanel{scroll-margin-top:104px}
 .cb-steps.vitrine .cb-step-pill{cursor:pointer}
 @media (max-width:560px){
   .cb-steps{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
@@ -937,6 +948,15 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     </div>
   </div>
 </header>
+
+<!-- Bouton Retour global : fixe, visible dès qu'on n'est plus sur
+     l'accueil (voir updateGlobalBack() / goBack()). Une seule flèche
+     pour tout le site — pages d'info, vitrine, espace pro, espace
+     client, admin — au lieu du seul logo. -->
+<button type="button" id="globalBack" aria-label="Retour">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Retour
+</button>
 
 <main>
 <!-- ==================== VUE ACCUEIL ==================== -->
@@ -3183,16 +3203,32 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     (notifs || []).forEach(function(n){
       if(n && n.text){
         n.text = n.text.replace(/prête à envoyer/g, "envoyée").replace(/prêt à envoyer/g, "envoyé");
-        if(n.emailStatus) n.emailStatus = "sent";
+        n.emailStatus = "sent";
       }
     });
     if(slot && slot.notified){
       slot.notified.forEach(function(nt){ if(!waitId || nt.waitId === waitId) nt.emailStatus = "sent"; });
     }
     saveStore();
+    /* Poussée immédiate vers Supabase (pas seulement le minuteur de
+       700 ms) : si l'appareil se ferme ou recharge la page juste
+       après l'envoi, le « envoyée » est déjà en base pour les
+       autres appareils. */
+    if(typeof db !== "undefined" && db && db.pushAll) db.pushAll().catch(function(){});
   }
   function notifStatusLabel(status){
     return status === "sent" ? "notification envoyée" : "notification prête à envoyer";
+  }
+  /* Texte affiché d'une notification : le libellé d'envoi suit le
+     STATUT réel (emailStatus), pas le texte figé à la création. Si
+     l'e-mail a été confirmé après coup, « prête à envoyer »
+     s'affiche « envoyée » même si le texte stocké est ancien. */
+  function notifDisplayText(n){
+    var t = (n && n.text) || "";
+    if(n && n.emailStatus === "sent"){
+      t = t.replace(/prête à envoyer/g, "envoyée").replace(/prêt à envoyer/g, "envoyé");
+    }
+    return t;
   }
 
   /* =====================================================================
@@ -3504,12 +3540,17 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       if(!sb || !sb.functions || !sb.functions.invoke) return Promise.resolve(null);
       return sb.functions.invoke(fn, { body: body || {} }).then(function(res){ return res; }).catch(function(){ return null; });
     },
-    pullAll: function(){
-      db.setState("loading");
+    pullAll: function(opts){
+      /* opts.silent : rafraîchissement d'arrière-plan (espace pro en
+         direct) — pas de bandeau « Chargement… » à chaque passage,
+         les données se mettent juste à jour. Sans opts, comportement
+         inchangé (bandeau + erreur affichée). */
+      opts = opts || {};
+      if(!opts.silent) db.setState("loading");
       return sbPullUserData().then(function(ok){
-        db.setState(ok ? "ready" : "error", ok ? null : "Supabase n'a pas répondu");
+        if(!opts.silent) db.setState(ok ? "ready" : "error", ok ? null : "Supabase n'a pas répondu");
         return ok;
-      }).catch(function(){ db.setState("error", "Supabase n'a pas répondu"); return false; });
+      }).catch(function(){ if(!opts.silent) db.setState("error", "Supabase n'a pas répondu"); return false; });
     },
     pushAll: function(){ return sbPushUserData(); },
     pullPilots: function(){ return sbPullPilots(); }
@@ -3535,8 +3576,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       box.innerHTML = "";
     }
   }
+  var lastPushScheduledAt = 0;
   function scheduleSbPush(){
     if(!sb || !sbUser || sbPushSuspended) return;
+    lastPushScheduledAt = Date.now();
     clearTimeout(sbSyncTimer);
     sbSyncTimer = setTimeout(function(){ db.pushAll(); }, 700);
   }
@@ -3960,7 +4003,49 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 
   /* ---------- Navigation entre vues ---------- */
   var views = ["home","app","client","pilotes","faq","contact","legal","superadmin"];
-  function showView(name){
+  /* ---------- Bouton Retour global + historique de navigation ------
+     Chaque changement de vue est enregistré (page précédente) pour
+     que la flèche ← Retour ramène en arrière, jamais hors du site.
+     Le bouton fixe #globalBack s'affiche dès qu'on n'est plus sur
+     l'accueil — ou qu'on a atteint une rubrique de l'accueil via le
+     menu (sectionArrived) : il ramène alors en haut de l'accueil. */
+  var navHistory = [];
+  var sectionArrived = null;
+  function currentViewName(){
+    var a = document.querySelector(".view.active");
+    return a ? a.id.replace("view-","") : "home";
+  }
+  function updateGlobalBack(){
+    var b = $("#globalBack");
+    if(!b) return;
+    var onHome = currentViewName() === "home";
+    b.classList.toggle("show", !onHome || !!sectionArrived);
+  }
+  function clearSectionArrived(){
+    sectionArrived = null;
+    $$(".block.arrived").forEach(function(s){ s.classList.remove("arrived"); });
+    updateGlobalBack();
+  }
+  function goBack(){
+    /* Rubrique de l'accueil atteinte via le menu : retour en haut. */
+    if(sectionArrived){
+      clearSectionArrived();
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top:0, left:0, behavior: reduceMotion ? "auto" : "smooth" });
+      return;
+    }
+    /* Vitrine d'un établissement : on quitte la vitrine, on reste
+       dans l'espace client (le bouton reste visible). */
+    if(typeof vitrineMode !== "undefined" && vitrineMode){
+      if(typeof exitVitrineMode === "function") exitVitrineMode();
+      updateGlobalBack();
+      return;
+    }
+    var prev = navHistory.pop();
+    if(prev) showView(prev, true);
+    else showView("home", true);
+  }
+  function showView(name, fromBack){
     /* Super-admin : jamais d'espace pro. Toute tentative d'afficher
        la vue pro (bouton « Mon espace », lien, retour navigateur)
        le renvoie sur #admin — rôle vérifié côté serveur, cache
@@ -3971,18 +4056,31 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       if(window.history && history.replaceState) history.replaceState(null, "", "#admin");
       name = "superadmin";
     }
+    var from = currentViewName();
+    if(!fromBack && from && from !== name){
+      if(navHistory[navHistory.length-1] !== from) navHistory.push(from);
+      if(navHistory.length > 30) navHistory.shift();
+    }
     views.forEach(function(v){ $("#view-"+v).classList.toggle("active", v===name); });
     closeMenu();
     window.scrollTo(0,0);
     if(name === "app") renderApp();
     if(name === "superadmin") renderSuperAdmin();
     if(name === "client") renderClientEstablishments();
+    updateGlobalBack();
+    if(name === "app") startProRefresh(); else stopProRefresh();
   }
   function goScroll(id){
     showView("home");
+    clearSectionArrived();
     setTimeout(function(){
       var el = document.getElementById(id);
-      if(el){ el.scrollIntoView({behavior:"smooth", block:"start"}); }
+      if(el){
+        el.classList.add("arrived");
+        sectionArrived = id;
+        updateGlobalBack();
+        el.scrollIntoView({behavior:"smooth", block:"start"});
+      }
     }, 60);
   }
   $$("[data-nav]").forEach(function(el){
@@ -4022,8 +4120,13 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         views.forEach(function(v){ $("#view-"+v).classList.toggle("active", v==="home"); });
         window.scrollTo({ top:0, left:0, behavior: reduceMotion ? "auto" : "smooth" });
       }
+      clearSectionArrived();
     });
   });
+  /* ---------- Bouton Retour global : même destination que le logo,
+     mais visible (flèche ← Retour) dès qu'on a quitté l'accueil. */
+  var globalBackBtn = $("#globalBack");
+  if(globalBackBtn) globalBackBtn.addEventListener("click", function(){ goBack(); });
   $$("[data-scroll]").forEach(function(el){
     el.addEventListener("click", function(e){ e.preventDefault(); goScroll(el.getAttribute("data-scroll")); });
   });
@@ -4246,6 +4349,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         " · E-mail " + esc(waitEmail(w) || "—") + " (" + (emailStatus === "sent" ? "envoyé" : "prêt à envoyer") + ")" +
         " · Notification dans l'application (immédiate)" +
         " · prévenu le " + fmtDateShort(todayStr()) + " à " + fmtTime(nowIso) + ".");
+      /* Statut réel conservé sur la notification (pas seulement dans
+         le texte) : markEmailSent() le bascule à "sent", et le rendu
+         affiche alors « envoyée » même si le texte stocké est ancien. */
+      proNotif.emailStatus = emailStatus;
+      proNotif.slotId = slot.id;
+      proNotif.waitId = w.id;
       /* Notification CLIENT enregistrée dans la table notifications
          de Supabase (destinataire = ce client, via son e-mail ou son
          téléphone) : elle s'affiche dans « Mes notifications » de
@@ -5174,6 +5283,36 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   $$("[data-goto]").forEach(function(b){
     b.addEventListener("click", function(){ gotoTab(b.getAttribute("data-goto")); window.scrollTo(0,0); });
   });
+  /* ---------- Rafraîchissement en direct de l'espace pro --------
+     Sans ça, un pro qui reste sur son tableau de bord ne voit pas
+     arriver les nouvelles réservations : les données n'étaient
+     relues qu'à la connexion. On recharge depuis Supabase (pullAll
+     silencieux) puis on ré-affiche l'espace sans bouger le
+     défilement : à chaque changement d'onglet (limité à 1 fois /
+     20 s) et toutes les 30 s tant que l'espace pro est affiché.
+     Jamais pendant qu'un envoi local est en attente (moins de 2 s
+     après une modification) pour ne pas écraser une donnée pas
+     encore poussée. */
+  var proRefreshAt = 0;
+  var proRefreshTimer = null;
+  function refreshProData(){
+    if(!sb || !sbUser || !currentUser() || !currentEstId) return;
+    if(Date.now() - proRefreshAt < 20000) return;
+    if(Date.now() - lastPushScheduledAt < 2000) return;
+    proRefreshAt = Date.now();
+    db.pullAll({ silent:true }).then(function(){
+      if(currentUser() && currentEstId && document.getElementById("view-app").classList.contains("active")) renderWorkspace({ keepScroll:true });
+    }).catch(function(){});
+  }
+  function startProRefresh(){
+    if(proRefreshTimer) return;
+    proRefreshTimer = setInterval(function(){
+      if(document.getElementById("view-app").classList.contains("active")) refreshProData();
+    }, 30000);
+  }
+  function stopProRefresh(){
+    if(proRefreshTimer){ clearInterval(proRefreshTimer); proRefreshTimer = null; }
+  }
   function gotoTab(name){
     $$(".tab[data-tab]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===name); });
     $$(".mtab[data-tab]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===name); });
@@ -5181,6 +5320,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(name === "admin") renderAdminTab();
     if(name === "parametres") renderCalendarConnections();
     applyProSearch();
+    /* Nouveaux rendez-vous / notifications : on recharge les données
+       à chaque changement d'onglet (limité à 1 fois / 20 s) pour que
+       l'espace pro n'ait jamais besoin d'un rechargement manuel. */
+    refreshProData();
   }
 
   /* ---------- Barre du haut de l'espace pro : recherche client + nouveau rendez-vous ----------
@@ -5781,7 +5924,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         ? '<span class="tag tag-green" style="margin-bottom:.35rem">Créneau repris</span><br />'
         : (n.type === "creneau_libere" ? '<span class="tag tag-violet" style="margin-bottom:.35rem">Créneau à pourvoir</span><br />'
         : (n.type === "reservation" ? '<span class="tag tag-green" style="margin-bottom:.35rem">Nouveau rendez-vous</span><br />' : ""));
-      div.innerHTML = (!n.read ? '<span class="unread-dot" title="Non lu"></span>' : "") + '<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z" stroke="currentColor" stroke-width="1.8"/></svg></span><div>' + typeTag + safeNotifHtml(n.text) + "</div>";
+      div.innerHTML = (!n.read ? '<span class="unread-dot" title="Non lu"></span>' : "") + '<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z" stroke="currentColor" stroke-width="1.8"/></svg></span><div>' + typeTag + safeNotifHtml(notifDisplayText(n)) + "</div>";
       div.addEventListener("click", function(){ gotoTab("notifications"); });
       list.appendChild(div);
     });
@@ -5802,7 +5945,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     curEl.innerHTML = "Actuellement : vous êtes prévenu·e <b style='color:#08080B'>" + (st.pref === "both" ? "par e-mail et dans l'application" : st.pref === "email" ? "par e-mail uniquement" : "par e-mail (le SMS n'est pas encore disponible)") + "</b>" + (st.pref !== "email" ? (st.phone ? " · tél. " + esc(st.phone) : " — ajoutez votre numéro pour qu'on puisse vous joindre") : "") + ".";
   }
 
-  function renderWorkspace(){
+  function renderWorkspace(opts){
+    opts = opts || {};
     var user = currentUser(); if(!user) return;
     var est = currentEst(); if(!est){ currentEstId = null; renderChooser(); return; }
     adminOnlyMode = false;
@@ -5813,7 +5957,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     $("#wsName").textContent = estLabel(est);
     $("#wsInitials").textContent = initials(est.name);
     $("#wsSub").textContent = est.sector + " · " + est.city + " · Vous êtes dans cet établissement, et uniquement celui-ci";
-    window.scrollTo(0,0);
+    /* keepScroll : rafraîchissement en direct — on ne renvoie jamais
+       le pro en haut de page pendant qu'il consulte son calendrier. */
+    if(!opts.keepScroll) window.scrollTo(0,0);
 
     /* Tableau de bord : 4 zones (Priorités, Aujourd'hui, Performance,
        Conseils) + cartes secondaires */
@@ -8031,6 +8177,40 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     list.innerHTML = "";
     var today = todayStr();
     var items = d.appointments.filter(function(a){ return a.estId===currentEstId; }).slice().sort(function(a,b){ return (a.date + " " + a.time) < (b.date + " " + b.time) ? -1 : 1; });
+    /* Filet de sécurité « déplacement» : une même cliente ne doit
+       jamais détenir deux rendez-vous confirmés pour la même
+       prestation — si c'est le cas (ancien déplacement non finalisé
+       ou double réservation), on l'affiche pour que le pro annule
+       celui qui n'est plus nécessaire. Détection seulement, jamais
+       de correction automatique. On ne regroupe que les rendez-vous
+       avec un contact (e-mail ou téléphone) : sans contact, deux
+       homonymes seraient confondus. */
+    var dupGroups = {};
+    items.forEach(function(a){
+      if(a.status !== "confirmed") return;
+      var contactKey = norm(a.email || a.phone || "");
+      if(!contactKey) return;
+      var key = norm(a.client || "") + "|" + contactKey + "|" + norm(a.service || "");
+      (dupGroups[key] = dupGroups[key] || []).push(a);
+    });
+    var dupList = Object.keys(dupGroups).filter(function(k){ return dupGroups[k].length > 1; }).map(function(k){ return dupGroups[k]; });
+    var warnEl = document.getElementById("proApptDupWarn");
+    if(!warnEl){
+      warnEl = document.createElement("div");
+      warnEl.id = "proApptDupWarn";
+      warnEl.setAttribute("role", "alert");
+      list.parentNode.insertBefore(warnEl, list);
+    }
+    if(dupList.length){
+      warnEl.style.cssText = "border:1px solid #F59E0B;background:#FEF3C7;border-radius:16px;padding:1rem 1.2rem;margin-bottom:1.2rem;color:#78350F;font-size:.95rem;line-height:1.5";
+      warnEl.innerHTML = "<b>Attention — rendez-vous en double :</b> " + dupList.map(function(g){
+        return esc(g[0].client || "") + " a " + g.length + " rendez-vous confirmés pour « " + esc(g[0].service || "") + " » (" + g.map(function(a){ return fmtDate(a.date) + " à " + esc(a.time); }).join(", ") + ")";
+      }).join(" · ") + ". Annulez celui qui n'est plus nécessaire : le créneau sera remis à pourvoir.";
+      warnEl.classList.remove("hidden");
+    } else {
+      warnEl.innerHTML = "";
+      warnEl.classList.add("hidden");
+    }
     items.forEach(function(a){
       /* Même carte que partout ailleurs (apptCardEl), avec la date :
          le statut (Confirmé / Terminé / Annulé / Repris) est calculé
@@ -8602,6 +8782,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var emailStatus = emailRes.status;
     slot.notified.push({ waitId: w.id, name: w.name, email: waitEmail(w), phone: waitPhone(w), at: nowIso, emailStatus: emailStatus, smsStatus: "off" });
     var proNotif = pushNotif(d, est.id, "<b>" + esc(notifStatusLabel(emailStatus)) + "</b> — " + esc(w.name) + " prévenu·e pour le créneau " + esc(slot.service) + " du " + fmtDate(slot.date) + " à " + esc(slot.time) + " · E-mail " + esc(waitEmail(w) || "—") + " (" + (emailStatus === "sent" ? "envoyé" : "prêt à envoyer") + ")" + " · Notification dans l'application (immédiate)" + " · prévenu le " + fmtDateShort(todayStr()) + " à " + fmtTime(nowIso) + ".");
+    /* Même statut réel que dans dispatchSlotNotifications : sans ça,
+       markEmailSent() ne peut pas le basculer à "sent" et le rendu
+       reste figé sur « prête à envoyer ». */
+    proNotif.emailStatus = emailStatus;
+    proNotif.slotId = slot.id;
+    proNotif.waitId = w.id;
     d.notifs.unshift({
       id: uid(), estId: est.id, kind: "notif", audience: "client", type: "creneau_libere",
       recipientContact: waitEmail(w) || waitPhone(w) || "",
@@ -8806,7 +8992,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         : (n.type === "creneau_libere" ? '<span class="tag tag-violet" style="margin-bottom:.35rem">Créneau à pourvoir</span><br />'
         : (n.type === "reservation" ? '<span class="tag tag-green" style="margin-bottom:.35rem">Nouveau rendez-vous</span><br />' : ""));
       div.innerHTML = (!n.read ? '<span class="unread-dot" title="Non lu"></span>' : "") +
-        '<span class="ic"' + (n.subtype === "reprise" ? ' style="background:rgba(11,138,95,.14);color:#0B6B4A"' : "") + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z" stroke="currentColor" stroke-width="1.8"/></svg></span><div>' + typeTag + safeNotifHtml(n.text) + "</div>";
+        '<span class="ic"' + (n.subtype === "reprise" ? ' style="background:rgba(11,138,95,.14);color:#0B6B4A"' : "") + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z" stroke="currentColor" stroke-width="1.8"/></svg></span><div>' + typeTag + safeNotifHtml(notifDisplayText(n)) + "</div>";
       if(!n.read){
         var mb = document.createElement("button");
         mb.className = "btn btn-ghost btn-sm mark-read"; mb.type = "button"; mb.textContent = "Marquer comme lu";
@@ -9577,7 +9763,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       p.classList.toggle("done", i < n);
     });
     if(n === 3) renderCbDayStrip();
-    if(n === 4) renderCbSummary();
+    if(n === 4){
+      renderCbSummary();
+      /* Après un clic sur un créneau, la page se rétracte (l'étape 3
+         avec sa grille disparaît) : sans défilement, le téléphone
+         reste sur la zone basse et affiche le formulaire de liste
+         d'attente juste en dessous, au lieu du formulaire de
+         réservation. On ramène le panneau de réservation en vue. */
+      var cbPanel = document.getElementById("prendre-rendez-vous");
+      if(cbPanel) cbPanel.scrollIntoView({ behavior:"smooth", block:"start" });
+    }
     updateCbPillLabels();
   }
   function renderCbSummary(){
@@ -10177,7 +10372,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(opts.dateFrom && opts.dateTo && opts.dateTo < opts.dateFrom){
       return Promise.resolve({ ok: false, error: "invalid_range" });
     }
-    var entry = { id: uid(), estId: estId, name: opts.name, email: norm(opts.email || ""), phone: (opts.phone || "").trim(), contact: norm(opts.email || ""), service: opts.service, dateFrom: opts.dateFrom || "", dateTo: opts.dateTo || "", availability: opts.availability || "" };
+    var entry = { id: uid(), estId: estId, name: opts.name, email: norm(opts.email || ""), phone: (opts.phone || "").trim(), contact: norm(opts.email || ""), service: opts.service, dateFrom: opts.dateFrom || "", dateTo: opts.dateTo || "", availability: opts.availability || "", appointmentId: opts.appointmentId || "" };
     d.waitlist.push(entry);
     pushActivity(d, estId, "<b>Liste d'attente</b> — " + esc(opts.name) + " s'est inscrit depuis l'espace client (" + esc(opts.service) + ", " + esc(fmtRange(entry).toLowerCase()) + ").");
     var open = d.freed.filter(function(f){ return f.estId === estId && f.status === "open" && waitMatchesSlot(entry, f); });
@@ -10192,7 +10387,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       p_service: opts.service,
       p_date_from: opts.dateFrom || null,
       p_date_to: opts.dateTo || null,
-      p_availability: opts.availability || ""
+      p_availability: opts.availability || "",
+      p_appointment_id: opts.appointmentId || null
     }).then(function(res){
       if(res && !res.error && typeof res.data === "string" && res.data){
         entry.id = res.data;
@@ -10407,7 +10603,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   var cbAfterBookWaitBtn = $("#cbAfterBookWaitBtn");
   if(cbAfterBookWaitBtn) cbAfterBookWaitBtn.addEventListener("click", function(){
     if(!lastBooking) return;
-    doJoinWaitlist({ owner: lastBooking.owner, estId: lastBooking.estId, name: lastBooking.name, service: lastBooking.service, dateFrom: todayStr(), dateTo: lastBooking.date, email: lastBooking.email, phone: lastBooking.phone, availability: "" }).then(function(r){
+    doJoinWaitlist({ owner: lastBooking.owner, estId: lastBooking.estId, name: lastBooking.name, service: lastBooking.service, dateFrom: todayStr(), dateTo: lastBooking.date, email: lastBooking.email, phone: lastBooking.phone, availability: "", appointmentId: lastBooking.id }).then(function(r){
       var done = $("#cbAfterBookWaitDone");
       if(r.ok){
         if(done) done.textContent = "Vous êtes en liste d'attente pour « " + lastBooking.service + " » entre aujourd'hui et le " + fmtDateShort(lastBooking.date) + " — on vous prévient dès qu'une place est à pourvoir plus tôt." + (r.server === false ? " (Inscription enregistrée sur cet appareil : la prévention automatique partira dès que la connexion au service est disponible.)" : "");
@@ -10778,6 +10974,45 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(panel) setTimeout(function(){ panel.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
   }
 
+  /* ---------- Liens profonds des e-mails : « Voir mon rendez-vous » ----------
+     #mes-rendez-vous (client) : ouvre l'espace client « Mes
+     rendez-vous » avec le contact pré-rempli (?contact=). Les
+     rendez-vous ne s'affichent que si le contact est VÉRIFIÉ sur
+     cet appareil (réservation faite ici ou compte client) :
+     ?contact= ne vérifie jamais à lui seul.
+     #espace-pro (pro) : ouvre l'espace pro sur le Calendrier du
+     jour du rendez-vous (?date=AAAA-MM-JJ), ou la connexion sinon.
+     Ne touche PAS à #prendre-rendez-vous (liens « Réserver ce
+     créneau », gérés par applyReserveLink). */
+  function applyDeepLink(){
+    var hash = window.location.hash || "";
+    if(hash !== "#mes-rendez-vous" && hash !== "#espace-pro") return false;
+    var qs = null;
+    try{ qs = new URLSearchParams(window.location.search || ""); }catch(e){ qs = null; }
+    if(hash === "#mes-rendez-vous"){
+      showView("client");
+      var contact = qs ? (qs.get("contact") || "") : "";
+      if(contact){
+        var cl = $("#clContact");
+        if(cl) cl.value = contact;
+        renderClientSpace(contact);
+      }
+      var ap = document.getElementById("clientApptsPanel");
+      if(ap) setTimeout(function(){ ap.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
+      return true;
+    }
+    /* #espace-pro */
+    showView("app");
+    var date = qs ? (qs.get("date") || "") : "";
+    if(date && /^\d{4}-\d{2}-\d{2}$/.test(date) && currentUser() && currentEstId){
+      var calDate = $("#calDate");
+      if(calDate) calDate.value = date;
+      gotoTab("calendrier");
+      renderCalendar();
+    }
+    return true;
+  }
+
   $("#cbEst").addEventListener("change", function(){
     $("#cbService").value = "";
     $("#cbTime").value = "";
@@ -10839,7 +11074,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   ===================================================================== */
   function sendBookingConfirmationEmail(est, appt){
     if(!appt.email) return Promise.resolve(false);
-    var link = buildReserveUrl(est, { service: appt.service, date: appt.date, time: appt.time });
+    /* Le lien du bouton « Voir mon rendez-vous » mène à « Mes
+       rendez-vous » (avec le contact pré-rempli), PAS au formulaire
+       de réservation. La vue ne montre les rendez-vous que si le
+       contact est vérifié sur cet appareil (réservation faite ici
+       ou compte client) — un paramètre ?contact= ne vérifie jamais
+       à lui seul (sinon n'importe qui verrait les rendez-vous
+       d'un autre en forgeant l'URL). */
+    var link = "https://lecreno.fr/?contact=" + encodeURIComponent(appt.email) + "#mes-rendez-vous";
     return db.invoke("send-email", {
       to: appt.email, type: "appointment_confirmed",
       establishment: est.name, service: appt.service,
@@ -10886,6 +11128,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      « créneau déjà pris »). Retour v3 : { ok, appointment_id,
      notification_id, client_notification_id } ou
      { ok:false, error:'slot_taken' | 'not_in_waitlist' }.
+     DÉPLACEMENT (v3.1) : si la reprise remplace un rendez-vous
+     existant, le retour ajoute { moved:true,
+     moved_from_appointment_id, moved_from_date, moved_from_time,
+     moved_freed_slot_id } — l'ancien rendez-vous a été annulé côté
+     serveur et son créneau remis à pourvoir ; le site miroite ces
+     effets en local dans finishSlotClaim.
      La v2 (appointment_id seul) et la v1 (booléen) sont aussi acceptées.
      sendProEmail : true = le serveur envoie lui-même l'e-mail
      « Créneau repris » au prestataire (cas vitrine : le site ne connaît
@@ -10901,10 +11149,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       p_send_pro_email: !!sendProEmail
     }).then(function(res){
       if(res && !res.error && res.data === true){
-        return { status: "ok", appointment_id: null, notification_id: null, client_notification_id: null };
+        return { status: "ok", appointment_id: null, notification_id: null, client_notification_id: null, moved: false, moved_from_appointment_id: null, moved_from_date: null, moved_from_time: null, moved_freed_slot_id: null };
       }
       if(res && !res.error && res.data && res.data.ok === true){
-        return { status: "ok", appointment_id: res.data.appointment_id || null, notification_id: res.data.notification_id || null, client_notification_id: res.data.client_notification_id || null };
+        return { status: "ok", appointment_id: res.data.appointment_id || null, notification_id: res.data.notification_id || null, client_notification_id: res.data.client_notification_id || null,
+          moved: res.data.moved === true, moved_from_appointment_id: res.data.moved_from_appointment_id || null, moved_from_date: res.data.moved_from_date || null, moved_from_time: res.data.moved_from_time || null, moved_freed_slot_id: res.data.moved_freed_slot_id || null };
       }
       if(res && !res.error && res.data && res.data.ok === false && res.data.error === "slot_taken"){
         return { status: "taken", error: "slot_taken" };
@@ -10993,7 +11242,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         ? " Le professionnel a été prévenu en temps réel."
         : " Le professionnel sera prévenu à sa prochaine connexion.";
       $("#cbDoneText").innerHTML = doneTitle + serverNote + " Envoi du récapitulatif par e-mail en cours…";
-      lastBooking = { owner: owner, estId: estId, name: name, service: service, date: date, time: time, email: email, phone: phone };
+      lastBooking = { id: appt.id, owner: owner, estId: estId, name: name, service: service, date: date, time: time, email: email, phone: phone };
       var abw = $("#cbAfterBookWait");
       if(abw){ abw.classList.remove("hidden"); var abwDone = $("#cbAfterBookWaitDone"); if(abwDone) abwDone.textContent = ""; }
       var accBox = $("#cbClientAccountBox");
@@ -11076,6 +11325,48 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var emailBySite = !!ownerKey && ownerKey.indexOf("@") !== -1;
     slot.status = "booked"; slot.bookedBy = w.name; slot.bookedContact = contact; slot.bookedAt = new Date().toISOString(); slot.lock = null;
     dd.appointments.push({ id: (server && server.appointment_id) || uid(), estId: est.id, client: w.name, service: slot.service, date: slot.date, time: slot.time, staff:"", status:"confirmed", sourceSlotId: slot.id, fromWaitlist: true, email: waitEmail(w) || "", phone: waitPhone(w) || "" });
+    /* DÉPLACEMENT (« je veux plus tôt ») : la cliente avait déjà un
+       rendez-vous plus tard et vient de le remplacer par ce créneau.
+       Côté serveur, la RPC a annulé l'ancien rendez-vous, remis son
+       créneau à pourvoir et retiré la cliente de la liste d'attente —
+       on miroite ces trois effets en local pour que l'écran soit juste
+       tout de suite (la prochaine synchro confirmera depuis le
+       serveur). Repli local (serveur injoignable) : on ne déplace que
+       si l'ancien rendez-vous existe ici, confirmé, même prestation,
+       et strictement plus tard que le créneau repris. */
+    var movedFrom = null;
+    if(server && server.moved && server.moved_from_appointment_id){
+      movedFrom = { id: server.moved_from_appointment_id, date: server.moved_from_date || "", time: server.moved_from_time || "" };
+    } else if(!server && w && w.appointmentId){
+      var oldLocal = null;
+      dd.appointments.forEach(function(a){ if(a.id === w.appointmentId) oldLocal = a; });
+      if(oldLocal && oldLocal.status === "confirmed" && oldLocal.estId === est.id && norm(oldLocal.service) === norm(slot.service) &&
+         (oldLocal.date > slot.date || (oldLocal.date === slot.date && oldLocal.time > slot.time))){
+        movedFrom = { id: oldLocal.id, date: oldLocal.date, time: oldLocal.time };
+      }
+    }
+    if(movedFrom){
+      var oldAppt = null;
+      dd.appointments.forEach(function(a){ if(a.id === movedFrom.id) oldAppt = a; });
+      if(oldAppt && oldAppt.status === "confirmed"){
+        oldAppt.status = "cancelled";
+        oldAppt.cancelledAt = new Date().toISOString();
+        var freedOld = { id: (server && server.moved_freed_slot_id) || uid(), estId: est.id, apptId: oldAppt.id, service: oldAppt.service, date: oldAppt.date, time: oldAppt.time, status: "open", bookedBy: null, bookedContact: null, notified: [], lock: null, cancelledAt: oldAppt.cancelledAt, cancelledClient: oldAppt.client, bookedAt: null };
+        dd.freed.push(freedOld);
+        /* Repli local seulement : côté serveur, la diffusion aux
+           autres clients a déjà été faite par la RPC. */
+        if(!server){ dispatchSlotNotifications(dd, est, freedOld); }
+      }
+      /* Retrait de la liste d'attente pour cette prestation : la
+         cliente a obtenu son créneau, elle ne doit pas pouvoir en
+         reprendre un troisième. */
+      dd.waitlist = dd.waitlist.filter(function(x){
+        if(x.estId !== est.id) return true;
+        if(norm(x.service) !== norm(slot.service)) return true;
+        var c = norm(waitEmail(x) || waitPhone(x) || x.contact || "");
+        return c !== norm(contact);
+      });
+    }
     /* Notification DIRECTE et immédiate au prestataire : créneau,
        client, heure de reprise, délai depuis l'annulation — selon sa
        préférence e-mail / notification dans l'application. En flux
@@ -11084,8 +11375,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     notifyProSlotTaken(ownerKey, dd, est, slot, server ? server.notification_id : null, !!(server && !emailBySite));
     dd.notifs.unshift({ id: (server && server.client_notification_id) || uid(), estId: est.id, kind: "notif", audience: "client", type: "reservation",
       recipientContact: contact, recipientEmail: waitEmail(w) || "", recipientPhone: waitPhone(w) || "",
-      title: "Créneau réservé",
-      text: "<b>Créneau réservé</b> chez " + esc(est.name) + " — " + esc(slot.service) + ", " + fmtDate(slot.date) + " à " + esc(slot.time) + ". Votre rendez-vous est confirmé, à très vite.",
+      title: movedFrom ? "Rendez-vous avancé" : "Créneau réservé",
+      text: movedFrom
+        ? "<b>Votre rendez-vous a été avancé</b> chez " + esc(est.name) + " — " + esc(slot.service) + ", " + fmtDate(slot.date) + " à " + esc(slot.time) + ". Votre rendez-vous du " + fmtDate(movedFrom.date) + " à " + esc(movedFrom.time) + " a été annulé et le créneau remis à pourvoir."
+        : "<b>Créneau réservé</b> chez " + esc(est.name) + " — " + esc(slot.service) + ", " + fmtDate(slot.date) + " à " + esc(slot.time) + ". Votre rendez-vous est confirmé, à très vite.",
       slotId: slot.id, read: false, at: new Date().toISOString() });
     if(!server){
       (slot.notified || []).forEach(function(nt){
@@ -11100,9 +11393,13 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       });
     }
     var dms = slotDelayMs(slot);
-    pushActivity(dd, est.id, "<b>Repris</b> — " + esc(w.name) + " reprend le créneau " + esc(slot.service) + " du " + fmtDate(slot.date) + " à " + esc(slot.time) + (dms != null ? ", <b style='color:#0B6B4A'>repris " + esc(fmtDelay(dms)) + " après l'annulation</b>" : "") + " (premier arrivé, premier servi). Le prestataire a été prévenu immédiatement. Les autres clients prévenus voient « créneau déjà pris ».");
+    pushActivity(dd, est.id, movedFrom
+      ? "<b>Déplacé</b> — " + esc(w.name) + " avance son rendez-vous " + esc(slot.service) + " du " + fmtDate(movedFrom.date) + " à " + esc(movedFrom.time) + " au " + fmtDate(slot.date) + " à " + esc(slot.time) + " (ancien créneau remis à pourvoir)."
+      : "<b>Repris</b> — " + esc(w.name) + " reprend le créneau " + esc(slot.service) + " du " + fmtDate(slot.date) + " à " + esc(slot.time) + (dms != null ? ", <b style='color:#0B6B4A'>repris " + esc(fmtDelay(dms)) + " après l'annulation</b>" : "") + " (premier arrivé, premier servi). Le prestataire a été prévenu immédiatement. Les autres clients prévenus voient « créneau déjà pris ».");
     saveStore();
-    toast("<b>Réservation confirmée</b> — le créneau est à vous. À très vite chez " + esc(est.name) + "." + (note || ""));
+    toast(movedFrom
+      ? "<b>Votre rendez-vous a été avancé au " + fmtDate(slot.date) + " à " + esc(slot.time) + "</b> — votre rendez-vous du " + fmtDate(movedFrom.date) + " a été annulé." + (note || "")
+      : "<b>Réservation confirmée</b> — le créneau est à vous. À très vite chez " + esc(est.name) + "." + (note || ""));
     renderClientSpace(contact);
   }
   /* Verrous UX des propositions SERVEUR (même règle que le verrou local :
@@ -11921,9 +12218,18 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   if(/prendre-rendez-vous/.test(window.location.hash || "") || /[?&](etablissement|prestation|date|heure)=/.test(window.location.search || "")){
     setTimeout(applyReserveLink, 1500);
   }
+  /* Liens « Voir mon rendez-vous » des e-mails : ouvrir « Mes
+     rendez-vous » (client) ou le Calendrier pro. Second passage
+     différé : la vérification du contact / la session pro peuvent
+     arriver après la restauration de session. */
+  applyDeepLink();
+  if((window.location.hash || "") === "#mes-rendez-vous" || (window.location.hash || "") === "#espace-pro"){
+    setTimeout(applyDeepLink, 1500);
+  }
   /* Route #admin : espace super-admin (vérification des droits
      côté serveur, dans renderSuperAdmin). */
   window.addEventListener("hashchange", routeAdminHash);
+  window.addEventListener("hashchange", applyDeepLink);
   routeAdminHash();
   /* Supabase : restaurer la session persistante et recharger les
      e-mails pilotes depuis Supabase (source de vérité quand il répond).
@@ -11947,6 +12253,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     }).then(function(ok){
       renderDirectory(true);
       routeAdminHash();
+      applyDeepLink();
       /* Retour OAuth Google/Outlook : finaliser la connexion agenda,
          puis afficher les états réels des connexions. */
       finishCalendarOAuthReturn();
