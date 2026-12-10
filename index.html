@@ -466,8 +466,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 .kpi small{color:var(--grey);font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .kpi b{display:block;font-family:"Sora",sans-serif;font-size:1.7rem;color:#08080B;margin-top:.3rem}
 .kpi span{font-size:.83rem;color:var(--grey-2)}
-.kpi{cursor:pointer;text-align:left;font:inherit}
-.kpi:hover{border-color:rgba(128,87,255,.6)}
+.kpi{cursor:default;text-align:left;font:inherit}
+.kpi[data-sa-goto],button.kpi{cursor:pointer}
+.kpi[data-sa-goto]:hover,button.kpi:hover{border-color:rgba(128,87,255,.6)}
 .kpi:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .dash-head{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:baseline;justify-content:space-between;margin-bottom:.7rem}
 .dash-head h3{margin-bottom:0}
@@ -2389,8 +2390,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       <div class="sapane hidden" data-sa="settings">
         <div class="panel">
           <div class="dash-head"><h3>Paramètres de la plateforme</h3></div>
-          <p class="sub"><b style="color:#08080B">Il n'existe pas encore de table de réglages de la plateforme.</b> Les interrupteurs du type « mode maintenance » ou « validation manuelle des prestataires » n'existent donc pas : les afficher serait faire semblant. Les réglages qui existent déjà sont accessibles ici :</p>
-          <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+          <p class="sub" id="saSettingsIntro"><b style="color:#08080B">Il n'existe pas encore de table de réglages de la plateforme.</b> Les interrupteurs du type « mode maintenance » ou « validation manuelle des prestataires » n'existent donc pas : les afficher serait faire semblant. Les réglages qui existent déjà sont accessibles ici :</p>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap" id="saSettingsLinks">
             <button type="button" class="btn btn-primary btn-sm" id="saGoPilotes">Gérer les e-mails pilotes →</button>
             <button type="button" class="btn btn-ghost btn-sm" id="saGoAdmin">Ouvrir le tableau de bord administrateur →</button>
           </div>
@@ -3784,6 +3785,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   /* ---------- Navigation entre vues ---------- */
   var views = ["home","app","client","pilotes","faq","contact","legal","superadmin"];
   function showView(name){
+    /* Super-admin : jamais d'espace pro. Toute tentative d'afficher
+       la vue pro (bouton « Mon espace », lien, retour navigateur)
+       le renvoie sur #admin — rôle vérifié côté serveur, cache
+       saAccessCache, jamais une variable JavaScript. Les autres
+       rôles ne sont pas concernés. La déconnexion n'est pas
+       affectée : elle passe par showView("home"), pas par "app". */
+    if(name === "app" && sbUser && saAccessCache.uid === sbUser.id && saAccessCache.isSuper){
+      if(window.history && history.replaceState) history.replaceState(null, "", "#admin");
+      name = "superadmin";
+    }
     views.forEach(function(v){ $("#view-"+v).classList.toggle("active", v===name); });
     closeMenu();
     window.scrollTo(0,0);
@@ -4626,6 +4637,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   $("#headerLogoutBtn").addEventListener("click", function(){
     window.__lcJustConfirmed = false;
     if(sb && sbUser){ sb.auth.signOut().then(function(){}, function(){}); sbUser = null; }
+    /* Déconnexion : on vide aussi le cache des droits super-admin,
+       sinon un compte pro connecté ensuite sur le même appareil
+       hériterait du rôle en cache. */
+    saAccessCache = { uid: null, role: null, perms: [], isSuper: false, isDelegate: false };
     store.session = null;
     currentEstId = null;
     clearLocalBusinessData();
@@ -4688,6 +4703,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       $("#appChooser").classList.add("hidden");
       $("#appWorkspace").classList.add("hidden");
       if(authMode !== "mfa") setAuthMode("mfa");
+      return;
+    }
+    /* Super-admin : jamais d'espace pro, même si renderApp() est
+       appelé directement (connexion, confirmation de compte) —
+       on le renvoie sur #admin. Garde placée après les retours
+       récupération / MFA : un super-admin en réinitialisation de
+       mot de passe doit voir son formulaire, pas #admin. */
+    if(sbUser && saAccessCache.uid === sbUser.id && saAccessCache.isSuper){
+      if(window.history && history.replaceState) history.replaceState(null, "", "#admin");
+      showView("superadmin");
       return;
     }
     var user = currentUser();
@@ -5748,16 +5773,24 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var end = new Date();
     var start = new Date(); start.setDate(start.getDate() - (adminPeriod - 1));
     $("#adminSub").textContent = "Du " + fmtDateShort(dateStrOf(start)) + " au " + fmtDateShort(dateStrOf(end)) + " · chiffres réels de toute la plateforme, sur la période choisie.";
+    /* Cartes cliquables (même règle que la super-administration) :
+       chaque carte ouvre la rubrique #admin correspondante — les
+       droits sont vérifiés côté serveur au clic (saKpiNav). */
     var kpis = [
-      { label: "Comptes", val: String(s.nb_comptes || 0), sub: (s.nb_comptes_sans_etablissement || 0) + " sans établissement" },
-      { label: "Établissements", val: String(s.nb_etablissements || 0), sub: (s.nb_pilotes || 0) + " e-mails pilotes autorisés" },
-      { label: "Rendez-vous (" + adminPeriod + " j)", val: String(s.nb_rdv || 0), sub: (s.nb_annules || 0) + " annulés sur la période" },
-      { label: "Taux de reprise", val: (s.taux_reprise == null ? "—" : s.taux_reprise + " %"), sub: (s.nb_repris || 0) + " repris · délai moyen " + (s.delai_moyen_min == null ? "—" : s.delai_moyen_min + " min") }
+      { label: "Comptes", val: String(s.nb_comptes || 0), sub: (s.nb_comptes_sans_etablissement || 0) + " sans établissement", goto: "pros", dest: "Professionnels" },
+      { label: "Établissements", val: String(s.nb_etablissements || 0), sub: (s.nb_pilotes || 0) + " e-mails pilotes autorisés", goto: "ests", dest: "Établissements" },
+      { label: "Rendez-vous (" + adminPeriod + " j)", val: String(s.nb_rdv || 0), sub: (s.nb_annules || 0) + " annulés sur la période", goto: "rdv", dest: "Rendez-vous" },
+      { label: "Taux de reprise", val: (s.taux_reprise == null ? "—" : s.taux_reprise + " %"), sub: (s.nb_repris || 0) + " repris · délai moyen " + (s.delai_moyen_min == null ? "—" : s.delai_moyen_min + " min"), goto: "waitlist", dest: "Liste d'attente" }
     ];
     box.innerHTML = "";
     kpis.forEach(function(k){
       var div = document.createElement("div");
       div.className = "kpi";
+      div.setAttribute("data-sa-goto", k.goto);
+      div.setAttribute("role", "button");
+      div.setAttribute("tabindex", "0");
+      div.setAttribute("title", "Voir la rubrique « " + k.dest + " »");
+      div.setAttribute("aria-label", k.label + " — voir la rubrique " + k.dest);
       div.innerHTML = "<small>" + esc(k.label) + "</small><b>" + esc(k.val) + "</b><span>" + esc(k.sub) + "</span>";
       box.appendChild(div);
     });
@@ -6093,9 +6126,34 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       }
       loading.classList.add("hidden"); denied.classList.add("hidden"); body.classList.remove("hidden");
       $("#saHeadSub").textContent = "Connecté : " + (sbUser.email || "") + (acc.isSuper ? " · Super-administrateur" : " · Délégué (" + acc.perms.map(function(p){ return SA_PERM_LABELS[p] || p; }).join(", ") + ")");
+      /* L'en-tête doit refléter la connexion (bouton « Se
+         déconnecter ») : renderApp() n'est pas appelé pour le
+         super-admin, qui atterrit directement ici. */
+      if(typeof refreshHeaderAuth === "function") refreshHeaderAuth();
+      /* Super-admin : uniquement l'administration — aucun retour
+         vers l'espace pro. Le bouton « Retour à mon espace pro »
+         et les liens vers les onglets pro (Paramètres) sont
+         masqués ; les délégués les gardent, ils sont aussi des
+         professionnels. */
+      var saBack = $("#saBackBtn");
+      if(saBack) saBack.classList.toggle("hidden", acc.isSuper);
+      var saLinks = $("#saSettingsLinks");
+      if(saLinks) saLinks.classList.toggle("hidden", acc.isSuper);
+      var saIntro = $("#saSettingsIntro");
+      if(saIntro){
+        if(acc.isSuper){
+          if(!saIntro.getAttribute("data-orig")) saIntro.setAttribute("data-orig", saIntro.innerHTML);
+          saIntro.innerHTML = "<b style=\"color:#08080B\">Il n'existe pas encore de table de réglages de la plateforme.</b> Les interrupteurs du type « mode maintenance » ou « validation manuelle des prestataires » n'existent donc pas : les afficher serait faire semblant.";
+        } else if(saIntro.getAttribute("data-orig")) saIntro.innerHTML = saIntro.getAttribute("data-orig");
+      }
       saBuildNav();
       var first = saAllowedSections()[0];
-      if(first) saGoto(first.key);
+      /* Rubrique demandée depuis le tableau admin de l'espace pro
+         (carte chiffre cliquable) : on y va si le rôle y a droit,
+         sinon la première rubrique autorisée. */
+      var pending = window.__lcSaPendingSection; window.__lcSaPendingSection = null;
+      if(pending && saAllowedSections().some(function(s){ return s.key === pending; })) saGoto(pending);
+      else if(first) saGoto(first.key);
     });
   }
 
@@ -6143,7 +6201,17 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     return { labels: labels, values: buckets };
   }
 
-  function saKpi(label, val, sub){
+  /* Carte chiffre : cliquable uniquement si une rubrique cible est
+     donnée (data-sa-goto) — sinon, simple carte d'information, sans
+     apparence cliquable (le CSS ne met le pointeur que sur
+     [data-sa-goto]). Le libellé de la rubrique cible sert de titre
+     et d'aria-label, pour que le clic ne soit jamais une surprise. */
+  function saKpi(label, val, sub, target){
+    if(target){
+      var sec = SA_SECTIONS.filter(function(s){ return s.key === target; })[0];
+      var dest = sec ? sec.label : target;
+      return '<div class="kpi" data-sa-goto="' + esc(target) + '" role="button" tabindex="0" title="Voir la rubrique « ' + esc(dest) + ' »" aria-label="' + esc(label) + ' — voir la rubrique ' + esc(dest) + '"><small>' + esc(label) + '</small><b>' + esc(val) + '</b><span>' + esc(sub || "") + '</span></div>';
+    }
     return '<div class="kpi"><small>' + esc(label) + '</small><b>' + esc(val) + '</b><span>' + esc(sub || "") + '</span></div>';
   }
 
@@ -6171,14 +6239,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       $$("#saStatsSeg [data-sa-days]").forEach(function(b){ b.classList.toggle("active", (parseInt(b.getAttribute("data-sa-days"), 10) || 30) === saPeriod); });
       $("#saSub").textContent = "Du " + fmtDateShort(dateStrOf(start)) + " au " + fmtDateShort(dateStrOf(end)) + " · chiffres réels de toute la plateforme, sur la période choisie.";
       box.innerHTML =
-        saKpi("Professionnels inscrits", String(s.nb_comptes || 0), (s.nb_actifs || 0) + " actifs · " + (s.nb_inactifs || 0) + " inactifs") +
-        saKpi("Établissements", String(s.nb_etablissements || 0), (t.nb_pilotes || 0) + " e-mails pilotes autorisés") +
-        saKpi("Rendez-vous aujourd'hui", String(s.nb_rdv_today || 0), (s.nb_rdv_week || 0) + " cette semaine · " + (s.nb_rdv_month || 0) + " ce mois-ci") +
-        saKpi("Taux de reprise", (s.taux_reprise == null ? "—" : s.taux_reprise + " %"), (s.nb_repris || 0) + " repris · délai moyen " + (s.delai_moyen_min == null ? "—" : s.delai_moyen_min + " min")) +
-        saKpi("Nouveaux inscrits (" + saPeriod + " j)", String(s.nb_nouveaux || 0), "") +
-        saKpi("Créneaux annulés (" + saPeriod + " j)", String(s.nb_annules || 0), (s.nb_proposes || 0) + " proposés à la liste d'attente") +
-        saKpi("Créneaux à pourvoir", String(s.nb_a_pourvoir || 0), (s.nb_attente || 0) + " clients en liste d'attente") +
-        saKpi("MRR", "Non disponible", "Stripe non relié — voir Abonnements et revenus");
+        saKpi("Professionnels inscrits", String(s.nb_comptes || 0), (s.nb_actifs || 0) + " actifs · " + (s.nb_inactifs || 0) + " inactifs", "pros") +
+        saKpi("Établissements", String(s.nb_etablissements || 0), (t.nb_pilotes || 0) + " e-mails pilotes autorisés", "ests") +
+        saKpi("Rendez-vous aujourd'hui", String(s.nb_rdv_today || 0), (s.nb_rdv_week || 0) + " cette semaine · " + (s.nb_rdv_month || 0) + " ce mois-ci", "rdv") +
+        saKpi("Taux de reprise", (s.taux_reprise == null ? "—" : s.taux_reprise + " %"), (s.nb_repris || 0) + " repris · délai moyen " + (s.delai_moyen_min == null ? "—" : s.delai_moyen_min + " min"), "waitlist") +
+        saKpi("Nouveaux inscrits (" + saPeriod + " j)", String(s.nb_nouveaux || 0), "", "pros") +
+        saKpi("Créneaux annulés (" + saPeriod + " j)", String(s.nb_annules || 0), (s.nb_proposes || 0) + " proposés à la liste d'attente", "waitlist") +
+        saKpi("Créneaux à pourvoir", String(s.nb_a_pourvoir || 0), (s.nb_attente || 0) + " clients en liste d'attente", "waitlist") +
+        saKpi("MRR", "Non disponible", "Stripe non relié — voir Abonnements et revenus", "subs");
       var hasData = (s.nb_annules || 0) > 0 || (s.nb_rdv || 0) > 0;
       $("#saChartWrap").classList.toggle("hidden", !hasData);
       $("#saPerfEmpty").classList.toggle("hidden", hasData);
@@ -6568,10 +6636,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       var start = new Date(); start.setDate(start.getDate() - (saPeriod - 1));
       $("#saStatsSub").textContent = "Du " + fmtDateShort(dateStrOf(start)) + " au " + fmtDateShort(dateStrOf(end)) + " · données réelles de toute la plateforme.";
       box.innerHTML =
-        saKpi("Nouveaux inscrits (" + saPeriod + " j)", String(s.nb_nouveaux || 0), "") +
-        saKpi("Rendez-vous (" + saPeriod + " j)", String(s.nb_rdv || 0), (s.nb_rdv_today || 0) + " aujourd'hui") +
-        saKpi("Taux de reprise", (s.taux_reprise == null ? "—" : s.taux_reprise + " %"), (s.nb_repris || 0) + " repris sur " + (s.nb_annules || 0) + " annulés") +
-        saKpi("Clients en liste d'attente", String(s.nb_attente || 0), (s.nb_a_pourvoir || 0) + " créneaux à pourvoir");
+        saKpi("Nouveaux inscrits (" + saPeriod + " j)", String(s.nb_nouveaux || 0), "", "pros") +
+        saKpi("Rendez-vous (" + saPeriod + " j)", String(s.nb_rdv || 0), (s.nb_rdv_today || 0) + " aujourd'hui", "rdv") +
+        saKpi("Taux de reprise", (s.taux_reprise == null ? "—" : s.taux_reprise + " %"), (s.nb_repris || 0) + " repris sur " + (s.nb_annules || 0) + " annulés", "waitlist") +
+        saKpi("Clients en liste d'attente", String(s.nb_attente || 0), (s.nb_a_pourvoir || 0) + " créneaux à pourvoir", "waitlist");
       var hasData = (s.nb_nouveaux || 0) > 0 || (s.nb_rdv || 0) > 0 || (s.nb_annules || 0) > 0;
       $("#saStatsEmpty").classList.toggle("hidden", hasData);
       if(hasData){
@@ -6776,6 +6844,36 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   if(saDeniedBack) saDeniedBack.addEventListener("click", function(){
     if(window.history && history.replaceState) history.replaceState(null, "", window.location.pathname + window.location.search);
     showView("app"); renderApp();
+  });
+  /* ---------- Cartes chiffres cliquables (data-sa-goto) ----------
+     Une carte avec data-sa-goto navigue vers la rubrique
+     correspondante. Dans #admin, navigation directe (saGoto).
+     Depuis le tableau admin de l'espace pro, on vérifie les
+     droits côté serveur puis on ouvre #admin sur la rubrique
+     (rubrique mémorisée dans __lcSaPendingSection, consommée par
+     renderSuperAdmin). Clavier : Entrée / Espace. Une seule
+     délégation sur document : les cartes sont re-rendues à chaque
+     chargement de rubrique. */
+  function saKpiNav(target, el){
+    if(!target) return;
+    if(el && el.closest && el.closest("#view-superadmin")){ saGoto(target); window.scrollTo(0, 0); return; }
+    saCheckAccess().then(function(acc){
+      if(!acc || (!acc.isSuper && !acc.isDelegate)){ toast("<b>Accès réservé</b> — cette rubrique est réservée au super-administrateur et à ses délégués."); return; }
+      window.__lcSaPendingSection = target;
+      if(window.history && history.replaceState) history.replaceState(null, "", "#admin");
+      showView("superadmin");
+    });
+  }
+  document.addEventListener("click", function(e){
+    var el = e.target && e.target.closest ? e.target.closest("[data-sa-goto]") : null;
+    if(el) saKpiNav(el.getAttribute("data-sa-goto"), el);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var el = e.target && e.target.closest ? e.target.closest("[data-sa-goto]") : null;
+    if(!el) return;
+    e.preventDefault();
+    saKpiNav(el.getAttribute("data-sa-goto"), el);
   });
   $$("[data-sa-days]").forEach(function(b){
     b.addEventListener("click", function(){
@@ -8101,6 +8199,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   if(mfaLoginBack) mfaLoginBack.addEventListener("click", function(){
     window.__lcMfaPending = false;
     if(sb && sbUser){ sb.auth.signOut().then(function(){}, function(){}); sbUser = null; }
+    saAccessCache = { uid: null, role: null, perms: [], isSuper: false, isDelegate: false };
     store.session = null;
     setAuthMode("login");
   });
