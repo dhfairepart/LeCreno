@@ -2840,7 +2840,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <div class="field" style="flex:1;min-width:180px;margin:0"><label for="clLoginPw">Mot de passe</label><input id="clLoginPw" type="password" required autocomplete="current-password" name="password" placeholder="Votre mot de passe" /></div>
           <button class="btn btn-primary btn-sm" type="submit">Se connecter</button>
         </form>
+        <p style="margin-top:.6rem" id="clForgotWrap"><button type="button" class="forgot-link" id="clForgotLink">Mot de passe oublié ?</button></p>
         <p class="form-error hidden" id="clLoginError"></p>
+        <p class="form-error hidden" id="clForgotError"></p>
+        <p style="color:var(--grey);font-size:.88rem;margin-top:.6rem" id="clForgotDone"></p>
         <form id="clientSignupForm" method="post" class="hidden" novalidate>
           <div class="two-col">
             <div class="field"><label for="clSuName">Votre nom</label><input id="clSuName" type="text" required autocomplete="name" placeholder="Votre nom" /></div>
@@ -5510,6 +5513,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       if(res.error){ err.textContent = "Enregistrement refusé : " + (res.error.message || "le lien a peut-être expiré, redemandez un lien."); err.classList.remove("hidden"); return; }
       inRecovery = false;
       window.__lcRecovery = false;
+      if(isClientUser(sbUser)){
+        /* Compte client : la session de réinitialisation est valide,
+           on ouvre directement l'espace client, pas l'espace pro. */
+        setClientSession(sbUser);
+        toast("<b>Mot de passe enregistré</b> — bienvenue dans votre espace client.");
+        showView("client");
+        return;
+      }
       toast("<b>Mot de passe enregistré</b> — connectez-vous avec votre nouveau mot de passe.");
       setAuthMode("login");
     }).catch(function(){
@@ -12092,6 +12103,39 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       toast("<b>Bonjour " + esc(clientSession.firstName || "") + "</b> — vos coordonnées sont pré-remplies.");
     }).catch(function(){ err.textContent = "Connexion impossible pour le moment."; err.classList.remove("hidden"); });
   });
+  /* Mot de passe oublié côté client : même mécanique que côté
+     professionnel (lien de réinitialisation Supabase par e-mail,
+     retour sur le formulaire de nouveau mot de passe). Le message
+     ne révèle jamais si le compte existe. */
+  var clForgotLink = $("#clForgotLink");
+  if(clForgotLink) clForgotLink.addEventListener("click", function(){
+    var err = $("#clForgotError"), done = $("#clForgotDone");
+    err.classList.add("hidden"); done.textContent = "";
+    var email = norm($("#clLoginEmail").value);
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      err.textContent = "Indiquez l'e-mail de votre compte client ci-dessus, puis cliquez à nouveau sur « Mot de passe oublié ? ».";
+      err.classList.remove("hidden");
+      $("#clLoginEmail").focus();
+      return;
+    }
+    if(!sb){
+      err.textContent = "Envoi impossible pour le moment : vérifiez votre connexion internet, puis réessayez.";
+      err.classList.remove("hidden");
+      return;
+    }
+    sb.auth.resetPasswordForEmail(email, { redirectTo: "https://lecreno.fr" }).then(function(res){
+      if(res.error){
+        err.textContent = "Envoi impossible pour le moment : réessayez dans un instant.";
+        err.classList.remove("hidden");
+        return;
+      }
+      done.textContent = "Si un compte existe avec cet e-mail, vous recevrez un lien de réinitialisation. Ouvrez-le pour choisir votre nouveau mot de passe — pensez à vérifier vos indésirables.";
+      toast("<b>Demande envoyée</b> — si un compte existe avec cet e-mail, le lien de réinitialisation arrive dans votre boîte mail.");
+    }).catch(function(){
+      err.textContent = "Envoi impossible pour le moment : vérifiez votre connexion internet, puis réessayez.";
+      err.classList.remove("hidden");
+    });
+  });
   var clLogoutBtn = $("#clLogoutBtn");
   if(clLogoutBtn) clLogoutBtn.addEventListener("click", function(){ clearClientSession(); renderClientSpace(null); toast("Vous êtes déconnecté·e."); });
 
@@ -12105,6 +12149,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var lf = $("#clientLoginForm"), sf = $("#clientSignupForm");
     if(lf) lf.classList.toggle("hidden", !login);
     if(sf) sf.classList.toggle("hidden", login);
+    var fw = $("#clForgotWrap");
+    if(fw) fw.classList.toggle("hidden", !login);
   }
   var clTabLogin = $("#clTabLogin"), clTabSignup = $("#clTabSignup");
   if(clTabLogin) clTabLogin.addEventListener("click", function(){ setClientAuthMode("login"); });
