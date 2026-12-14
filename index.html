@@ -286,9 +286,9 @@ section.block[id]{scroll-margin-top:118px}
 /* Tous les panneaux et coquilles d'espace : un défilement
    programmatique (scrollIntoView) atterrit sous l'en-tête fixe ET
    sous la flèche Retour, jamais avec le titre recouvert. */
-.panel,.app-shell{scroll-margin-top:118px}
+.panel,.app-shell,.tabpane,.sapane,.cb-step,.dash-zone,form[id],#appAuth,.form-card{scroll-margin-top:118px}
 @media (max-width:560px){
-  #prendre-rendez-vous,#vitrineHero,#vitrineWaitPanel,#clientApptsPanel,section.block[id],.panel,.app-shell{scroll-margin-top:148px}
+  #prendre-rendez-vous,#vitrineHero,#vitrineWaitPanel,#clientApptsPanel,section.block[id],.panel,.app-shell,.tabpane,.sapane,.cb-step,.dash-zone,form[id],#appAuth,.form-card{scroll-margin-top:148px}
 }
 .cb-steps.vitrine .cb-step-pill{cursor:pointer}
 @media (max-width:560px){
@@ -1069,7 +1069,7 @@ section.block{padding:5.5rem 0}
 /* Hero : une action dominante, liens discrets dessous */
 .hero-chip{white-space:nowrap;max-width:100%}
 .hero-ctas{display:block}
-.hero-cta-main{min-width:19rem;max-width:100%}
+.hero-cta-main{width:26rem;max-width:100%}
 .hero-links{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;margin-top:.7rem}
 .hero-link{
   display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.4rem .1rem;
@@ -1103,6 +1103,13 @@ section.block{padding:5.5rem 0}
   .btn:hover,.btn-flashy:hover,.hero-visual:hover .mock{transform:none}
   .btn:active,.btn-flashy:active{transform:none}
 }
+/* Bouton principal du hero : beaucoup plus visible, rond blanc à flèche */
+.btn-flashy.hero-cta-main{min-height:68px;padding:.7rem .7rem .7rem 2.1rem;gap:1.3rem;justify-content:space-between;font-size:1.16rem !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 34px rgba(128,87,255,.42),0 30px 60px rgba(102,56,238,.26)}
+.cta-label,.cta-arrow{position:relative;z-index:2}
+.cta-arrow{flex:none;display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#FFFFFF;color:#6638EE;box-shadow:0 4px 12px rgba(40,10,120,.22);transition:transform .35s cubic-bezier(.22,.8,.24,1)}
+.btn-flashy.hero-cta-main:hover .cta-arrow{transform:translateX(5px)}
+.btn-flashy.hero-cta-main:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 20px 42px rgba(128,87,255,.5),0 38px 70px rgba(102,56,238,.3)}
+@media (prefers-reduced-motion:reduce){.cta-arrow{transition:none}.btn-flashy.hero-cta-main:hover .cta-arrow{transform:none}}
 </style>
 </head>
 <body>
@@ -1188,7 +1195,7 @@ section.block{padding:5.5rem 0}
         <h1 style="margin-top:1.4rem">Un créneau se libère.<br /><span class="hl">Ne le perdez plus.</span></h1>
         <p class="sub">lecréno.fr aide les professionnels à remplir leurs disponibilités en proposant les créneaux à pourvoir aux clients en liste d'attente dès qu'ils se libèrent.</p>
         <div class="hero-ctas">
-          <button class="btn-flashy hero-cta-main" data-nav="app" data-auth="signup">Créer mon compte</button>
+          <button class="btn-flashy hero-cta-main" data-nav="app" data-auth="signup"><span class="cta-label">Créer mon compte</span><span class="cta-arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
         </div>
         <div class="hero-links">
           <a class="hero-link" href="#fonctionnement" data-scroll="fonctionnement">Voir comment ça marche</a>
@@ -3888,13 +3895,19 @@ section.block{padding:5.5rem 0}
       ? sendEmailNotification(st.email, payload)
       : { status: serverEmail ? "sent" : "ready", promise: Promise.resolve(!!serverEmail) };
     var emailStatus = emailRes.status;
+    /* Texte BRUT (sauf <b> simples intentionnels) : les données
+       (prestation, nom, e-mail) sont échappées à l'affichage par
+       safeNotifHtml (qui normalise les entités, pas de double
+       échappement) et ne jamais mettre de balise stylée ni de
+       <br /> : retours
+       à la ligne en \n, rendus par safeNotifHtml. */
     var text = "<b>Créneau repris</b> — " + esc(slot.service) + ", " + fmtDate(slot.date) + " à " + esc(slot.time) +
-      ", repris par <b style='color:#08080B'>" + esc(slot.bookedBy || "un client de la liste d'attente") + "</b>" +
+      ", repris par <b>" + esc(slot.bookedBy || "un client de la liste d'attente") + "</b>" +
       (slot.bookedAt ? " le " + fmtDateShort(String(slot.bookedAt).slice(0,10)) + " à " + fmtTime(slot.bookedAt) : "") +
-      (ms != null ? " · <b style='color:#0B6B4A'>repris " + esc(fmtDelay(ms)) + " après l'annulation</b>" : "") +
+      (ms != null ? " · <b>repris " + esc(fmtDelay(ms)) + " après l'annulation</b>" : "") +
       "." +
-      "<br />E-mail au prestataire · " + (emailStatus === "sent" ? (serverEmail ? "envoyé par le serveur" : "notification envoyée") : "notification prête à envoyer") + ((st.email && st.email.indexOf("@") !== -1) ? " (" + esc(st.email) + ")" : "") +
-      "<br />Notification dans l'application (immédiate).";
+      "\nE-mail au prestataire · " + (emailStatus === "sent" ? (serverEmail ? "envoyé par le serveur" : "notification envoyée") : "notification prête à envoyer") + ((st.email && st.email.indexOf("@") !== -1) ? " (" + esc(st.email) + ")" : "") +
+      "\nNotification dans l'application (immédiate).";
     var notif = {
       id: serverNotifId || uid(), estId: est.id, kind: "notif", subtype: "reprise", type: "creneau_repris", audience: "pro",
       title: "Créneau repris", read: false,
@@ -3917,7 +3930,28 @@ section.block{padding:5.5rem 0}
      eux-mêmes en tête de texte — toute autre balise (<img>, <script>,
      <b onclick=…>, …) s'affiche en texte brut. Ne JAMAIS insérer n.text
      sans passer par ici. */
-  var safeNotifHtml = function(s){ return esc(s).replace(/&lt;(\/?b)&gt;/g, "<$1>"); };
+  var safeNotifHtml = function(s){
+    /* 1) Mettre de côté les SEULES balises intentionnelles des
+       compositeurs, sous forme littérale dans le texte stocké :
+       <b>, </b>, <br />, et — anciennes notifications déjà en base —
+       <b style='color:#XXXXXX'> sous forme stricte (couleur
+       hexadécimale seule, aucun autre attribut). Les données
+       utilisateur sont échappées par les compositeurs (&lt;b&gt;…)
+       donc jamais littérales : elles ne sont pas mises de côté. */
+    var keep = [];
+    s = String(s == null ? "" : s).replace(/[\u0001\u0002]/g, "")
+      .replace(/<b style=(?:'|")color:(#[0-9A-Fa-f]{6})(?:'|")>|<\/?b>|<br\s*\/?>|\n/g, function(m, color){
+        keep.push(color ? '<b style="color:' + color + '">' : (m === "\n" || m.indexOf("<br") === 0 ? "<br />" : m));
+        return "\u0001" + (keep.length - 1) + "\u0002";
+      });
+    /* 2) Normaliser les entités des données déjà échappées par les
+       compositeurs (&#39; etc.) puis tout ré-échapper : pas de double
+       échappement, aucune balise utilisateur ne passe. */
+    s = s.replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&");
+    return esc(s).replace(/\u0001(\d+)\u0002/g, function(m, i){ return keep[+i]; });
+  };
   var uid = function(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); };
   var norm = function(s){ return String(s||"").trim().toLowerCase(); };
   /* Sécurité (lot 2) : AUCUN mot de passe n'est stocké ni vérifié dans
@@ -4720,6 +4754,32 @@ section.block{padding:5.5rem 0}
     $$(".block.arrived").forEach(function(s){ s.classList.remove("arrived"); });
     updateGlobalBack();
   }
+  /* ---------- Navigation ciblée : chaque bouton mène à sa cible ----
+     Après un clic qui change de vue/rubrique/étape, on défile
+     jusqu'au formulaire/panneau exact, pas en haut de page.
+     scroll-margin-top dégage l'en-tête fixe et la flèche Retour.
+     Si la cible est déjà entièrement visible, on ne bouge pas.
+     prefers-reduced-motion : saut immédiat, aucun défilement doux. */
+  function scrollToTarget(el, opts){
+    opts = opts || {};
+    if(!el || !el.scrollIntoView) return;
+    var delay = opts.delay == null ? 60 : opts.delay;
+    setTimeout(function(){
+      if(el.classList && el.classList.contains("hidden")) return;
+      var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      var vh = window.innerHeight || 800;
+      var already = r && r.top >= 100 && r.top < vh * 0.55 && r.bottom <= vh + 4;
+      if(!already || opts.force){
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: opts.block || "start" });
+      }
+      if(opts.focus){
+        var f = typeof opts.focus === "string" ? document.querySelector(opts.focus) : opts.focus;
+        if(f && f.focus) setTimeout(function(){ try{ f.focus({ preventScroll:true }); }catch(e){ f.focus(); } }, reduce ? 0 : 380);
+      }
+    }, delay);
+  }
+  function scrollToId(id, opts){ scrollToTarget(document.getElementById(id), opts); }
   function goBack(){
     /* Rubrique de l'accueil atteinte via le menu : retour en haut. */
     if(sectionArrived){
@@ -4759,7 +4819,7 @@ section.block{padding:5.5rem 0}
     if(typeof clientVerifiedContacts !== "undefined" && clientVerifiedContacts && Object.keys(clientVerifiedContacts).length) return true;
     return false;
   }
-  function gotoClientRubrique(name){
+  function gotoClientRubrique(name, opts){
     if(!CL_RUB_LABELS[name]) name = "compte";
     clientRubrique = name;
     var inVitrine = (typeof vitrineMode !== "undefined" && !!vitrineMode);
@@ -4773,7 +4833,6 @@ section.block{padding:5.5rem 0}
       var on = b.getAttribute("data-cl-rub") === name;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
-      if(on && !inVitrine && b.scrollIntoView) b.scrollIntoView({ block:"nearest", inline:"nearest" });
     });
     $$("#view-client [data-cl-rubrique]").forEach(function(pan){
       pan.classList.toggle("cl-rub-hidden", !inVitrine && pan.getAttribute("data-cl-rubrique") !== name);
@@ -4781,6 +4840,10 @@ section.block{padding:5.5rem 0}
     if(name === "attente" && typeof prefillWaitDates === "function"){ prefillWaitDates("#cjDateFrom", "#cjDateTo"); prefillWaitDates("#vwDateFrom", "#vwDateTo"); }
     var title = document.getElementById("clSpaceTitle");
     if(title) title.textContent = inVitrine ? "Espace client" : "Espace client — " + CL_RUB_LABELS[name];
+    if(opts && opts.scroll){
+      var targets = { rdv:"clientApptsPanel", reserver:"prendre-rendez-vous", attente:(inVitrine ? "vitrineWaitPanel" : "clientJoinPanel"), compte:"clientAccountPanel" };
+      scrollToId(targets[name] || "clSpaceTitle", { focus: opts.focus || null, force:true });
+    }
   }
   function defaultClientRubrique(){ return clientIdentified() ? "rdv" : "compte"; }
   /* ---------- Classement partout : sous-rubriques une à la fois ----------
@@ -4816,7 +4879,7 @@ section.block{padding:5.5rem 0}
       var b = document.createElement("button");
       b.type = "button"; b.className = "subrub-btn"; b.setAttribute("role","tab");
       b.textContent = subrubLabel(sec);
-      b.addEventListener("click", function(){ selectSubrub(pane, secs, btns, i); });
+      b.addEventListener("click", function(){ selectSubrub(pane, secs, btns, i, true); });
       nav.appendChild(b);
       return b;
     });
@@ -4830,13 +4893,14 @@ section.block{padding:5.5rem 0}
       secs.forEach(function(sec){ mo.observe(sec, { attributes:true, attributeFilter:["class"] }); });
     }
   }
-  function selectSubrub(pane, secs, btns, idx){
+  function selectSubrub(pane, secs, btns, idx, scroll){
     pane.__subrub.current = idx;
     secs.forEach(function(sec, i){ sec.classList.toggle("subrub-hidden", i !== idx); });
     btns.forEach(function(b, i){
       b.classList.toggle("active", i === idx);
       b.setAttribute("aria-selected", i === idx ? "true" : "false");
     });
+    if(scroll && secs[idx]) scrollToTarget(secs[idx]);
   }
   function refreshSubrub(pane){
     var st = pane.__subrub; if(!st) return;
@@ -4857,8 +4921,7 @@ section.block{padding:5.5rem 0}
   (function(){
     var btn = document.getElementById("clBigBookBtn");
     if(btn) btn.addEventListener("click", function(){
-      gotoClientRubrique("reserver");
-      window.scrollTo(0,0);
+      gotoClientRubrique("reserver", { scroll:true });
     });
   })();
 
@@ -4880,8 +4943,7 @@ section.block{padding:5.5rem 0}
   })();
   $$("[data-cl-rub]").forEach(function(b){
     b.addEventListener("click", function(){
-      gotoClientRubrique(b.getAttribute("data-cl-rub"));
-      window.scrollTo(0,0);
+      gotoClientRubrique(b.getAttribute("data-cl-rub"), { scroll:true });
     });
   });
   function showView(name, fromBack){
@@ -4922,7 +4984,7 @@ section.block{padding:5.5rem 0}
         el.classList.add("arrived");
         sectionArrived = id;
         updateGlobalBack();
-        el.scrollIntoView({behavior:"smooth", block:"start"});
+        scrollToTarget(el, { delay:0, force:true });
       }
     }, 60);
   }
@@ -4940,18 +5002,19 @@ section.block{padding:5.5rem 0}
          « Choisir Team/Ultra » doit présélectionner l'offre (data-plan).
          « Ouvrir mon calendrier » / « Intégrer sur mon site » ouvrent
          l'onglet pro correspondant (data-tab) une fois connecté. */
-      if(el.getAttribute("data-auth") === "signup" && typeof setAuthMode === "function") setAuthMode("signup");
+      if(el.getAttribute("data-auth") === "signup" && typeof setAuthMode === "function"){ setAuthMode("signup"); scrollToId("appAuth", { focus:"#suEnseigne" }); }
+      else if(target === "app" && !el.getAttribute("data-tab") && typeof currentUser === "function" && !currentUser()) scrollToId("appAuth");
       /* Fenêtre Connexion : « Je suis client » ouvre l'espace client
          sur l'onglet Connexion (e-mail + mot de passe uniquement),
          « Créer un compte client » sur l'onglet création. */
       var clAuth = el.getAttribute("data-client-auth");
       if(target === "client" && (clAuth === "login" || clAuth === "signup")) gotoClientRubrique("compte");
-      else if(target === "client") gotoClientRubrique(defaultClientRubrique());
+      else if(target === "client") gotoClientRubrique(defaultClientRubrique(), { scroll:true });
       if((clAuth === "login" || clAuth === "signup") && target === "client" && typeof setClientAuthMode === "function"){
         setClientAuthMode(clAuth);
         var clPanel = document.getElementById("clientAccountPanel");
         if(clPanel) setTimeout(function(){
-          clPanel.scrollIntoView({ behavior:"smooth", block:"start" });
+          scrollToTarget(clPanel, { delay:0, force:true });
           var clFirst = document.getElementById(clAuth === "signup" ? "clSuName" : "clLoginEmail");
           if(clFirst) clFirst.focus({ preventScroll:true });
         }, 60);
@@ -4961,9 +5024,10 @@ section.block{padding:5.5rem 0}
         var su = document.getElementById("suPlan");
         if(su) su.value = plan;
         if(typeof setAuthMode === "function") setAuthMode("signup");
+        scrollToId("appAuth", { focus:"#suEnseigne" });
       }
       var tab = el.getAttribute("data-tab");
-      if(tab && target === "app" && typeof gotoTab === "function" && typeof currentUser === "function" && currentUser()) gotoTab(tab);
+      if(tab && target === "app" && typeof gotoTab === "function" && typeof currentUser === "function" && currentUser()) gotoTab(tab, { scroll:true });
     });
   });
   /* ---------- Logos (en-tête et pied de page) : retour à l'accueil, en haut, en douceur ---------- */
@@ -6256,14 +6320,14 @@ section.block{padding:5.5rem 0}
 
   /* ---------- Onglets (menu latéral + barre mobile) ---------- */
   $$(".tab[data-tab]").forEach(function(tab){
-    tab.addEventListener("click", function(){ gotoTab(tab.getAttribute("data-tab")); });
+    tab.addEventListener("click", function(){ gotoTab(tab.getAttribute("data-tab"), { scroll:true }); });
   });
   $$(".mtab[data-tab]").forEach(function(tab){
-    tab.addEventListener("click", function(){ gotoTab(tab.getAttribute("data-tab")); window.scrollTo(0,0); });
+    tab.addEventListener("click", function(){ gotoTab(tab.getAttribute("data-tab"), { scroll:true }); });
   });
   /* Liens et cartes du tableau de bord : un clic va à l'onglet concerné. */
   $$("[data-goto]").forEach(function(b){
-    b.addEventListener("click", function(){ gotoTab(b.getAttribute("data-goto")); window.scrollTo(0,0); });
+    b.addEventListener("click", function(){ gotoTab(b.getAttribute("data-goto"), { scroll:true }); });
   });
   /* ---------- Rafraîchissement en direct de l'espace pro --------
      Sans ça, un pro qui reste sur son tableau de bord ne voit pas
@@ -6332,7 +6396,7 @@ section.block{padding:5.5rem 0}
   }
   document.addEventListener("visibilitychange", refreshProOnReturn);
   window.addEventListener("focus", refreshProOnReturn);
-  function gotoTab(name){
+  function gotoTab(name, opts){
     if(name === "calendrier"){
       var estNow = currentEst();
       if(estNow && estNow.mode === "recuperation") name = "dashboard";
@@ -6362,6 +6426,13 @@ section.block{padding:5.5rem 0}
     } else {
       refreshProData();
     }
+    if(opts && opts.scroll){
+      var pane = document.querySelector('.tabpane[data-pane="' + name + '"]');
+      /* Cible exacte : premier panneau visible de la rubrique
+         (sous-rubrique active), sinon la rubrique elle-même. */
+      var inner = pane ? Array.prototype.filter.call(pane.children, function(c){ return (c.classList.contains('panel') || c.classList.contains('dash-zone')) && !c.classList.contains('hidden') && !c.classList.contains('subrub-hidden'); })[0] : null;
+      scrollToTarget(inner || pane, { focus: opts.focus || null, force:true });
+    }
   }
 
   /* ---------- Barre du haut de l'espace pro : recherche client + nouveau rendez-vous ----------
@@ -6378,7 +6449,7 @@ section.block{padding:5.5rem 0}
   if(proSearchEl){
     proSearchEl.addEventListener("input", function(){ applyProSearch(); });
     proSearchEl.addEventListener("keydown", function(e){
-      if(e.key === "Enter"){ e.preventDefault(); gotoTab("clients"); applyProSearch(); }
+      if(e.key === "Enter"){ e.preventDefault(); gotoTab("clients", { scroll:true }); applyProSearch(); }
     });
   }
   var proAddBtn = $("#proAddAppt");
@@ -6386,8 +6457,7 @@ section.block{padding:5.5rem 0}
     proAddBtn.addEventListener("click", function(){
       gotoTab("calendrier");
       var f = $("#newApptForm");
-      if(f && f.scrollIntoView) f.scrollIntoView({ behavior:"smooth", block:"start" });
-      var n = $("#naName"); if(n) n.focus({ preventScroll:true });
+      scrollToTarget(f, { focus:"#naName" });
     });
   }
 
@@ -6603,7 +6673,7 @@ section.block{padding:5.5rem 0}
       div.innerHTML = al.html;
       var b = document.createElement("button");
       b.className = "btn btn-ghost btn-sm"; b.type = "button"; b.textContent = "Voir";
-      b.addEventListener("click", function(){ gotoTab(al.goto); window.scrollTo(0, 0); });
+      b.addEventListener("click", function(){ gotoTab(al.goto, { scroll:true }); });
       div.appendChild(b);
       band.appendChild(div);
     });
@@ -6736,7 +6806,7 @@ section.block{padding:5.5rem 0}
         row.setAttribute("role", "button");
         row.setAttribute("title", "Voir les créneaux à pourvoir");
         row.innerHTML = "<time>" + esc(f.time) + '</time><div class="info"><b>' + esc(f.service) + "</b><small>" + (slotStaff(d, f) ? esc(slotStaff(d, f)) + " · " : "") + (slotFreeSince(f) || "Créneau à pourvoir") + "</small></div>" + '<span class="tag tag-violet">À pourvoir</span>';
-        row.addEventListener("click", function(){ gotoTab("creneaux"); window.scrollTo(0, 0); });
+        row.addEventListener("click", function(){ gotoTab("creneaux", { scroll:true }); });
         col.appendChild(row);
       });
       cols.appendChild(col);
@@ -6906,7 +6976,7 @@ section.block{padding:5.5rem 0}
       div.className = "tip";
       var b = document.createElement("button");
       b.className = "btn btn-primary btn-sm"; b.type = "button"; b.textContent = t.btn;
-      b.addEventListener("click", function(){ gotoTab(t.goto); window.scrollTo(0, 0); });
+      b.addEventListener("click", function(){ gotoTab(t.goto, { scroll:true }); });
       div.innerHTML = "<b>" + esc(t.title) + "</b><p>" + esc(t.text) + "</p>";
       div.appendChild(b);
       list.appendChild(div);
@@ -6927,7 +6997,7 @@ section.block{padding:5.5rem 0}
       row.setAttribute("role", "button");
       row.setAttribute("title", "Voir les créneaux à pourvoir");
       row.innerHTML = "<time>" + esc(f.time) + '</time><div class="info"><b>' + fmtDate(f.date) + " — " + esc(f.service) + "</b><small>Repris par " + esc(f.bookedBy || "un client de la liste d'attente") + (ms != null ? " · repris " + esc(fmtDelay(ms)) + " après l'annulation" : "") + "</small></div>" + '<span class="tag tag-green">Repris</span>';
-      row.addEventListener("click", function(){ gotoTab("creneaux"); window.scrollTo(0, 0); });
+      row.addEventListener("click", function(){ gotoTab("creneaux", { scroll:true }); });
       list.appendChild(row);
     });
     $("#dashRepriseEmpty").classList.toggle("hidden", items.length > 0);
@@ -7505,7 +7575,7 @@ section.block{padding:5.5rem 0}
       });
     }
     $$(".sa-nav").forEach(function(b){
-      b.addEventListener("click", function(){ saGoto(b.getAttribute("data-sa")); window.scrollTo(0, 0); });
+      b.addEventListener("click", function(){ saGoto(b.getAttribute("data-sa"), { scroll:true }); });
     });
   }
 
@@ -7553,13 +7623,18 @@ section.block{padding:5.5rem 0}
     });
   }
 
-  function saGoto(key){
+  function saGoto(key, opts){
     var ok = saAllowedSections().some(function(s){ return s.key === key; });
     if(!ok) return;
     saCurrent = key;
     $$(".sa-nav").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-sa") === key); });
     $$(".sapane").forEach(function(p){ p.classList.toggle("hidden", p.getAttribute("data-sa") !== key); });
     saLoadSection(key);
+    if(opts && opts.scroll){
+      var sp = document.querySelector('.sapane[data-sa="' + key + '"]');
+      var sinner = sp ? Array.prototype.filter.call(sp.children, function(c){ return (c.classList.contains('panel') || c.classList.contains('dash-zone')) && !c.classList.contains('hidden') && !c.classList.contains('subrub-hidden'); })[0] : null;
+      scrollToTarget(sinner || sp, { force:true });
+    }
   }
 
   function saLoadSection(key){
@@ -8168,7 +8243,7 @@ section.block{padding:5.5rem 0}
         $("#saCommsEmpty").classList.toggle("hidden", rows.length > 0);
         rows.forEach(function(n){
           var tr = document.createElement("tr");
-          tr.innerHTML = "<td>" + esc(fmtDateShort(String(n.created_at || "").slice(0, 10))) + " " + esc(fmtTime(n.created_at)) + "</td><td>" + esc(n.est_name || "") + "</td><td>" + esc(n.type || "") + "</td><td><b>" + esc(n.title || "") + "</b><br /><span style='color:var(--grey)'>" + esc(n.text || "") + "</span></td><td>" + esc(n.recipient_contact || "—") + "</td><td>" + (n.read ? "Lu" : "Non lu") + "</td>";
+          tr.innerHTML = "<td>" + esc(fmtDateShort(String(n.created_at || "").slice(0, 10))) + " " + esc(fmtTime(n.created_at)) + "</td><td>" + esc(n.est_name || "") + "</td><td>" + esc(n.type || "") + "</td><td><b>" + esc(n.title || "") + "</b><br /><span style='color:var(--grey)'>" + safeNotifHtml(n.text || "") + "</span></td><td>" + esc(n.recipient_contact || "—") + "</td><td>" + (n.read ? "Lu" : "Non lu") + "</td>";
           body.appendChild(tr);
         });
       }
@@ -8430,7 +8505,7 @@ section.block{padding:5.5rem 0}
         var td = document.createElement("td");
         var voir = document.createElement("button");
         voir.className = "btn btn-ghost btn-sm"; voir.type = "button"; voir.textContent = "Voir →";
-        voir.addEventListener("click", function(){ saGoto(target); });
+        voir.addEventListener("click", function(){ saGoto(target, { scroll:true }); });
         td.appendChild(voir);
         tr.appendChild(td);
         box.appendChild(tr);
@@ -8691,7 +8766,7 @@ section.block{padding:5.5rem 0}
       $$("#qsResults [data-qs-goto]").forEach(function(b){
         b.addEventListener("click", function(){
           qsClose();
-          saGoto(b.getAttribute("data-qs-goto"));
+          saGoto(b.getAttribute("data-qs-goto"), { scroll:true });
         });
       });
     });
@@ -8835,7 +8910,7 @@ section.block{padding:5.5rem 0}
      chargement de rubrique. */
   function saKpiNav(target, el){
     if(!target) return;
-    if(el && el.closest && el.closest("#view-superadmin")){ saGoto(target); window.scrollTo(0, 0); return; }
+    if(el && el.closest && el.closest("#view-superadmin")){ saGoto(target, { scroll:true }); return; }
     saCheckAccess().then(function(acc){
       if(!acc || (!acc.isSuper && !acc.isDelegate)){ toast("<b>Accès réservé</b> — cette rubrique est réservée au super-administrateur et à ses délégués."); return; }
       window.__lcSaPendingSection = target;
@@ -8881,14 +8956,14 @@ section.block{padding:5.5rem 0}
     /* La gestion des e-mails pilotes vit désormais dans la rubrique
        « Pilotes » de la super-administration (plus dans l'espace
        pro) : on y va directement. */
-    saGoto("pilotes");
+    saGoto("pilotes", { scroll:true });
   });
   var saGoAdmin = $("#saGoAdmin");
   if(saGoAdmin) saGoAdmin.addEventListener("click", function(){
     if(window.history && history.replaceState) history.replaceState(null, "", window.location.pathname + window.location.search);
     showView("app"); renderApp();
     if(!currentEstId && isAdminUser) enterAdminOnlyMode();
-    gotoTab("admin");
+    gotoTab("admin", { scroll:true });
   });
 
 
@@ -8984,7 +9059,7 @@ section.block{padding:5.5rem 0}
       if(naDate) naDate.value = ds2;
       if(naTime) naTime.value = gap.getAttribute("data-gap-start");
       var form = $("#newApptForm");
-      if(form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+      if(form) scrollToTarget(form);
       toast("<b>Créneau libre " + esc(gap.getAttribute("data-gap-start")) + "</b> — le formulaire « Nouveau rendez-vous » est pré-rempli à cette heure, il ne reste que le nom du client et la prestation.");
     });
   }
@@ -9699,7 +9774,7 @@ section.block{padding:5.5rem 0}
     $$("[data-calview]").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-calview")==="jour"); });
     renderCalendar();
     var el = $("#calDayList");
-    if(el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+    if(el) scrollToTarget(el);
   }
   function apptContact(d, a){
     var email = a.email || "", phone = a.phone || "";
@@ -10004,7 +10079,7 @@ section.block{padding:5.5rem 0}
     });
     saveStore();
     closeWaitDetail();
-    renderWorkspace(); gotoTab("attente");
+    renderWorkspace(); gotoTab("attente", { scroll:true });
   }
   /* Suppression RÉELLE d'une demande : en local + en base (delete()
      direct — la RLS waitlist_owner_all autorise le propriétaire).
@@ -10018,7 +10093,7 @@ section.block{padding:5.5rem 0}
     saveStore();
     var finish = function(serverOk){
       closeWaitDetail();
-      renderWorkspace(); gotoTab("attente");
+      renderWorkspace(); gotoTab("attente", { scroll:true });
       toast(serverOk
         ? "<b>Demande supprimée</b> — " + esc(name) + " a été retiré·e de la liste d'attente, en base aussi."
         : "<b>Demande retirée de cet appareil</b> — la suppression en base a échoué : elle peut réapparaître à la prochaine synchronisation. Réessayez quand la connexion revient.");
@@ -10147,7 +10222,12 @@ section.block{padding:5.5rem 0}
       updateWhatsAppLink();
     }
     var p = document.getElementById(id);
-    if(p) p.classList.remove("hidden");
+    if(p){
+      p.classList.remove("hidden");
+      p.scrollTop = 0;
+      var firstField = p.querySelector("input:not([type=hidden]), select, textarea");
+      if(firstField) setTimeout(function(){ try{ firstField.focus({ preventScroll:true }); }catch(e){} }, 80);
+    }
   }
   function closeRecupModal(id){
     var p = document.getElementById(id);
@@ -10241,7 +10321,7 @@ section.block{padding:5.5rem 0}
       closeRecupModal("declareSlotPanel");
       dsForm.reset(); dsForce = false;
       toast("<b>Créneau proposé à votre liste d'attente</b>" + (matches.length ? " — " + matches.length + " client(s) compatible(s) prévenu(s)." : " — aucun client compatible en attente pour le moment."));
-      renderWorkspace(); gotoTab("creneaux");
+      renderWorkspace(); gotoTab("creneaux", { scroll:true });
     };
     if(!sb || !sb.rpc){ finishLocal(); return; }
     db.rpc("declare_freed_slot", {
@@ -10254,7 +10334,7 @@ section.block{padding:5.5rem 0}
         closeRecupModal("declareSlotPanel");
         dsForm.reset(); dsForce = false;
         toast("<b>Créneau proposé à votre liste d'attente</b>" + (data.notified_count ? " — " + data.notified_count + " client(s) compatible(s) prévenu(s) immédiatement." : " — aucun client compatible en attente pour le moment."));
-        db.pullAll({ silent: true }).then(function(){ renderWorkspace(); gotoTab("creneaux"); });
+        db.pullAll({ silent: true }).then(function(){ renderWorkspace(); gotoTab("creneaux", { scroll:true }); });
         return;
       }
       if(data && (data.error === "overlap" || data.error === "duplicate") && !dsForce){
@@ -10325,7 +10405,7 @@ section.block{padding:5.5rem 0}
       closeRecupModal("addWaitPanel");
       awForm.reset();
       toast("<b>" + esc(name) + " est en liste d'attente</b> — prévenu·e dès qu'un créneau " + esc(service) + " est à pourvoir dans sa plage." + (open.length ? " Un créneau correspondant est déjà à pourvoir : proposition envoyée." : ""));
-      renderWorkspace(); gotoTab("attente");
+      renderWorkspace(); gotoTab("attente", { scroll:true });
     };
     if(!sb || !sb.rpc){ finishLocal(); return; }
     db.rpc("pro_add_waitlist", {
@@ -10340,7 +10420,7 @@ section.block{padding:5.5rem 0}
         closeRecupModal("addWaitPanel");
         awForm.reset();
         toast("<b>" + esc(name) + " est en liste d'attente</b> — prévenu·e dès qu'un créneau " + esc(service) + " est à pourvoir dans sa plage." + (data.matching_open_slots ? " Un créneau correspondant est déjà à pourvoir : proposition envoyée." : ""));
-        db.pullAll({ silent: true }).then(function(){ renderWorkspace(); gotoTab("attente"); });
+        db.pullAll({ silent: true }).then(function(){ renderWorkspace(); gotoTab("attente", { scroll:true }); });
         return;
       }
       finishLocal();
@@ -10489,8 +10569,7 @@ section.block{padding:5.5rem 0}
         $("#svName").value = x.name; $("#svDuration").value = x.duration || "30"; $("#svPrice").value = x.price || "";
         var sbBtn = document.querySelector("#serviceForm button[type=submit]"); if(sbBtn) sbBtn.textContent = "Enregistrer les modifications";
         gotoTab("prestations");
-        $("#serviceForm").scrollIntoView({ behavior:"smooth", block:"center" });
-        $("#svName").focus();
+        scrollToTarget($("#serviceForm"), { focus:"#svName" });
       });
       div.appendChild(ebtn);
       var btn = document.createElement("button");
@@ -10498,7 +10577,7 @@ section.block{padding:5.5rem 0}
       btn.addEventListener("click", function(){
         if(editingServiceId === x.id){ editingServiceId = null; var sbBtn2 = document.querySelector("#serviceForm button[type=submit]"); if(sbBtn2) sbBtn2.textContent = "+ Ajouter la prestation"; }
         d.services = d.services.filter(function(y){ return y.id !== x.id; });
-        saveStore(); renderWorkspace(); gotoTab("prestations");
+        saveStore(); renderWorkspace(); gotoTab("prestations", { scroll:true });
       });
       div.appendChild(btn);
       sv.appendChild(div);
@@ -10518,8 +10597,7 @@ section.block{padding:5.5rem 0}
         $("#stName").value = x.name; $("#stRole").value = x.role || "";
         var stBtn = document.querySelector("#staffForm button[type=submit]"); if(stBtn) stBtn.textContent = "Enregistrer les modifications";
         gotoTab("prestations");
-        $("#staffForm").scrollIntoView({ behavior:"smooth", block:"center" });
-        $("#stName").focus();
+        scrollToTarget($("#staffForm"), { focus:"#stName" });
       });
       div.appendChild(ebtn2);
       var btn = document.createElement("button");
@@ -10527,7 +10605,7 @@ section.block{padding:5.5rem 0}
       btn.addEventListener("click", function(){
         if(editingStaffId === x.id){ editingStaffId = null; var stBtn2 = document.querySelector("#staffForm button[type=submit]"); if(stBtn2) stBtn2.textContent = "+ Ajouter le collaborateur"; }
         d.staff = d.staff.filter(function(y){ return y.id !== x.id; });
-        saveStore(); renderWorkspace(); gotoTab("prestations");
+        saveStore(); renderWorkspace(); gotoTab("prestations", { scroll:true });
       });
       div.appendChild(btn);
       st.appendChild(div);
@@ -10554,7 +10632,7 @@ section.block{padding:5.5rem 0}
       this.reset(); $("#svDuration").value = "30";
       toast("<b>Prestation ajoutée</b> à cet établissement.");
     }
-    renderWorkspace(); gotoTab("prestations");
+    renderWorkspace(); gotoTab("prestations", { scroll:true });
   });
 
   $("#staffForm").addEventListener("submit", function(e){
@@ -10576,7 +10654,7 @@ section.block{padding:5.5rem 0}
       this.reset();
       toast("<b>Collaborateur ajouté</b> à cet établissement.");
     }
-    renderWorkspace(); gotoTab("prestations");
+    renderWorkspace(); gotoTab("prestations", { scroll:true });
   });
 
   /* ---------- Notifications & statistiques ---------- */
@@ -10670,7 +10748,7 @@ section.block{padding:5.5rem 0}
                    : "<b>E-mail retiré sur cet appareil</b> — mais le retrait dans Supabase a échoué : il reste autorisé ailleurs. Réessayez plus tard.");
         });
         if(currentEstId) renderWorkspace(); else renderChooser();
-        gotoTab("pilotes");
+        gotoTab("pilotes", { scroll:true });
       });
       div.appendChild(btn);
       list.appendChild(div);
@@ -10696,7 +10774,7 @@ section.block{padding:5.5rem 0}
       toast(ok ? "<b>E-mail pilote autorisé</b> — " + esc(email) + " peut créer son compte et se connecter gratuitement."
                : "<b>E-mail autorisé sur cet appareil</b> — mais l'enregistrement dans Supabase a échoué : il ne sera pas reconnu sur un autre appareil. Réessayez plus tard.");
       if(currentEstId) renderWorkspace(); else renderChooser();
-      gotoTab("pilotes");
+      gotoTab("pilotes", { scroll:true });
     });
   });
 
@@ -11387,7 +11465,7 @@ section.block{padding:5.5rem 0}
       saveStore();
       $("#icsFileMsg").innerHTML = "<b style='color:var(--cold)'>" + added + " rendez-vous importés depuis " + esc(file.name) + (skipped ? " — " + skipped + " déjà présents, ignorés." : ".") + "</b> Import ponctuel : pensez à réimporter après chaque changement de votre agenda, ou enregistrez le lien calendrier ci-dessous pour la synchronisation automatique.";
       toast(added ? "<b>Import terminé</b> — " + added + " rendez-vous ajoutés au calendrier" + (skipped ? " (" + skipped + " déjà présents, ignorés)." : ".") : (skipped ? "<b>Rien à importer</b> — tous les rendez-vous de ce fichier sont déjà dans le calendrier." : "<b>Aucun rendez-vous lisible</b> dans ce fichier .ics."));
-      renderWorkspace(); gotoTab("parametres");
+      renderWorkspace(); gotoTab("parametres", { scroll:true });
     };
     reader.readAsText(file);
   });
@@ -11569,7 +11647,7 @@ section.block{padding:5.5rem 0}
       cbSel.value = vVal;
     }
     fillBookServices();
-    if(!vitrineMode) showCbStep(1);
+    if(!vitrineMode) showCbStep(1, { noScroll:true });
   }
   function fillBookServices(){
     var cbSel = $("#cbEst");
@@ -11683,7 +11761,7 @@ section.block{padding:5.5rem 0}
   }
 
   /* ---------- Wizard : réservation en 4 étapes ---------- */
-  function showCbStep(n){
+  function showCbStep(n, opts){
     cbWizardStep = n;
     [1, 2, 3, 4].forEach(function(i){
       var pane = $("#cbStep" + i);
@@ -11702,10 +11780,25 @@ section.block{padding:5.5rem 0}
          reste sur la zone basse et affiche le formulaire de liste
          d'attente juste en dessous, au lieu du formulaire de
          réservation. On ramène le panneau de réservation en vue. */
-      var cbPanel = document.getElementById("prendre-rendez-vous");
-      if(cbPanel) cbPanel.scrollIntoView({ behavior:"smooth", block:"start" });
     }
     updateCbPillLabels();
+    /* Chaque étape atterrit sur son formulaire exact, pas en haut
+       de page. opts.noScroll pour les affichages programmatiques
+       (chargement, sortie de vitrine) qui ne doivent pas bouger
+       la page. Étape 4 = formulaire de confirmation : focus sur
+       le premier champ vide. */
+    if(!(opts && opts.noScroll)){
+      var stepPane = document.getElementById("cbStep" + n);
+      var focusSel = null;
+      if(n === 4){
+        var fields = ["cbName","cbEmail","cbPhone"];
+        for(var fi = 0; fi < fields.length; fi++){
+          var fe = document.getElementById(fields[fi]);
+          if(fe && !fe.value.trim()){ focusSel = "#" + fields[fi]; break; }
+        }
+      }
+      scrollToTarget(stepPane || document.getElementById("prendre-rendez-vous"), { focus:focusSel });
+    }
   }
   function renderCbSummary(){
     var el = $("#cbSummary"); if(!el) return;
@@ -11793,7 +11886,7 @@ section.block{padding:5.5rem 0}
     applyVitrineVisibility();
     updateCbPillLabels();
     renderClientEstablishments();
-    showCbStep(1);
+    showCbStep(1, { noScroll:true });
     gotoClientRubrique(defaultClientRubrique());
   }
 
@@ -11830,8 +11923,6 @@ section.block{padding:5.5rem 0}
           fillBookServices();
           updateCbPillLabels();
           showCbStep(3);
-          var panel = document.getElementById("prendre-rendez-vous");
-          if(panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
         });
         svcBox.appendChild(chip);
       });
@@ -11962,7 +12053,7 @@ section.block{padding:5.5rem 0}
       var vtHint = $("#vtServicesHint");
       if(vtHint) vtHint.classList.add("hidden");
     }
-    showCbStep(opts.service ? 3 : 2);
+    showCbStep(opts.service ? 3 : 2, { noScroll:true });
     /* Prestations : les données locales d'abord (même navigateur que
        le pro), puis le serveur — la vitrine d'un visiteur n'a aucune
        donnée locale, c'est le serveur qui fournit les prestations. */
@@ -12365,7 +12456,7 @@ section.block{padding:5.5rem 0}
       $("#vwDateTo").value = date;
       syncWaitlistContact();
       var p = document.getElementById("vitrineWaitPanel");
-      if(p) p.scrollIntoView({ behavior: "smooth", block: "start" });
+      if(p) scrollToTarget(p);
     } else {
       $("#cjEst").value = val;
       $("#cjService").value = service;
@@ -12376,7 +12467,7 @@ section.block{padding:5.5rem 0}
       if(phone) $("#cjPhone").value = phone;
       gotoClientRubrique("attente");
       var jf = document.getElementById("clientJoinForm");
-      if(jf) jf.scrollIntoView({ behavior: "smooth", block: "start" });
+      if(jf) scrollToTarget(jf);
     }
     toast("<b>Indiquez vos coordonnées</b> pour être prévenu·e dès qu'une place est à pourvoir ce jour-là.");
   }
@@ -12569,7 +12660,7 @@ section.block{padding:5.5rem 0}
     $("#cjDateFrom").value = todayStr();
     $("#cjDateTo").value = lastBooking.date;
     gotoClientRubrique("attente");
-    $("#clientJoinForm").scrollIntoView({ behavior:"smooth", block:"center" });
+    scrollToTarget($("#clientJoinForm"));
     toast("<b>Presque terminé</b> — indiquez vos heures de disponibilité, puis validez : vous serez en liste d'attente immédiatement.");
   });
 
@@ -12638,7 +12729,7 @@ section.block{padding:5.5rem 0}
       }
       sbUser = res.data.user;
       setClientSession(res.data.user);
-      gotoClientRubrique("rdv");
+      gotoClientRubrique("rdv", { scroll:true });
       toast("<b>Bonjour " + esc(clientSession.firstName || "") + "</b> — vos coordonnées sont pré-remplies.");
     }).catch(function(){ err.textContent = "Connexion impossible pour le moment."; err.classList.remove("hidden"); });
   });
@@ -12700,7 +12791,7 @@ section.block{padding:5.5rem 0}
   if(clNoAccountBtn) clNoAccountBtn.addEventListener("click", function(){
     gotoClientRubrique("rdv");
     var propPanel = document.getElementById("clientPropPanel");
-    if(propPanel) propPanel.scrollIntoView({ behavior:"smooth", block:"start" });
+    if(propPanel) scrollToTarget(propPanel);
     var contact = document.getElementById("clContact");
     if(contact) setTimeout(function(){ contact.focus({ preventScroll:true }); }, 350);
   });
@@ -12972,7 +13063,7 @@ section.block{padding:5.5rem 0}
            UNE FOIS la vitrine chargée (pas avant : la page n'était
            pas encore affichée, on tombait sur « Mon compte client »). */
         var panel2 = document.getElementById(liste === "attente" ? "vitrineWaitPanel" : "prendre-rendez-vous");
-        if(panel2) setTimeout(function(){ panel2.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
+        if(panel2) scrollToTarget(panel2, { delay:150 });
       });
     } else {
       showView("client");
@@ -13025,7 +13116,7 @@ section.block{padding:5.5rem 0}
       banner.classList.remove("hidden");
     }
     var panel = document.getElementById(liste === "attente" ? "vitrineWaitPanel" : "prendre-rendez-vous");
-    if(panel) setTimeout(function(){ panel.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+    if(panel) scrollToTarget(panel, { delay:80 });
   }
 
   /* ---------- Liens profonds des e-mails : « Voir mon rendez-vous » ----------
@@ -13073,7 +13164,7 @@ section.block{padding:5.5rem 0}
         renderClientSpace(contact);
       }
       var ap = document.getElementById("clientApptsPanel");
-      if(ap) setTimeout(function(){ ap.scrollIntoView({ behavior: "auto", block: "start" }); }, 300);
+      if(ap) scrollToTarget(ap, { delay:300 });
       return true;
     }
     /* #espace-pro */
@@ -13138,7 +13229,7 @@ section.block{padding:5.5rem 0}
     var panel = $("#reminderPanel"), body = $("#reminderBody");
     if(!panel || !body) return;
     panel.classList.remove("hidden");
-    setTimeout(function(){ panel.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
+    scrollToTarget(panel, { delay:200 });
     var renderResult = function(html){ body.innerHTML = html; };
     var runAction = function(act){
       renderResult('<p class="sub">' + (act === "confirmer" ? "Confirmation en cours…" : "Report en cours…") + "</p>");
@@ -13357,7 +13448,7 @@ section.block{padding:5.5rem 0}
     if(taken){
       $("#cbNoPlaceText").textContent = "Le créneau " + service + " du " + fmtDate(date) + " à " + time + " chez " + est.name + " est déjà réservé. Rejoignez la liste d'attente : vous serez prévenue dès qu'une place est à pourvoir dans la plage de dates et les heures de disponibilité que vous choisirez.";
       $("#cbNoPlace").classList.remove("hidden");
-      $("#cbNoPlace").scrollIntoView({ behavior:"smooth", block:"center" });
+      scrollToTarget($("#cbNoPlace"));
       return;
     }
     /* 1) D'abord le serveur : c'est lui qui tranche en cas de
@@ -13368,7 +13459,7 @@ section.block{padding:5.5rem 0}
       if(server.status === "taken"){
         $("#cbNoPlaceText").textContent = "Le créneau " + service + " du " + fmtDate(date) + " à " + time + " chez " + est.name + " vient d'être réservé par quelqu'un d'autre. Rejoignez la liste d'attente : vous serez prévenue dès qu'une place est à pourvoir dans la plage de dates et les heures de disponibilité que vous choisirez.";
         $("#cbNoPlace").classList.remove("hidden");
-        $("#cbNoPlace").scrollIntoView({ behavior:"smooth", block:"center" });
+        scrollToTarget($("#cbNoPlace"));
         return;
       }
       /* Même id que côté serveur quand la RPC a réussi : à la
@@ -13425,7 +13516,7 @@ section.block{padding:5.5rem 0}
       $("#cjDateTo").value = desired;
     }
     gotoClientRubrique("attente");
-    $("#clientJoinForm").scrollIntoView({ behavior:"smooth", block:"center" });
+    scrollToTarget($("#clientJoinForm"));
     toast("<b>Presque terminé</b> — vérifiez votre plage de dates ci-dessous, puis validez : vous serez en liste d'attente immédiatement.");
   });
 
@@ -13980,6 +14071,7 @@ section.block{padding:5.5rem 0}
               saveStore();
               toast("<b>Créneau bloqué pour vous</b> — confirmez dans les " + NOTIF_CONFIG.LOCK_MINUTES + " minutes pour le gagner définitivement.");
               renderClientSpace(contact);
+              scrollToId("clientPropPanel", { delay:120 });
             });
             row.appendChild(btn);
             propBox.appendChild(row);
@@ -14129,6 +14221,7 @@ section.block{padding:5.5rem 0}
               at: new Date().toISOString(), expiresAt: new Date(Date.now() + NOTIF_CONFIG.LOCK_MINUTES * 60000).toISOString() };
             toast("<b>Créneau bloqué pour vous</b> — confirmez dans les " + NOTIF_CONFIG.LOCK_MINUTES + " minutes pour le gagner définitivement.");
             renderClientSpace(contact);
+            scrollToId("clientPropPanel", { delay:160 });
           });
           row.appendChild(btn2);
           box.appendChild(row);
