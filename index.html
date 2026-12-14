@@ -1720,6 +1720,11 @@ section.block{padding:5.5rem 0}
       <button class="btn btn-primary btn-sm" id="confirmWelcomeBtn" type="button">Accéder à mon espace</button>
     </div>
 
+    <!-- Parcours tarifs -> Stripe : après inscription/connexion, le
+         bouton de paiement de l'offre choisie s'affiche ici, sans
+         que l'utilisateur ait à chercher où payer. -->
+    <div id="payNextPanel" class="note-box hidden" style="margin-bottom:1.2rem" role="status"></div>
+
     <!-- Connexion / inscription -->
     <div class="auth-layout">
     <div id="appAuth" class="form-card">
@@ -4725,6 +4730,123 @@ section.block{padding:5.5rem 0}
     toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3800);
   }
 
+
+  /* ---------- Parcours tarifs -> paiement Stripe ----------
+     Bug 2026-12-14 : les boutons « Choisir Solo/Team/Ultra »
+     envoyaient toujours vers l'inscription, même pro connecté,
+     et la case SMS des tarifs n'était pas transmise : aucun
+     chemin visible vers Stripe. Désormais :
+     - pro connecté : le clic ouvre directement le bon lien
+       Stripe (offre choisie, ou supplément SMS si même offre) ;
+     - visiteur / cliente : compte professionnel d'abord (offre
+       et option SMS présélectionnées, intention mémorisée sur
+       l'appareil), puis panneau de paiement affiché dès la
+       connexion, avec les bons liens.
+     Activation toujours manuelle après vérification du paiement,
+     jamais présentée comme instantanée. */
+  function savePendingPay(plan, sms){
+    if(!PLANS[plan]) return;
+    try{ localStorage.setItem("lc_pending_pay", JSON.stringify({ plan:plan, sms:!!sms, ts:Date.now() })); }catch(e){}
+  }
+  function loadPendingPay(){
+    try{
+      var raw = localStorage.getItem("lc_pending_pay");
+      if(!raw) return null;
+      var o = JSON.parse(raw);
+      if(!o || !PLANS[o.plan]) return null;
+      if(o.ts && Date.now() - o.ts > 30*24*3600*1000) return null;
+      return { plan:o.plan, sms:!!o.sms };
+    }catch(e){ return null; }
+  }
+  function clearPendingPay(){
+    try{ localStorage.removeItem("lc_pending_pay"); }catch(e){}
+    var panel = document.getElementById("payNextPanel");
+    if(panel){ panel.classList.add("hidden"); panel.innerHTML = ""; }
+  }
+  function renderPayNextPanel(){
+    var panel = document.getElementById("payNextPanel");
+    if(!panel) return;
+    var user = currentUser();
+    var intent = loadPendingPay();
+    if(!user || user.pilot || !intent){ panel.classList.add("hidden"); panel.innerHTML = ""; return; }
+    var p = PLANS[intent.plan], sp = smsPlanOf(intent.plan);
+    panel.innerHTML =
+      '<b>Dernière étape : régler votre offre ' + esc(p.label) + '.</b>' +
+      '<p style="margin:.4rem 0 .2rem">Votre compte est prêt. Réglez l\'abonnement ' + esc(p.label) + ' (' + esc(p.price) + ' TTC) sur la page sécurisée Stripe, dans un nouvel onglet.' +
+      (intent.sms ? ' Vous aviez aussi coché l\'option SMS (+' + esc(sp.price) + ' · ' + esc(sp.quotaLabel) + ') : réglez-la avec le second bouton, juste après.' : '') +
+      '</p>' +
+      '<p style="margin:.2rem 0 .2rem;color:var(--grey-2)">L\'activation se fait après vérification de votre paiement par notre équipe — elle n\'est pas instantanée. En attendant, votre espace reste accessible.</p>' +
+      '<div class="sms-panel-actions">' +
+      '<a class="btn btn-primary btn-sm" href="' + esc(PAY_LINKS[intent.plan]) + '" target="_blank" rel="noopener">Régler l\'offre ' + esc(p.label) + ' (' + esc(p.price) + ')</a>' +
+      (intent.sms ? '<a class="btn btn-ghost btn-sm" id="payNextSmsBtn" href="' + esc(smsPayLink(intent.plan)) + '" target="_blank" rel="noopener">Régler l\'option SMS (+' + esc(sp.price) + ')</a>' : '') +
+      '<button type="button" class="btn btn-ghost btn-sm" id="payNextLaterBtn">Plus tard</button>' +
+      '</div>';
+    panel.classList.remove("hidden");
+    var later = document.getElementById("payNextLaterBtn");
+    if(later) later.addEventListener("click", function(){ clearPendingPay(); });
+    var smsBtn = document.getElementById("payNextSmsBtn");
+    if(smsBtn) smsBtn.addEventListener("click", function(){
+      if(typeof requestSmsOptionFlow === "function") requestSmsOptionFlow();
+    });
+  }
+  function handlePlanChoice(plan, sms){
+    if(!PLANS[plan]) return;
+    var user = currentUser();
+    var p = PLANS[plan];
+    if(user){
+      if(user.pilot){
+        toast("<b>Accès pilote</b> — votre compte est gratuit pendant la phase pilote, aucun paiement n'est demandé.");
+        showView("app");
+        return;
+      }
+      var d = userData(user.email);
+      if(d.establishments.length > p.max){
+        toast("<b>Impossible</b> — vous avez " + d.establishments.length + " établissements, au-delà de la limite " + p.label + " (" + p.max + ").");
+        showView("app");
+        if(typeof gotoTab === "function") gotoTab("abonnement", { scroll:true });
+        return;
+      }
+      if(plan === user.plan && !sms){
+        toast("<b>C'est déjà votre offre</b> — vous êtes sur l'offre " + p.label + " (" + p.price + ").");
+        showView("app");
+        if(typeof gotoTab === "function") gotoTab("abonnement", { scroll:true });
+        return;
+      }
+      savePendingPay(plan, sms);
+      if(plan !== user.plan){
+        window.open(PAY_LINKS[plan], "_blank");
+        toast("<b>Paiement ouvert dans un nouvel onglet</b> — réglez l'abonnement " + p.label + " (" + p.price + ") sur la page Stripe." + (sms ? " Revenez ensuite sur cet onglet pour régler aussi l'option SMS." : "") + " L'activation se fera après vérification de votre paiement.");
+      } else {
+        if(typeof requestSmsOptionFlow === "function") requestSmsOptionFlow();
+        window.open(smsPayLink(plan), "_blank");
+        toast("<b>Paiement ouvert dans un nouvel onglet</b> — réglez l'option SMS (+" + smsPlanOf(plan).price + ") sur la page Stripe. Elle sera activée après vérification de votre paiement.");
+      }
+      showView("app");
+      renderPayNextPanel();
+      scrollToId("payNextPanel", { force:true });
+      return;
+    }
+    /* Visiteur ou cliente connectée : compte professionnel d'abord,
+       offre et option SMS présélectionnées, intention mémorisée.
+       Le panneau de paiement s'affichera dès la connexion. */
+    savePendingPay(plan, sms);
+    var isClient = (typeof sbUser !== "undefined" && sbUser && typeof isClientUser === "function" && isClientUser(sbUser)) ||
+      (typeof clientSession !== "undefined" && !!clientSession);
+    showView("app");
+    var su = document.getElementById("suPlan");
+    if(su) su.value = plan;
+    var suSms = document.getElementById("suSms");
+    if(suSms) suSms.checked = !!sms;
+    if(typeof updateSuSmsPrice === "function") updateSuSmsPrice();
+    if(typeof setAuthMode === "function") setAuthMode("signup");
+    if(typeof showAuthNotice === "function"){
+      showAuthNotice(isClient
+        ? "<b>Vous êtes connectée en tant que cliente.</b> Les offres " + esc(p.label) + " sont réservées aux professionnels : créez votre compte professionnel ci-dessous (offre " + esc(p.label) + " présélectionnée" + (sms ? ", option SMS cochée" : "") + "), puis le bouton de paiement s'affichera dès votre connexion. Activation après vérification du paiement."
+        : "<b>Offre " + esc(p.label) + " (" + esc(p.price) + " TTC" + (sms ? " + option SMS " + esc(smsPlanOf(plan).price) : "") + ") présélectionnée.</b> Créez d'abord votre compte professionnel ci-dessous : dès votre connexion, le bouton de paiement de votre offre s'affichera, sans avoir à le chercher. Activation après vérification du paiement.");
+    }
+    scrollToId("appAuth", { focus:"#suEnseigne" });
+  }
+
   /* ---------- Navigation entre vues ---------- */
   var views = ["home","app","client","pilotes","faq","contact","legal","superadmin"];
   /* ---------- Bouton Retour global + historique de navigation ------
@@ -4992,6 +5114,16 @@ section.block{padding:5.5rem 0}
     el.addEventListener("click", function(e){
       e.preventDefault();
       var target = el.getAttribute("data-nav");
+      /* Boutons tarifs « Choisir Solo/Team/Ultra » : parcours
+         paiement dédié (Stripe direct si pro connecté, sinon
+         inscription présélectionnée puis panneau de paiement),
+         jamais une page sans issue. */
+      var planChoice = el.getAttribute("data-plan");
+      if(planChoice && target === "app"){
+        var smsCb = document.querySelector('[data-sms-opt="' + planChoice + '"]');
+        handlePlanChoice(planChoice, !!(smsCb && smsCb.checked));
+        return;
+      }
       /* Retour à l'espace client depuis le menu : on quitte la vitrine
          publique et on restaure l'espace client complet. */
       if(target === "client" && typeof exitVitrineMode === "function") exitVitrineMode();
@@ -5018,13 +5150,6 @@ section.block{padding:5.5rem 0}
           var clFirst = document.getElementById(clAuth === "signup" ? "clSuName" : "clLoginEmail");
           if(clFirst) clFirst.focus({ preventScroll:true });
         }, 60);
-      }
-      var plan = el.getAttribute("data-plan");
-      if(plan && target === "app"){
-        var su = document.getElementById("suPlan");
-        if(su) su.value = plan;
-        if(typeof setAuthMode === "function") setAuthMode("signup");
-        scrollToId("appAuth", { focus:"#suEnseigne" });
       }
       var tab = el.getAttribute("data-tab");
       if(tab && target === "app" && typeof gotoTab === "function" && typeof currentUser === "function" && currentUser()) gotoTab(tab, { scroll:true });
@@ -5467,6 +5592,10 @@ section.block{padding:5.5rem 0}
     verifyEmail = email;
     var lbl = $("#verifyEmailLabel"); if(lbl) lbl.textContent = email;
     verifySetError(null);
+    var pend = loadPendingPay();
+    if(pend && typeof showAuthNotice === "function"){
+      showAuthNotice("<b>Après confirmation de votre compte et connexion</b>, le bouton de paiement de votre offre " + esc(PLANS[pend.plan].label) + " (" + esc(PLANS[pend.plan].price) + " TTC" + (pend.sms ? " + option SMS " + esc(smsPlanOf(pend.plan).price) : "") + ") s'affichera dans votre espace. Activation après vérification du paiement.");
+    }
     setAuthMode("verify");
     /* Un e-mail vient d'être envoyé : le renvoi n'est possible
        qu'après 60 s (délai anti-spam). */
@@ -5605,6 +5734,7 @@ section.block{padding:5.5rem 0}
        e-mail passe d'abord (cas normal), la demande part à la
        première connexion réussie (consumeSmsRequestFlag). Décochée :
        aucun drapeau, aucun changement au parcours. */
+    savePendingPay(plan, smsWanted);
     try{
       if(smsWanted) localStorage.setItem("lc_sms_requested", "1");
       else localStorage.removeItem("lc_sms_requested");
@@ -6045,6 +6175,7 @@ section.block{padding:5.5rem 0}
     /* Demande d'option SMS cochée à l'inscription, confirmation
        e-mail d'abord : elle part à la première connexion réussie. */
     if(logged) consumeSmsRequestFlag();
+    renderPayNextPanel();
     $("#appAuth").classList.toggle("hidden", logged);
     refreshHeaderAuth();
     var cw = $("#confirmWelcome");
@@ -10844,7 +10975,9 @@ section.block{padding:5.5rem 0}
              l'offre dans un nouvel onglet. L'offre n'est PAS activée
              toute seule : l'équipe vérifie le paiement dans Stripe puis
              active l'offre. L'offre actuelle ne change pas pour l'instant. */
+          savePendingPay(key, false);
           window.open(PAY_LINKS[key], "_blank");
+          renderPayNextPanel();
           toast("<b>Paiement ouvert dans un nouvel onglet</b> — réglez l'abonnement " + p.label + " (" + p.price + ") sur la page Stripe. Une fois le paiement vérifié, l'équipe activera votre offre. Votre offre actuelle ne change pas pour l'instant.");
         });
         div.appendChild(btn);
