@@ -4495,14 +4495,21 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     ultra: { label:"Team Ultra", price:"99,99 €/mois", max:10 }
   };
 
-  /* Liens de paiement Stripe (abonnements mensuels, créés le 2026-12-10).
-     L'activation de l'offre reste manuelle : l'admin vérifie le paiement
-     dans Stripe puis change l'offre (admin_set_plan). Le site ne débloque
-     jamais une offre sur la seule parole du prestataire. */
+  /* Liens de paiement Stripe des offres de base (abonnements
+     mensuels, recréés le 2026-12-14 SANS Managed Payments — les
+     anciens liens du 2026-12-10 l'avaient activé, +3,5 % par
+     transaction, impossible à retirer sur un lien existant) :
+     « Le Créno — Solo (1 établissement) » 19,99 €,
+     « … Team (jusqu'à 3 établissements) » 44,99 €,
+     « … Team Ultra (jusqu'à 10 établissements) » 99,99 €.
+     L'activation de l'offre reste manuelle : l'admin vérifie le
+     paiement dans Stripe puis change l'offre (admin_set_plan).
+     Le site ne débloque jamais une offre sur la seule parole du
+     prestataire. */
   var PAY_LINKS = {
-    solo:  "https://buy.stripe.com/3cIdR88cPgr9b7Xh1i2B200",
-    team:  "https://buy.stripe.com/bJeaEW8cP2Aj8ZP6mE2B201",
-    ultra: "https://buy.stripe.com/9B65kCbp10sb1xnfXe2B202"
+    solo:  "https://buy.stripe.com/6oU14mgJlb6P8ZP9yQ2B206",
+    team:  "https://buy.stripe.com/cNi00ieBdcaT8ZP3as2B207",
+    ultra: "https://buy.stripe.com/dRmcN478Lej13FvdP62B208"
   };
 
   /* Option SMS FACULTATIVE (décision 2026-12-13) : supplément
@@ -4517,17 +4524,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     team:  { label:"Team",       price:"24,99 €/mois",  num:24.99,  baseNum:44.99, quota:300,  quotaLabel:"300 SMS inclus, mutualisés entre vos établissements" },
     ultra: { label:"Team Ultra", price:"79,99 €/mois",  num:79.99,  baseNum:99.99, quota:1000, quotaLabel:"1 000 SMS inclus, mutualisés entre vos établissements" }
   };
-  /* Liens Stripe des suppléments SMS — À REMPLIR par le propriétaire
-     (3 liens d'abonnement mensuel à créer dans le même compte Stripe
-     que les offres de base : « Le Créno — Option SMS Solo (100
-     SMS/mois) » 9,99 €, « … Team (300 SMS/mois) » 24,99 €,
-     « … Team Ultra (1 000 SMS/mois) » 79,99 €). Tant qu'un lien est
-     vide, la demande d'option est bien enregistrée et le site affiche
-     honnêtement que notre équipe enverra le lien de paiement — jamais
-     de bouton mort, jamais de faux lien, jamais d'activation promise. */
-  var PAY_SMS_SOLO  = "";
-  var PAY_SMS_TEAM  = "";
-  var PAY_SMS_ULTRA = "";
+  /* Liens Stripe des suppléments SMS — créés par le propriétaire le
+     2026-12-14 dans le même compte Stripe que les offres de base :
+     « Le Créno — Option SMS Solo (100 SMS/mois) » 9,99 €,
+     « … Team (300 SMS/mois) » 24,99 €, « … Team Ultra (1 000
+     SMS/mois) » 79,99 €. Le paiement seul n'active pas l'option :
+     la demande est enregistrée et l'activation reste manuelle par
+     l'admin après vérification du paiement Stripe. */
+  var PAY_SMS_SOLO  = "https://buy.stripe.com/7sY00igJl3Engsh12k2B203";
+  var PAY_SMS_TEAM  = "https://buy.stripe.com/6oUcN4eBd5Mv7VLeTa2B204";
+  var PAY_SMS_ULTRA = "https://buy.stripe.com/8x23cu2Sv7UD5ND4ew2B205";
   function smsPayLink(plan){
     return plan === "team" ? PAY_SMS_TEAM : plan === "ultra" ? PAY_SMS_ULTRA : PAY_SMS_SOLO;
   }
@@ -10586,8 +10592,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      Au choix du prestataire, jamais imposée, case décochée par
      défaut partout. La demande part en base (request_sms_option),
      l'activation reste manuelle par l'admin après vérification du
-     paiement Stripe. Tant que les liens PAY_SMS_* sont vides, la
-     demande est enregistrée et l'étape paiement le dit honnêtement.
+     paiement Stripe. Les liens PAY_SMS_* sont branchés depuis le
+     2026-12-14 : le salon règle le supplément de son offre en direct,
+     l'activation suit après vérification, jamais automatiquement.
   ===================================================================== */
   var smsFlagTriedUid = null;
   var smsFlagBusy = false;
@@ -10649,10 +10656,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
            et une demande cochée à l'inscription reste visible. */
         body.innerHTML =
           (smsRequestFlag()
-            ? '<p><b style="color:#08080B">Option SMS demandée à l\'inscription.</b> Votre demande est notée sur cet appareil ; elle sera enregistrée côté serveur dès que possible, puis notre équipe vous enverra le lien de paiement. Rien n\'est activé ni facturé pour l\'instant.</p>'
-            : '<p>L\'état de l\'option SMS n\'a pas pu être lu pour le moment. Vous pouvez quand même faire votre demande : elle sera enregistrée, et notre équipe vous enverra le lien de paiement. Sans l\'option, vos clients sont prévenus par notification ou e-mail.</p>') +
+            ? '<p><b style="color:#08080B">Option SMS demandée à l\'inscription.</b> Votre demande est notée sur cet appareil ; elle sera enregistrée côté serveur dès que possible. Vous pouvez régler le supplément dès maintenant ci-dessous : l\'option sera activée après vérification de votre paiement, rien n\'est activé pour l\'instant.</p>'
+            : '<p>L\'état de l\'option SMS n\'a pas pu être lu pour le moment. Vous pouvez quand même faire votre demande ci-dessous, puis régler le supplément : l\'option sera activée après vérification de votre paiement. Sans l\'option, vos clients sont prévenus par notification ou e-mail.</p>') +
           '<p style="margin-top:.7rem">Pour votre offre ' + esc(s.label) + ' : <b style="color:#08080B">+' + esc(s.price) + '</b> · ' + esc(s.quotaLabel) + '.</p>' +
           '<div class="sms-panel-actions"><button type="button" class="btn btn-primary btn-sm" data-sms-action="request">Ajouter les SMS</button></div>' +
+          smsPayStepHtml(plan) +
           smsPanelFooterHtml();
         return;
       }
