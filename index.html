@@ -1015,7 +1015,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   <div class="auth-choice-card">
     <h3 id="authChoiceTitle">Connexion</h3>
     <p class="sub">Vous êtes client ou professionnel&nbsp;?</p>
-    <button type="button" class="auth-choice-btn" data-nav="client">
+    <button type="button" class="auth-choice-btn" data-nav="client" data-client-auth="login">
       <b>Je suis client</b>
       <span>Mes rendez-vous, les créneaux à pourvoir qui me sont proposés et la liste d'attente — même sans rendez-vous et sans compte.</span>
     </button>
@@ -2824,7 +2824,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   <div class="app-shell">
     <div style="margin-bottom:1.6rem">
       <h1 style="font-size:1.9rem">Espace client</h1>
-      <p style="color:var(--grey-2);margin-top:.3rem">Inscrivez-vous sur la liste d'attente d'un établissement et choisissez la plage de dates qui vous intéresse : dès qu'un créneau correspondant est à pourvoir dans cette plage, vous êtes prévenu·e immédiatement, sur un seul canal. Le premier qui réserve gagne le créneau.</p>
+      <p style="color:var(--grey-2);margin-top:.3rem">Connectez-vous à votre compte client, créez-en un, ou retrouvez vos rendez-vous et propositions sans compte avec votre e-mail ou votre téléphone. Vous pouvez aussi réserver et rejoindre une liste d'attente plus bas sur cette page.</p>
     </div>
 
     <div class="panel" id="clientAccountPanel">
@@ -2835,6 +2835,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <button class="btn btn-primary btn-sm" id="clTabLogin" type="button">Connexion</button>
           <button class="btn btn-ghost btn-sm" id="clTabSignup" type="button">Créer un compte</button>
         </div>
+        <p id="clLoginTitle" style="font-weight:700;margin-bottom:.8rem">Connectez-vous à votre compte</p>
+        <p id="clSignupTitle" class="hidden" style="font-weight:700;margin-bottom:.8rem">Créez votre compte client</p>
         <form id="clientLoginForm" method="post" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end">
           <div class="field" style="flex:1;min-width:200px;margin:0"><label for="clLoginEmail">E-mail</label><input id="clLoginEmail" type="email" required autocomplete="username" name="email" placeholder="vous@exemple.fr" /></div>
           <div class="field" style="flex:1;min-width:180px;margin:0"><label for="clLoginPw">Mot de passe</label><input id="clLoginPw" type="password" required autocomplete="current-password" name="password" placeholder="Votre mot de passe" /></div>
@@ -2859,6 +2861,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <p class="form-error hidden" id="clSuError"></p>
           <p style="color:var(--grey);font-size:.88rem;margin-top:.6rem" id="clSuDone"></p>
         </form>
+        <div style="border-top:1px solid var(--line,#E7E7EF);margin-top:1.1rem;padding-top:.9rem">
+          <button type="button" class="forgot-link" id="clNoAccountBtn">Pas de compte ? Retrouver mes rendez-vous et propositions avec mon e-mail ou mon téléphone</button>
+          <p style="color:var(--grey);font-size:.88rem;margin-top:.2rem">Sans compte, indiquez simplement l'e-mail ou le téléphone utilisé lors de votre réservation ou de votre inscription en liste d'attente : vos demandes et les créneaux à pourvoir pour vous s'afficheront plus bas.</p>
+        </div>
       </div>
       <div id="clLoggedIn" class="hidden">
         <p style="color:var(--grey-2);font-size:.92rem" id="clSessionText"></p>
@@ -4620,14 +4626,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
          « Ouvrir mon calendrier » / « Intégrer sur mon site » ouvrent
          l'onglet pro correspondant (data-tab) une fois connecté. */
       if(el.getAttribute("data-auth") === "signup" && typeof setAuthMode === "function") setAuthMode("signup");
-      /* « Créer un compte client » (fenêtre Connexion) : espace client
-         ouvert directement sur l'onglet création de compte. */
-      if(el.getAttribute("data-client-auth") === "signup" && target === "client" && typeof setClientAuthMode === "function"){
-        setClientAuthMode("signup");
+      /* Fenêtre Connexion : « Je suis client » ouvre l'espace client
+         sur l'onglet Connexion (e-mail + mot de passe uniquement),
+         « Créer un compte client » sur l'onglet création. */
+      var clAuth = el.getAttribute("data-client-auth");
+      if((clAuth === "login" || clAuth === "signup") && target === "client" && typeof setClientAuthMode === "function"){
+        setClientAuthMode(clAuth);
         var clPanel = document.getElementById("clientAccountPanel");
         if(clPanel) setTimeout(function(){
           clPanel.scrollIntoView({ behavior:"smooth", block:"start" });
-          var clFirst = document.getElementById("clSuName");
+          var clFirst = document.getElementById(clAuth === "signup" ? "clSuName" : "clLoginEmail");
           if(clFirst) clFirst.focus({ preventScroll:true });
         }, 60);
       }
@@ -12151,7 +12159,19 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(sf) sf.classList.toggle("hidden", login);
     var fw = $("#clForgotWrap");
     if(fw) fw.classList.toggle("hidden", !login);
+    var lt = $("#clLoginTitle"), st = $("#clSignupTitle");
+    if(lt) lt.classList.toggle("hidden", !login);
+    if(st) st.classList.toggle("hidden", login);
   }
+  /* Sans compte : accès séparé vers l'identification par e-mail ou
+     téléphone (formulaire existant du panneau propositions). */
+  var clNoAccountBtn = $("#clNoAccountBtn");
+  if(clNoAccountBtn) clNoAccountBtn.addEventListener("click", function(){
+    var propPanel = document.getElementById("clientPropPanel");
+    if(propPanel) propPanel.scrollIntoView({ behavior:"smooth", block:"start" });
+    var contact = document.getElementById("clContact");
+    if(contact) setTimeout(function(){ contact.focus({ preventScroll:true }); }, 350);
+  });
   var clTabLogin = $("#clTabLogin"), clTabSignup = $("#clTabSignup");
   if(clTabLogin) clTabLogin.addEventListener("click", function(){ setClientAuthMode("login"); });
   if(clTabSignup) clTabSignup.addEventListener("click", function(){ setClientAuthMode("signup"); });
