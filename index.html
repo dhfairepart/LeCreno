@@ -160,11 +160,24 @@ main{padding-top:60px}
    qu'on n'est plus sur l'accueil (page d'info, vitrine, espace pro,
    espace client, admin) ou qu'on a atteint une rubrique de l'accueil
    via le menu. Pilotée par updateGlobalBack() / goBack(). */
-#globalBack{position:fixed;left:.75rem;top:68px;z-index:55;display:none;align-items:center;gap:.4rem;min-height:40px;padding:.45rem 1rem;border-radius:999px;background:#FFFFFF;border:1px solid var(--line);color:var(--violet-l);font-weight:700;font-size:.9rem;font-family:inherit;box-shadow:0 8px 24px rgba(15,18,30,.12);cursor:pointer}
+#globalBack{position:fixed;left:.75rem;top:68px;z-index:55;display:none;align-items:center;gap:.35rem;min-height:34px;padding:.35rem .8rem;border-radius:999px;background:#FFFFFF;border:1px solid var(--line);color:var(--violet-l);font-weight:700;font-size:.85rem;font-family:inherit;box-shadow:0 8px 24px rgba(15,18,30,.12);cursor:pointer}
 #globalBack.show{display:inline-flex}
 #globalBack svg{flex:none}
 #globalBack:hover{border-color:var(--violet);background:var(--violet-dim)}
 @media (max-width:560px){#globalBack{top:100px;left:.6rem}}
+/* Quand la flèche est visible, on réserve sa place en haut du contenu :
+   sans ça, le bouton fixe recouvrait le titre des pages (FAQ, vitrine,
+   espaces) et des rubriques de l'accueil. Le contenu commence sous le
+   bas du bouton + 14 px de marge (bouton 34 px : bas à 102 px sur
+   ordinateur, 134 px sur mobile). */
+body.has-back main{padding-top:116px}
+@media (max-width:560px){body.has-back main{padding-top:148px}}
+/* Espaces pro/client/admin : même réserve haute que les pages
+   d'info (.page-head, 4rem) quand la flèche Retour est visible —
+   sans ça, le titre « Espace professionnel / Espace client »
+   démarrait plus haut que celui de la FAQ et la pastille fixe
+   recouvrait son début. L'apparence de la pastille ne change pas. */
+body.has-back .app-shell{padding-top:4rem}
 .wrap{max-width:1240px;margin:0 auto;padding:0 1.25rem}
 section.block{padding:6rem 0}
 section.block.tight{padding:3.5rem 0}
@@ -234,8 +247,20 @@ section.block.tight{padding:3.5rem 0}
 .svc-card small{color:var(--grey-2);font-size:.88rem}
 .svc-card .svc-price{color:var(--violet-l);font-weight:700}
 .vt-services{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem;margin:.7rem 0}
-/* ---------- Vitrine : ancres sous l'en-tête fixe, pastilles et fiche ---------- */
-#prendre-rendez-vous,#vitrineHero,#vitrineWaitPanel,#clientApptsPanel{scroll-margin-top:104px}
+/* ---------- Vitrine : ancres sous l'en-tête fixe, pastilles et fiche ----------
+   La marge de défilement dégage l'en-tête fixe (60 px) ET la flèche
+   ← Retour (bas à 102 px sur ordinateur, 134 px sur mobile) : sans ça,
+   le titre de la rubrique atterrissait sous le bouton (FAQ, « À quoi
+   ça sert », « Avantages »…). */
+#prendre-rendez-vous,#vitrineHero,#vitrineWaitPanel,#clientApptsPanel{scroll-margin-top:118px}
+section.block[id]{scroll-margin-top:118px}
+/* Tous les panneaux et coquilles d'espace : un défilement
+   programmatique (scrollIntoView) atterrit sous l'en-tête fixe ET
+   sous la flèche Retour, jamais avec le titre recouvert. */
+.panel,.app-shell{scroll-margin-top:118px}
+@media (max-width:560px){
+  #prendre-rendez-vous,#vitrineHero,#vitrineWaitPanel,#clientApptsPanel,section.block[id],.panel,.app-shell{scroll-margin-top:148px}
+}
 .cb-steps.vitrine .cb-step-pill{cursor:pointer}
 @media (max-width:560px){
   .cb-steps{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
@@ -391,6 +416,12 @@ section.block.tight{padding:3.5rem 0}
 .plan li svg{flex:none;margin-top:.25rem;color:var(--violet-l)}
 .plan .btn{margin-top:auto;width:100%}
 .plan-note{text-align:center;color:var(--grey);font-size:.9rem;margin-top:1.6rem}
+.sms-opt{display:flex;gap:.6rem;align-items:flex-start;border:1px dashed rgba(128,87,255,.55);border-radius:14px;padding:.85rem .95rem;margin:0 0 1rem;cursor:pointer;font-size:.9rem;color:var(--grey-2);line-height:1.45;background:#FBFAFF}
+.sms-opt input{margin-top:.2rem;flex:none;width:1.05rem;height:1.05rem;accent-color:var(--violet)}
+.sms-opt b{color:#08080B}
+.sms-total{font-size:.92rem;color:#08080B;background:#F1EBFF;border-radius:12px;padding:.7rem .9rem;margin:0 0 1rem;line-height:1.5}
+.sms-panel-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.sms-gauge-label{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;margin:.6rem 0 .35rem}
 
 /* ---------- CTA / conclusion ---------- */
 .conclusion{
@@ -489,6 +520,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 .kpi[data-sa-goto],button.kpi{cursor:pointer}
 .kpi[data-sa-goto]:hover,button.kpi:hover{border-color:rgba(128,87,255,.6)}
 .kpi:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.4rem 0 1rem}
+.mode-card{display:block;border:2px solid var(--line-soft);border-radius:16px;padding:1.1rem;cursor:pointer;background:#FFFFFF;min-width:0}
+.mode-card input{position:absolute;opacity:0;pointer-events:none}
+.mode-card b{display:block;font-family:"Sora",sans-serif;color:#08080B;margin-bottom:.35rem}
+.mode-card span{display:block;color:var(--grey-2);font-size:.9rem;line-height:1.45}
+.mode-card:has(input:checked){border-color:var(--violet);background:#FBFAFF}
+.mode-card:focus-within{outline:2px solid var(--violet);outline-offset:2px}
+.recup-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.recup-actions .btn{flex:1 1 200px}
+@media (max-width:640px){.mode-cards{grid-template-columns:1fr}.recup-actions .btn{flex:1 1 100%}}
 .dash-head{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:baseline;justify-content:space-between;margin-bottom:.7rem}
 .dash-head h3{margin-bottom:0}
 .dash-link{background:none;border:0;padding:0;color:var(--violet-l);font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
@@ -954,7 +995,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      pour tout le site — pages d'info, vitrine, espace pro, espace
      client, admin — au lieu du seul logo. -->
 <button type="button" id="globalBack" aria-label="Retour">
-  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   Retour
 </button>
 
@@ -1346,6 +1387,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Lien d'abonnement .ics et widget site</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Notifications clients</li>
           </ul>
+          <label class="sms-opt"><input type="checkbox" data-sms-opt="solo" /> <span><b>Option SMS, si vous le souhaitez</b> — +19,99 €/mois · 300 SMS inclus, pour vos rappels de rendez-vous et vos propositions de créneaux à pourvoir par SMS. Sans l'option, vos clients sont prévenus par e-mail et notification, inclus dans l'offre.</span></label>
+          <p class="sms-total hidden" data-sms-total="solo"></p>
           <button class="btn btn-ghost" data-nav="app" data-plan="solo">Choisir Solo</button>
         </article>
         <article class="plan featured">
@@ -1362,6 +1405,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Vue de pilotage patron, en lecture seule</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accès gérants, limités à leur établissement</li>
           </ul>
+          <label class="sms-opt"><input type="checkbox" data-sms-opt="team" /> <span><b>Option SMS, si vous le souhaitez</b> — +54,99 €/mois · 900 SMS inclus mutualisés entre vos établissements, pour vos rappels de rendez-vous et vos propositions de créneaux à pourvoir par SMS. Sans l'option, vos clients sont prévenus par e-mail et notification, inclus dans l'offre.</span></label>
+          <p class="sms-total hidden" data-sms-total="team"></p>
           <button class="btn btn-primary" data-nav="app" data-plan="team">Choisir Team</button>
         </article>
         <article class="plan">
@@ -1374,10 +1419,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Statistiques consolidées de l'enseigne</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Accompagnement prioritaire</li>
           </ul>
+          <label class="sms-opt"><input type="checkbox" data-sms-opt="ultra" /> <span><b>Option SMS, si vous le souhaitez</b> — +179,99 €/mois · 3 000 SMS inclus mutualisés entre vos établissements, pour vos rappels de rendez-vous et vos propositions de créneaux à pourvoir par SMS. Sans l'option, vos clients sont prévenus par e-mail et notification, inclus dans l'offre.</span></label>
+          <p class="sms-total hidden" data-sms-total="ultra"></p>
           <button class="btn btn-ghost" data-nav="app" data-plan="ultra">Choisir Team Ultra</button>
         </article>
       </div>
-      <p class="plan-note">Prix TTC par mois, par enseigne. Les établissements doivent appartenir à la même enseigne. Le programme pilotes, lui, est gratuit pour les professionnels sélectionnés — <a href="#" data-nav="pilotes" style="color:var(--violet-l);font-weight:700">voir le programme pilotes</a>.</p>
+      <p class="plan-note">Prix TTC par mois, par enseigne. Les établissements doivent appartenir à la même enseigne. Le programme pilotes, lui, est gratuit pour les professionnels sélectionnés — <a href="#" data-nav="pilotes" style="color:var(--violet-l);font-weight:700">voir le programme pilotes</a>. L'option SMS est <b>facultative, au choix de chaque enseigne</b> — jamais imposée : supplément mensuel automatique, quota sans report des SMS non utilisés d'un mois sur l'autre, dépassement 0,08 €/SMS sans arrêt des envois, activation après vérification du paiement.</p>
     </div>
   </section>
 
@@ -1522,6 +1569,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             <option value="ultra">Team Ultra — 99,99 €/mois · jusqu'à 10 établissements</option>
           </select>
         </div>
+        <div class="field"><span style="display:block;font-weight:700;color:#08080B;margin-bottom:.4rem">Comment gérez-vous vos rendez-vous aujourd'hui ?</span>
+          <div class="mode-cards" role="radiogroup" aria-label="Choix du mode">
+            <label class="mode-card"><input type="radio" name="suMode" value="recuperation" /><b>J'ai déjà un agenda</b><span>Vous gardez votre agenda actuel (un autre logiciel de rendez-vous, un agenda papier…). lecréno.fr récupère vos créneaux annulés grâce à votre liste d'attente.</span></label>
+            <label class="mode-card"><input type="radio" name="suMode" value="agenda" /><b>Je n'ai pas d'agenda</b><span>Agenda complet lecréno.fr : calendrier, réservation en ligne pour vos clients, et récupération automatique des créneaux annulés.</span></label>
+          </div>
+          <p style="color:var(--grey);font-size:.85rem">Même prix dans les deux modes, et vous pourrez changer de mode à tout moment dans vos réglages.</p>
+        </div>
+        <div class="field"><label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:400;color:var(--grey-2);font-size:.92rem"><input type="checkbox" id="suSms" style="margin-top:.25rem;flex:none" /> <span><b style="color:#08080B">Ajouter les SMS</b> — en option, seulement si vous le souhaitez : rappels de rendez-vous et propositions de créneaux à pourvoir par SMS, lus par vos clients en quelques minutes. <span id="suSmsPrice">+19,99 €/mois · 300 SMS inclus</span>, renouvellement automatique chaque mois, quota sans report des SMS non utilisés, dépassement 0,08 €/SMS sans arrêt des envois. Sans cocher la case, rien ne change : e-mail et notifications restent inclus dans votre offre.</span></label><p class="sms-total hidden" id="suSmsTotal" style="margin-top:.7rem"></p></div>
         <p class="form-error hidden" id="signupError"></p>
         <div class="note-box hidden" id="pilotNotice" style="margin-bottom:1rem"><b>Accès pilote détecté.</b> Cet e-mail est dans la liste des pilotes autorisés : votre compte sera gratuit pendant la phase pilote.</div>
         <p style="color:var(--grey);font-size:.85rem;margin-bottom:1rem">Si votre e-mail figure dans la liste des pilotes autorisés, votre accès est gratuit : créez simplement votre compte avec cet e-mail.</p>
@@ -1669,6 +1724,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 
       <div class="pro-topbar">
         <input class="pro-search" id="proSearch" type="search" placeholder="Rechercher un client…" autocomplete="off" aria-label="Rechercher un client" />
+        <button class="btn btn-ghost btn-sm" id="proDeclareSlot" type="button">Déclarer un créneau à pourvoir</button>
         <button class="btn btn-primary btn-sm" id="proAddAppt" type="button">+ Rendez-vous</button>
       </div>
 
@@ -1700,6 +1756,23 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       <!-- Tableau de bord -->
       <div class="tabpane" data-pane="dashboard">
         <div id="proRepriseAlert" class="pro-alert hidden" role="status"></div>
+
+        <!-- Mode Récupération : l'essentiel en tête (masqué en mode Agenda complet) -->
+        <section class="dash-zone hidden" id="recupPanel" aria-label="Récupération de créneaux">
+          <div class="dash-zone-head"><h2>Récupération de créneaux</h2><span class="tag tag-violet">Mode Récupération</span></div>
+          <p class="sub">Vous gardez votre agenda actuel : déclarez ici chaque annulation reçue ailleurs, et votre liste d'attente est prévenue immédiatement. Premier arrivé, premier servi.</p>
+          <div class="kpis" id="recupKpis"></div>
+          <div class="panel" style="margin-bottom:0">
+            <div class="dash-head"><h3>Entonnoir de reprise</h3></div>
+            <p class="sub">Créneaux annulés ou déclarés, puis proposés à la liste d'attente, puis repris.</p>
+            <div class="funnel" id="recupFunnel"></div>
+            <div class="recup-actions">
+              <button class="btn btn-primary" type="button" data-recup-action="declare">Déclarer un créneau à pourvoir</button>
+              <button class="btn btn-ghost" type="button" data-recup-action="add-wait">Ajouter en liste d'attente</button>
+              <button class="btn btn-ghost" type="button" data-recup-action="send-link">Envoyer le lien d'inscription</button>
+            </div>
+          </div>
+        </section>
 
         <!-- Zone 1 : Priorités -->
         <section class="dash-zone" aria-label="Priorités">
@@ -1868,6 +1941,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           </div>
         </div>
         <div class="panel">
+          <h3>Un créneau vient de s'annuler ailleurs ?</h3>
+          <p class="sub">Annulation reçue sur un autre logiciel de rendez-vous ou par téléphone : déclarez le créneau ici en quelques secondes, il est proposé immédiatement à votre liste d'attente.</p>
+          <button class="btn btn-primary" type="button" data-recup-action="declare">Déclarer un créneau à pourvoir</button>
+        </div>
+        <div class="panel">
           <h3>Créneaux à pourvoir</h3>
           <p class="sub">Chaque annulation dans le calendrier crée un créneau ici et déclenche aussitôt la notification des clients compatibles de la liste d'attente (même prestation, date dans leur plage). Vous voyez sous chaque créneau qui a été prévenu, par quel canal, quand — et qui l'a réservé. Premier arrivé, premier servi : le premier client qui réserve pose un verrou de quelques minutes, les autres voient « créneau déjà pris ». Un créneau réservé affiche le statut « Repris », avec l'heure de l'annulation, l'heure de la reprise et le délai entre les deux.</p>
           <div id="freedList"></div>
@@ -1888,8 +1966,81 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             <b>Personne en attente pour le moment</b>
             Aucune saisie à faire de votre côté : dès qu'un client rejoindra la liste d'attente de cet établissement depuis le site lecréno.fr, il apparaîtra ici automatiquement.
           </div>
+          <div class="recup-actions" style="margin-bottom:1.3rem">
+            <button class="btn btn-primary" type="button" data-recup-action="add-wait">Ajouter en liste d'attente</button>
+            <button class="btn btn-ghost" type="button" data-recup-action="send-link">Envoyer le lien d'inscription</button>
+          </div>
           <div class="note-box" style="margin-top:1.3rem">
             <b>Vous n'avez rien à saisir ni à valider.</b> Quand un client ne trouve pas de place à la date qu'il veut sur le site lecréno.fr, il clique sur « Pas de place ? Rejoindre la liste d'attente », choisit sa prestation et sa plage de dates, laisse son e-mail et son téléphone — et il est inscrit <b>immédiatement</b>, automatiquement, sans validation de votre part. Dès qu'un créneau correspondant est à pourvoir dans sa plage, il est prévenu directement par e-mail et dans l'application.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-backdrop hidden" id="declareSlotPanel">
+        <div class="modal-card">
+          <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:.4rem">
+            <h3>Déclarer un créneau à pourvoir</h3>
+            <button class="btn btn-ghost btn-sm" type="button" id="declareSlotClose">Fermer</button>
+          </div>
+          <p class="sub">Le créneau est proposé immédiatement aux clients de votre liste d'attente compatibles (même prestation, date et horaire dans leur plage). Premier arrivé, premier servi. Un créneau qui commence dans moins de 30 minutes ne peut plus être proposé.</p>
+          <form id="declareSlotForm">
+            <div class="field"><label for="dsService">Prestation</label><input id="dsService" type="text" required list="dsServiceList" placeholder="Ex. Coupe" autocomplete="off" /><datalist id="dsServiceList"></datalist></div>
+            <div class="field"><label for="dsStaff">Collaborateur</label><select id="dsStaff"><option value="">Sans collaborateur précis</option></select></div>
+            <div class="two-col">
+              <div class="field"><label for="dsDate">Date du créneau</label><input id="dsDate" type="date" required /></div>
+              <div class="field"><label for="dsTime">Heure de début</label><input id="dsTime" type="time" required /></div>
+            </div>
+            <p class="form-error hidden" id="dsError"></p>
+            <div class="note-box hidden" id="dsWarn" style="margin-bottom:1rem"></div>
+            <button class="btn btn-primary" type="submit" id="dsSubmit" style="width:100%">Proposer ce créneau à ma liste d'attente</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-backdrop hidden" id="addWaitPanel">
+        <div class="modal-card">
+          <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:.4rem">
+            <h3>Ajouter en liste d'attente</h3>
+            <button class="btn btn-ghost btn-sm" type="button" id="addWaitClose">Fermer</button>
+          </div>
+          <p class="sub">Pour une cliente qui appelle quand c'est complet : inscrivez-la ici, elle n'a rien à faire. Dès qu'un créneau correspondant est à pourvoir, elle est prévenue par e-mail et dans l'application (et par SMS si votre option SMS est active).</p>
+          <form id="addWaitForm">
+            <div class="two-col">
+              <div class="field"><label for="awName">Nom de la cliente</label><input id="awName" type="text" required placeholder="Ex. Marie Dupont" /></div>
+              <div class="field"><label for="awPhone">Téléphone</label><input id="awPhone" type="tel" required placeholder="06 00 00 00 00" /></div>
+            </div>
+            <div class="field"><label for="awEmail">E-mail (facultatif)</label><input id="awEmail" type="email" placeholder="vous@exemple.fr" /></div>
+            <div class="field"><label for="awService">Prestation souhaitée</label><input id="awService" type="text" required list="dsServiceList" placeholder="Ex. Coupe" autocomplete="off" /></div>
+            <div class="two-col">
+              <div class="field"><label for="awDateFrom">Date souhaitée (à partir du)</label><input id="awDateFrom" type="date" required /></div>
+              <div class="field"><label for="awDateTo">Jusqu'au (facultatif)</label><input id="awDateTo" type="date" /></div>
+            </div>
+            <div class="two-col">
+              <div class="field"><label for="awTimeFrom">Plage horaire : à partir de (facultatif)</label><input id="awTimeFrom" type="time" /></div>
+              <div class="field"><label for="awTimeTo">… jusqu'à (facultatif)</label><input id="awTimeTo" type="time" /></div>
+            </div>
+            <p style="color:var(--grey);font-size:.85rem;margin-bottom:1rem">Sans plage horaire, la cliente est prévenue pour toute la journée. Exemple de plage : de 10:00 à 14:00.</p>
+            <p class="form-error hidden" id="awError"></p>
+            <button class="btn btn-primary" type="submit" id="awSubmit" style="width:100%">Ajouter à ma liste d'attente</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-backdrop hidden" id="sendLinkPanel">
+        <div class="modal-card">
+          <div style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:.4rem">
+            <h3>Envoyer le lien d'inscription</h3>
+            <button class="btn btn-ghost btn-sm" type="button" id="sendLinkClose">Fermer</button>
+          </div>
+          <p class="sub">La cliente reçoit le lien de votre page, directement sur la liste d'attente : elle s'inscrit elle-même, même sans rendez-vous, avec sa date et sa plage horaire souhaitées.</p>
+          <div class="field"><label for="slContact">Numéro de mobile ou adresse e-mail</label><input id="slContact" type="text" placeholder="06 00 00 00 00 ou vous@exemple.fr" autocomplete="off" /></div>
+          <div class="field"><label for="slLink">Lien d'inscription de cet établissement</label><input id="slLink" type="text" readonly onclick="this.select()" /></div>
+          <p class="form-error hidden" id="slError"></p>
+          <p style="color:var(--grey);font-size:.85rem;margin-bottom:1rem" id="slStatus"></p>
+          <div class="recup-actions" style="margin-top:0">
+            <button class="btn btn-primary" type="button" id="slSendEmail">Envoyer par e-mail</button>
+            <button class="btn btn-ghost" type="button" id="slSendSms">Envoyer par SMS</button>
+            <a class="btn btn-ghost" id="slWhatsApp" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Partager sur WhatsApp</a>
           </div>
         </div>
       </div>
@@ -1952,7 +2103,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       <div class="tabpane hidden" data-pane="notifications">
         <div class="panel">
           <h3>Notifications de l'établissement</h3>
-          <p class="sub">Chaque annulation déclenche une notification immédiate par e-mail et dans l'application aux seuls clients compatibles. Et dès qu'un créneau annulé est repris, <b style="color:#08080B">vous</b> êtes prévenu·e immédiatement (statut « Créneau repris »), selon le canal choisi dans Paramètres &gt; Notifications. Les e-mails partent vraiment ; le SMS n'est pas activé au lancement. Chaque notification est affichée « prête à envoyer » jusqu'à ce que l'envoi réel soit confirmé — elle est alors marquée « envoyée ».</p>
+          <p class="sub">Chaque annulation déclenche une notification immédiate par e-mail et dans l'application aux seuls clients compatibles. Et dès qu'un créneau annulé est repris, <b style="color:#08080B">vous</b> êtes prévenu·e immédiatement (statut « Créneau repris »), selon le canal choisi dans Paramètres &gt; Notifications. Les e-mails partent vraiment ; le SMS s'ajoute si vous avez choisi l'option SMS (Paramètres &gt; Option SMS), sinon vos clients sont prévenus par e-mail et dans l'application. Chaque notification est affichée « prête à envoyer » jusqu'à ce que l'envoi réel soit confirmé — elle est alors marquée « envoyée ».</p>
           <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem">
             <button class="btn btn-ghost btn-sm" type="button" id="notifMarkAllRead">Tout marquer comme lu</button>
             <span style="color:var(--grey);font-size:.88rem" id="notifUnreadLabel"></span>
@@ -2003,6 +2154,32 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       <!-- Paramètres -->
       <div class="tabpane hidden" data-pane="parametres">
         <div class="panel">
+          <h3>Mode de cet établissement</h3>
+          <p class="sub">Deux façons d'utiliser lecréno.fr, au même prix. Le changement est immédiat et ne supprime aucune donnée : vos rendez-vous, votre liste d'attente et vos statistiques restent en place.</p>
+          <div class="mode-cards" role="radiogroup" aria-label="Mode de l'établissement">
+            <label class="mode-card"><input type="radio" name="estMode" value="recuperation" /><b>J'ai déjà un agenda</b><span>Mode Récupération : liste d'attente, déclaration des créneaux annulés ailleurs et argent récupéré. Le calendrier lecréno.fr est masqué.</span></label>
+            <label class="mode-card"><input type="radio" name="estMode" value="agenda" /><b>Je n'ai pas d'agenda</b><span>Mode Agenda complet : calendrier, réservation en ligne et récupération automatique des créneaux annulés.</span></label>
+          </div>
+          <p style="color:var(--grey);font-size:.85rem" id="estModeCurrent">—</p>
+        </div>
+        <div class="panel">
+          <h3>Rappels du matin la veille</h3>
+          <p class="sub">Chaque matin, vos clientes du lendemain reçoivent un rappel avec deux boutons : « Je confirme » et « Je dois reporter ». Un report le matin laisse toute la journée pour proposer le créneau à votre liste d'attente. E-mail et notification dans l'application pour tout le monde, SMS en plus si votre option SMS est active.</p>
+          <form id="reminderTimeForm">
+            <div class="field"><label for="reminderTime">Heure d'envoi des rappels</label>
+              <select id="reminderTime">
+                <option value="08:00">08:00</option>
+                <option value="08:30">08:30</option>
+                <option value="09:00">09:00</option>
+                <option value="09:30" selected>09:30</option>
+                <option value="10:00">10:00</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Enregistrer l'heure des rappels</button>
+            <p style="color:var(--grey);font-size:.85rem;margin-top:.8rem" id="reminderTimeCurrent">—</p>
+          </form>
+        </div>
+        <div class="panel">
           <h3>Notifications — quand un créneau annulé est repris</h3>
           <p class="sub">Dès qu'un client de votre liste d'attente réserve un créneau annulé (premier arrivé, premier servi), vous recevez une notification directe et immédiate avec le détail : créneau (date, heure, prestation), client qui l'a repris, heure de la reprise et délai depuis l'annulation. Choisissez comment vous voulez être prévenu·e.</p>
           <form id="proNotifForm">
@@ -2014,7 +2191,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             </div>
             <div class="two-col">
               <div class="field"><label for="pnEmail">Votre e-mail de notification</label><input id="pnEmail" type="email" disabled /><p style="color:var(--grey);font-size:.83rem;margin-top:.4rem">C'est l'e-mail de votre compte lecréno.fr.</p></div>
-              <div class="field"><label for="pnPhone">Votre numéro de téléphone (conservé dans votre profil — les notifications partent par e-mail et dans l'application)</label><input id="pnPhone" type="tel" placeholder="06 00 00 00 00" /></div>
+              <div class="field"><label for="pnPhone">Votre numéro de téléphone (conservé dans votre profil — vos notifications partent par e-mail et dans l'application — l'option SMS concerne les SMS envoyés à vos clients)</label><input id="pnPhone" type="tel" placeholder="06 00 00 00 00" /></div>
             </div>
             <button class="btn btn-primary btn-sm" type="submit">Enregistrer mes préférences de notification</button>
             <p style="color:var(--grey);font-size:.85rem;margin-top:.8rem" id="pnCurrent">—</p>
@@ -2027,8 +2204,13 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             <p class="notif-status" data-push-detail></p>
           </div>
           <div class="note-box" style="margin-top:1.2rem">
-            <b>Des envois bien réels.</b> Les e-mails de créneau à pourvoir ou repris partent vraiment. Le SMS n'est pas activé au lancement : les notifications partent par e-mail et dans l'application. Tant que l'envoi réel n'est pas confirmé, vos notifications de reprise sont affichées « notification prête à envoyer » — jamais « envoyée » à tort.
+            <b>Des envois bien réels.</b> Les e-mails de créneau à pourvoir ou repris partent vraiment. Le SMS ne part que si vous avez choisi l'option SMS facultative (Paramètres &gt; Option SMS) : sinon, les notifications partent par e-mail et dans l'application, inclus dans votre offre. Tant que l'envoi réel n'est pas confirmé, vos notifications de reprise sont affichées « notification prête à envoyer » — jamais « envoyée » à tort.
           </div>
+        </div>
+        <div class="panel" id="smsPanel">
+          <h3>Option SMS <span class="tag tag-violet">Facultative</span></h3>
+          <p class="sub">En plus de l'e-mail et des notifications, inclus dans votre offre, vos clients peuvent être prévenus par SMS : rappels de rendez-vous la veille au matin et propositions de créneaux à pourvoir. C'est vous qui choisissez : l'option n'est jamais imposée, et sans elle tout continue par e-mail et notification.</p>
+          <div id="smsPanelBody"><p style="color:var(--grey);font-size:.9rem">Chargement de l'état de l'option SMS…</p></div>
         </div>
         <div class="panel">
           <h3>Notifications push sur vos appareils</h3>
@@ -2080,7 +2262,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         </div>
         <div class="panel" style="border:2px solid var(--violet);background:#FBFAFF">
           <h3>Votre vitrine publique — votre page de réservation</h3>
-          <p class="sub">Chaque établissement a sa propre page publique, comme sur Planity : votre nom, votre ville, vos prestations avec leurs durées et leurs prix, et vos créneaux libres à réserver en ligne. Partagez ce lien partout — Instagram, WhatsApp, carte de visite, QR code : vos clients réservent directement, sans créer de compte.</p>
+          <p class="sub">Chaque établissement a sa propre page publique : votre nom, votre ville, vos prestations avec leurs durées et leurs prix, et vos créneaux libres à réserver en ligne. Partagez ce lien partout — Instagram, WhatsApp, carte de visite, QR code : vos clients réservent directement, sans créer de compte.</p>
           <div class="field"><label for="vtLinkInput">Lien de votre vitrine</label><input id="vtLinkInput" type="text" readonly onclick="this.select()" /></div>
           <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <button class="btn btn-primary btn-sm" type="button" id="vtCopyBtn">Copier mon lien</button>
@@ -2375,6 +2557,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <div class="dash-head"><h3>Abonnements et revenus</h3></div>
           <p class="sub" id="saSubsMrr"><b style="color:#08080B">Chiffre d'affaires récurrent (MRR) : Non disponible.</b> Les paiements Stripe ne sont pas encore reliés automatiquement à la plateforme (aucun webhook) : les abonnements sont activés manuellement par l'administrateur après vérification dans Stripe. Aucun chiffre d'affaires n'est donc affiché.</p>
           <div style="overflow-x:auto"><table><thead><tr><th>Offre</th><th>Comptes</th><th>Prix</th></tr></thead><tbody id="saSubsPlansBody"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="dash-head"><h3>Option SMS — demandes, activation, dépassements</h3><span class="tag" id="saSmsCount">—</span></div>
+          <p class="sub">Option facultative choisie par le prestataire. <b style="color:#08080B">N'activez qu'après vérification du paiement du supplément dans Stripe</b> — jamais sur la parole du prestataire. Les dépassements du mois sont à facturer manuellement (aucun prélèvement automatique).</p>
+          <div class="field" style="max-width:520px"><label for="saSmsNote">Référence Stripe / note (enregistrée avec l'activation ou la révocation)</label><input id="saSmsNote" type="text" placeholder="Ex. id de l'abonnement Stripe du supplément SMS" /></div>
+          <p style="color:var(--grey);font-size:.88rem" id="saSmsMsg"></p>
+          <div style="overflow-x:auto"><table><thead><tr><th>Enseigne</th><th>Offre</th><th>Statut</th><th>Formule SMS</th><th>Ce mois-ci</th><th>Dépassement</th><th>Actions</th></tr></thead><tbody id="saSmsBody"></tbody></table></div>
+          <div class="empty hidden" id="saSmsEmpty"><b>Aucune demande d'option SMS</b>Les prestataires qui cochent « Ajouter les SMS » apparaîtront ici, demandes en premier.</div>
         </div>
         <div class="panel">
           <div class="dash-head"><h3>Résiliations et impayés</h3></div>
@@ -2728,6 +2918,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <div class="field"><label for="vwDateTo">Jusqu'au</label><input id="vwDateTo" type="date" required /></div>
         </div>
         <div class="two-col">
+          <div class="field"><label for="vwTimeFrom">Plage horaire : à partir de (facultatif)</label><input id="vwTimeFrom" type="time" /></div>
+          <div class="field"><label for="vwTimeTo">… jusqu'à (facultatif)</label><input id="vwTimeTo" type="time" /></div>
+        </div>
+        <p style="color:var(--grey);font-size:.85rem;margin:-.2rem 0 1rem">Sans plage horaire, on vous prévient pour toute la journée. Exemple : disponible entre 10:00 et 14:00.</p>
+        <div class="two-col">
           <div class="field"><label for="vwEmail">Votre e-mail</label><input id="vwEmail" type="email" placeholder="vous@exemple.fr" /></div>
           <div class="field"><label for="vwPhone">Votre téléphone</label><input id="vwPhone" type="tel" placeholder="06 00 00 00 00" /><p style="color:var(--grey);font-size:.83rem;margin-top:.4rem" id="vwPhoneHint"></p></div>
         </div>
@@ -2756,6 +2951,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <div class="field"><label for="cjEmail">Votre e-mail</label><input id="cjEmail" type="email" required placeholder="vous@exemple.fr" /></div>
           <div class="field"><label for="cjPhone">Votre téléphone (pour vous joindre)</label><input id="cjPhone" type="tel" required placeholder="06 00 00 00 00" /></div>
         </div>
+        <div class="two-col">
+          <div class="field"><label for="cjTimeFrom">Plage horaire : à partir de (facultatif)</label><input id="cjTimeFrom" type="time" /></div>
+          <div class="field"><label for="cjTimeTo">… jusqu'à (facultatif)</label><input id="cjTimeTo" type="time" /></div>
+        </div>
+        <p style="color:var(--grey);font-size:.85rem;margin:-.2rem 0 1rem">Sans plage horaire, on vous prévient pour toute la journée. Exemple : disponible entre 10:00 et 14:00.</p>
         <div class="field"><label for="cjWhen">Vos jours et horaires préférés (optionnel)</label>
           <select id="cjWhen"><option value="">Sans préférence</option><option>En semaine</option><option>Le samedi</option><option>Le matin</option><option>L'après-midi</option><option>En fin de journée</option><option>N'importe quand</option></select></div>
         <button class="btn btn-primary" type="submit">Rejoindre la liste d'attente</button>
@@ -2765,6 +2965,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         <span class="ic" style="background:rgba(62,207,142,.15);color:var(--green)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <div id="cjDoneText"><b>Inscription enregistrée.</b></div>
       </div>
+    </div>
+
+    <div class="panel hidden" id="reminderPanel">
+      <h3>Votre rendez-vous de demain</h3>
+      <div id="reminderBody"><p class="sub">Vérification de votre lien de rappel…</p></div>
     </div>
 
     <div class="panel" id="clientReqPanel">
@@ -2883,7 +3088,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       <details class="faq-item"><summary>Comment mon e-mail est-il vérifié à l'inscription&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Après le formulaire d'inscription, vous recevez un e-mail « Confirmer mon compte » : cliquez sur le lien dans l'e-mail pour activer votre compte, puis connectez-vous. Sans ce clic, le compte reste inactif. Si vous ne recevez rien, vérifiez vos spams et l'orthographe de l'adresse saisie.</div></details>
       <details class="faq-item"><summary>Comment fonctionnent les notifications push&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Quand vous activez les notifications sur un appareil, cet appareil est enregistré pour les recevoir. Dès qu'une notification est créée pour vous — créneau à pourvoir ou créneau repris — vous la recevez aussi en push sur cet appareil, même si l'application est fermée.</div></details>
       <details class="faq-item"><summary>Comment fonctionne l'accès pilote gratuit&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Les prestataires pilotes sont autorisés par leur e-mail. Quand votre e-mail est ajouté à la liste des pilotes autorisés, vous créez votre compte avec cet e-mail et vous utilisez lecréno.fr gratuitement pendant toute la phase pilote. Sans e-mail autorisé, l'inscription suit les offres Solo, Team et Team Ultra.</div></details>
-      <details class="faq-item"><summary>Combien coûte lecréno.fr&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Solo : 19,99 €/mois pour 1 établissement. Team : 44,99 €/mois pour jusqu'à 3 établissements de la même enseigne. Team Ultra : 99,99 €/mois pour jusqu'à 10 établissements de la même enseigne. Un seul abonnement par enseigne. Les professionnels du programme pilotes utilisent lecréno.fr gratuitement pendant la phase pilote.</div></details>
+      <details class="faq-item"><summary>Combien coûte lecréno.fr&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Solo : 19,99 €/mois pour 1 établissement. Team : 44,99 €/mois pour jusqu'à 3 établissements de la même enseigne. Team Ultra : 99,99 €/mois pour jusqu'à 10 établissements de la même enseigne. Un seul abonnement par enseigne. Les professionnels du programme pilotes utilisent lecréno.fr gratuitement pendant la phase pilote. <b>Option SMS facultative</b>, au choix de chaque enseigne : Solo +19,99 €/mois (300 SMS inclus), Team +54,99 €/mois (900 SMS mutualisés), Team Ultra +179,99 €/mois (3 000 SMS mutualisés), pour les rappels et les propositions de créneaux à pourvoir par SMS. Sans l'option, vos clients sont prévenus par e-mail et notification, inclus dans l'offre.</div></details>
+      <details class="faq-item"><summary>Les SMS sont-ils obligatoires&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Non. L'option SMS est un supplément facultatif, que vous ajoutez seulement si vous le souhaitez, à l'inscription ou plus tard dans vos Paramètres. Elle se renouvelle automatiquement chaque mois ; le quota mensuel n'est pas reporté d'un mois sur l'autre (les SMS non utilisés sont perdus) ; au-delà du quota, chaque SMS supplémentaire coûte 0,08 € et les envois ne s'arrêtent jamais. L'option est activée par notre équipe après vérification de votre paiement. Sans l'option, tout fonctionne par e-mail et notification.</div></details>
       <details class="faq-item"><summary>Puis-je afficher mes disponibilités sur mon propre site&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Oui : le widget « Intégrer sur mon site » vous donne un code à copier-coller. Vos disponibilités lecréno.fr et la réservation s'affichent sur votre site, et chaque réservation arrive directement dans votre calendrier lecréno.fr.</div></details>
       <details class="faq-item"><summary>Mes rendez-vous lecréno.fr peuvent-ils apparaître dans mon agenda habituel&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Oui : le fichier .ics sortant affiche votre calendrier lecréno.fr dans Google Agenda, Outlook ou Apple Calendrier — téléchargez-le à nouveau après chaque changement, car c'est une photo à un instant donné. Le lien d'abonnement automatique (mise à jour toute seule) arrivera avec le branchement du service de synchronisation.</div></details>
     </div>
@@ -2961,6 +3167,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         <li><b style="color:var(--cold)">Team — 44,99 €/mois TTC</b> : jusqu'à 3 établissements de la même enseigne, un seul abonnement.</li>
         <li><b style="color:var(--cold)">Team Ultra — 99,99 €/mois TTC</b> : jusqu'à 10 établissements de la même enseigne, un seul abonnement.</li>
       </ul>
+      <h3>Option SMS (facultative)</h3>
+      <p>En plus de son offre, le professionnel peut choisir, s'il le souhaite, l'option SMS : envoi de SMS à ses clients (rappels de rendez-vous, propositions de créneaux à pourvoir, confirmations). L'option n'est jamais imposée ; sans elle, les notifications partent par e-mail et dans l'application, inclus dans l'offre.</p>
+      <ul>
+        <li><b style="color:var(--cold)">Solo — +19,99 €/mois TTC</b> : 300 SMS inclus par mois.</li>
+        <li><b style="color:var(--cold)">Team — +54,99 €/mois TTC</b> : 900 SMS inclus par mois, mutualisés entre les établissements de l'enseigne.</li>
+        <li><b style="color:var(--cold)">Team Ultra — +179,99 €/mois TTC</b> : 3 000 SMS inclus par mois, mutualisés entre les établissements de l'enseigne.</li>
+      </ul>
+      <p>L'option SMS est un supplément mensuel à renouvellement automatique, résiliable à tout moment avec effet à la fin de la période en cours. Le quota mensuel n'est pas reporté : les SMS non utilisés pendant un mois sont perdus. Au-delà du quota, chaque SMS supplémentaire est facturé 0,08 €, sans interruption des envois ; le dépassement est facturé en fin de mois. L'option est activée par lecréno.fr après vérification du paiement du supplément.</p>
       <h3>Limites d'établissements</h3>
       <p>Chaque offre permet un nombre maximum d'établissements (1, 3 ou 10 selon l'offre) : au-delà, l'ajout est bloqué. Le passage à l'offre supérieure permet d'en ajouter davantage.</p>
       <h3>Abonnement</h3>
@@ -3141,7 +3355,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 
   /* =====================================================================
      NOTIFICATIONS — ENVOI RÉEL PAR E-MAIL (Brevo, via la fonction
-     Supabase Edge « send-email », déployée), PAS DE SMS AU LANCEMENT
+     Supabase Edge « send-email », déployée) ; SMS EN OPTION
+     FACULTATIVE (décision 2026-12-13, fonction Edge « send-sms »)
      ---------------------------------------------------------------------
      L'annulation d'un rendez-vous déclenche IMMÉDIATEMENT une
      notification par e-mail ET dans l'application aux seuls clients
@@ -3154,9 +3369,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
        envoie via Brevo (clé BREVO_API_KEY en secret Supabase).
        Statut "ready" tant que Brevo n'a pas accepté l'envoi,
        "sent" ensuite (voir markEmailSent()).
-     - SMS : PAS activé au lancement (décision 2026-12-09 : pas de
-       SMS payant). On ne promet JAMAIS de SMS, nulle part :
-       sendSmsNotification() renvoie toujours "off".
+     - SMS : option payante FACULTATIVE, au choix du prestataire,
+       jamais imposée. sendSmsNotification() appelle la fonction
+       Edge « send-sms », qui vérifie EN BASE que l'option de
+       l'enseigne est active (activation manuelle par l'admin après
+       vérification du paiement). Option inactive : refus propre,
+       repli e-mail/push, aucun SMS promis.
 
      RÈGLE D'AFFICHAGE : tant qu'un envoi n'a pas réussi, la
      notification est affichée « notification prête à envoyer » —
@@ -3166,8 +3384,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   var NOTIF_CONFIG = {
     emailProvider: "Brevo (fonction Supabase send-email)",
     emailConfigured: true, /* envoi réel branché : send-email déployée */
-    smsProvider: "",        /* SMS : pas activé au lancement */
-    smsConfigured: false,   /* → true seulement si un SMS est branché un jour */
+    smsProvider: "Brevo (fonction Supabase send-sms)",
+    smsConfigured: false,   /* → true seulement une fois la fonction send-sms déployée ET les crédits Brevo achetés */
     LOCK_MINUTES: 5         /* verrou premier arrivé, premier servi */
   };
 
@@ -3179,22 +3397,63 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      créneau annulé est repris (payload.type === "pro_slot_taken"). */
   function sendEmailNotification(toEmail, payload){
     if(!toEmail) return { status:"ready", promise: Promise.resolve(false) };
-    var type = (payload && payload.type === "pro_slot_taken") ? "slot_recovered" : "slot_freed";
+    var type = (payload && payload.type === "pro_slot_taken") ? "slot_recovered"
+      : (payload && (payload.type === "waitlist_invite" || payload.type === "appointment_reminder")) ? payload.type
+      : "slot_freed";
     var body = { to: toEmail, type: type,
       establishment: (payload && payload.estName) || "",
       service: (payload && payload.service) || "",
       date: (payload && payload.date) || "",
       time: (payload && payload.time) || "",
-      link: (payload && payload.reserveUrl) || "https://lecreno.fr/#prendre-rendez-vous" };
+      link: (payload && payload.reserveUrl) || "https://lecreno.fr/#prendre-rendez-vous",
+      report_link: (payload && payload.reportUrl) || "" };
     var p = db.invoke("send-email", body).then(function(res){
       return !!(res && !res.error && res.data && res.data.ok !== false);
     }).catch(function(){ return false; });
     return { status:"ready", promise: p };
   }
-  /* SMS : pas activé au lancement (décision 2026-12-09). On ne promet
-     jamais de SMS : statut "off". */
+  /* SMS (option payante, décision 2026-12-13) : appel à la fonction
+     Edge « send-sms », qui vérifie EN BASE que l'option SMS de
+     l'enseigne est active. Inactive ou fonction non déployée :
+     refus propre { ok:false, error:"sms_inactive" } — on ne promet
+     jamais un SMS qui n'est pas parti. */
   function sendSmsNotification(toPhone, payload){
-    return { status:"off", promise: Promise.resolve(false) };
+    if(!toPhone || !payload || !payload.estId || typeof db === "undefined" || !db.invoke){
+      return { status:"off", promise: Promise.resolve({ ok:false, error:"sms_unavailable" }) };
+    }
+    var p = db.invoke("send-sms", {
+      action: "send",
+      type: payload.smsType || "slot_offer",
+      establishment_id: payload.estId,
+      phone: toPhone,
+      establishment: payload.estName || "",
+      service: payload.service || "",
+      date: payload.date || "",
+      time: payload.time || "",
+      link: payload.reserveUrl || ""
+    }).then(function(res){
+      if(res && !res.error && res.data && res.data.ok) return { ok:true };
+      var err = (res && res.data && res.data.error) || "sms_unavailable";
+      return { ok:false, error: err };
+    }).catch(function(){ return { ok:false, error:"sms_unavailable" }; });
+    return { status:"ready", promise: p };
+  }
+  /* Tentative SMS pour une proposition de créneau : le statut du
+     journal (slot.notified) ne passe à "sent" que si la fonction
+     confirme l'envoi ; "inactive" si l'option SMS n'est pas active. */
+  function attemptSlotSms(d, est, slot, w, entry){
+    var phone = waitPhone(w);
+    if(!phone){ entry.smsStatus = "off"; return; }
+    var res = sendSmsNotification(phone, {
+      estId: est.id, estName: est.name, service: slot.service,
+      date: slot.date, time: slot.time, reserveUrl: buildReserveUrl(est, slot)
+    });
+    entry.smsStatus = res.status;
+    res.promise.then(function(r){
+      entry.smsStatus = r.ok ? "sent" : (r.error === "sms_inactive" ? "inactive" : "refused");
+      saveStore();
+      if(typeof renderFreed === "function" && currentEstId === est.id) renderFreed();
+    });
   }
   /* Quand l'e-mail est vraiment parti (Brevo l'a accepté), mettre à
      jour les notifications concernées : « prêt à envoyer » devient
@@ -3239,7 +3498,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      IMMÉDIATEMENT, selon SA préférence (Paramètres > Notifications,
      champ user.notifPref : "both" = e-mail + notification dans
      l'application, "email" = e-mail uniquement ; "sms" hérité est
-     traité comme e-mail, le SMS n'étant pas activé au lancement) :
+     traité comme e-mail — l'option SMS concerne les SMS envoyés
+     aux clients, pas les notifications du prestataire) :
        - e-mail → sendEmailNotification() (fonction send-email / Brevo)
        - notification dans l'application → enregistrée dans d.notifs
      Même règle d'honnêteté : statut "ready" = « prête à envoyer »,
@@ -3274,9 +3534,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       bookedAt: slot.bookedAt, cancelledAt: (typeof slotCancelledAt === "function" ? slotCancelledAt(slot) : slot.cancelledAt),
       delayMs: ms
     };
-    /* E-mail : envoi réel via send-email (type slot_recovered). Le SMS
-       n'est pas activé au lancement : jamais promis, jamais envoyé.
-       Une ancienne préférence "sms" est traitée comme e-mail. */
+    /* E-mail : envoi réel via send-email (type slot_recovered).
+       Une ancienne préférence "sms" est traitée comme e-mail :
+       l'option SMS concerne les SMS envoyés aux clients. */
     var emailRes = (st.email && st.email.indexOf("@") !== -1 && !serverEmail)
       ? sendEmailNotification(st.email, payload)
       : { status: serverEmail ? "sent" : "ready", promise: Promise.resolve(!!serverEmail) };
@@ -3476,6 +3736,19 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   var sb = null;
   var sbUser = null;
   var sbSyncing = false;
+  /* Porte « lecture avant écriture » (correctif espace pro en direct) :
+     tant que la PREMIÈRE lecture (pull) n'a pas réussi, aucune poussée
+     n'est envoyée : une copie locale périmée (ex. un créneau « à
+     pourvoir » déjà repris ailleurs) réécrirait sinon l'état neuf du
+     serveur avec l'ancien — le créneau resterait « à pourvoir » alors
+     qu'il est réservé, et pourrait même être repris deux fois. Une
+     poussée bloquée n'est pas perdue : elle est relancée juste après
+     la première lecture réussie (sbPushBlocked). Exception : la
+     migration des données secourues (rescuePending), qui pousse des
+     données qui n'existent nulle part sur le serveur — elle ouvre la
+     porte elle-même avant de pousser. */
+  var sbPulledOnce = false;
+  var sbPushBlocked = false;
   var sbSyncTimer = null;
   var sbPushSuspended = false;
   function sbInit(){
@@ -3633,8 +3906,29 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         return prof.enseigne === expected.enseigne && prof.city === expected.city && prof.plan === expected.plan;
       }).catch(function(){ return false; });
   }
+  /* Upsert tolérant : si le SQL du lot récupération n'a pas encore
+     été exécuté en base, les nouvelles colonnes n'existent pas et
+     PostgREST refuse tout l'upsert. On réessaie alors sans ces
+     colonnes : le site déployé avant le SQL ne casse pas la synchro
+     (les nouvelles valeurs restent en mémoire et partiront dès que
+     les colonnes existeront). */
+  function upsertSafe(table, rows, stripCols){
+    return db.upsert(table, rows).then(function(res){
+      if(res && !res.error) return res;
+      if(!rows || !rows.length || !stripCols || !stripCols.length) return res;
+      var stripped = rows.map(function(r){
+        var c = {};
+        Object.keys(r).forEach(function(k){ if(stripCols.indexOf(k) === -1) c[k] = r[k]; });
+        return c;
+      });
+      return db.upsert(table, stripped);
+    });
+  }
   function sbPushUserData(){
     if(!sb || !sbUser || sbSyncing || sbPushSuspended) return Promise.resolve(false);
+    /* Porte « lecture avant écriture » : pas de poussée avant la
+       première lecture réussie (voir sbPulledOnce). */
+    if(!sbPulledOnce){ sbPushBlocked = true; return Promise.resolve(false); }
     var email = norm(sbUser.email || "");
     var u = sbLocalUser(email);
     if(!u) return Promise.resolve(false);
@@ -3643,12 +3937,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     sbSyncing = true;
     /* photo_url = URL publique Storage uniquement ; photoLocal (repli
        data URL sur cet appareil) n'est JAMAIS envoyée à Supabase. */
-    var ests = d.establishments.map(function(e){ return { id: e.id, owner_id: oid, name: e.name, city: e.city, sector: e.sector, open_time: e.openTime || null, close_time: e.closeTime || null, photo_url: e.photoUrl || null }; });
+    var ests = d.establishments.map(function(e){ return { id: e.id, owner_id: oid, name: e.name, city: e.city, sector: e.sector, open_time: e.openTime || null, close_time: e.closeTime || null, photo_url: e.photoUrl || null, mode: (e.mode === "recuperation" ? "recuperation" : "agenda"), reminder_time: e.reminderTime || "09:30" }; });
     var svcs = d.services.map(function(x){ return { id: x.id, establishment_id: x.estId, owner_id: oid, name: x.name, duration_min: x.duration ? parseInt(x.duration,10) : null, price: x.price ? parseFloat(x.price) : null }; });
     var staff = d.staff.map(function(x){ return { id: x.id, establishment_id: x.estId, owner_id: oid, name: x.name, role: x.role || "" }; });
     var appts = d.appointments.map(function(a){ return { id: a.id, establishment_id: a.estId, owner_id: oid, client_name: a.client, service: a.service, date: a.date, time: a.time, staff: a.staff || "", status: a.status, cancelled_at: a.cancelledAt || null, source_slot_id: a.sourceSlotId || null, client_email: a.email || null, client_phone: a.phone || null }; });
-    var freed = d.freed.map(function(f){ return { id: f.id, establishment_id: f.estId, owner_id: oid, appointment_id: f.apptId || null, service: f.service, date: f.date, time: f.time, status: f.status, booked_by: f.bookedBy || null, booked_contact: f.bookedContact || null, booked_at: f.bookedAt || null, cancelled_at: f.cancelledAt || null, cancelled_client: f.cancelledClient || null, notified: f.notified || [], lock_data: f.lock || null }; });
-    var wait = d.waitlist.map(function(w){ return { id: w.id, establishment_id: w.estId, owner_id: oid, client_name: w.name, email: waitEmail(w) || null, phone: waitPhone(w) || null, service: w.service, date_from: w.dateFrom || null, date_to: w.dateTo || null, availability: w.availability || "" }; });
+    var freed = d.freed.map(function(f){ return { id: f.id, establishment_id: f.estId, owner_id: oid, appointment_id: f.apptId || null, service: f.service, date: f.date, time: f.time, status: f.status, booked_by: f.bookedBy || null, booked_contact: f.bookedContact || null, booked_at: f.bookedAt || null, cancelled_at: f.cancelledAt || null, cancelled_client: f.cancelledClient || null, notified: f.notified || [], lock_data: f.lock || null, staff: f.staff || "", origin: f.origin || "annulation" }; });
+    var wait = d.waitlist.map(function(w){ return { id: w.id, establishment_id: w.estId, owner_id: oid, client_name: w.name, email: waitEmail(w) || null, phone: waitPhone(w) || null, service: w.service, date_from: w.dateFrom || null, date_to: w.dateTo || null, availability: w.availability || "", time_from: w.timeFrom || null, time_to: w.timeTo || null, source: w.source || "site" }; });
     var notifs = d.notifs.map(function(n){ return { id: n.id, establishment_id: n.estId, owner_id: oid, user_id: oid, kind: n.kind, subtype: n.subtype || null, type: n.type || (n.subtype === "reprise" ? "creneau_repris" : "notification"), title: n.title || null, text: n.text, link: n.link || null, read: !!n.read, recipient_contact: n.recipientContact || null, slot_id: n.slotId || null }; });
     /* Clients : dérivés des rendez-vous et de la liste d'attente, une
        ligne par client et par établissement. */
@@ -3657,12 +3951,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     d.waitlist.forEach(function(w){ var k = w.estId + "::" + norm(w.name); if(!cmap[k]) cmap[k] = { id: "cli_" + w.estId + "_" + norm(w.name).replace(/[^a-z0-9]+/g,"-"), establishment_id: w.estId, owner_id: oid, name: w.name, email: waitEmail(w) || null, phone: waitPhone(w) || null }; else { cmap[k].email = cmap[k].email || waitEmail(w) || null; cmap[k].phone = cmap[k].phone || waitPhone(w) || null; } });
     var clients = Object.keys(cmap).map(function(k){ return cmap[k]; });
     return sbPushProfile()
-      .then(function(){ return db.upsert("establishments", ests); })
+      .then(function(){ return upsertSafe("establishments", ests, ["mode", "reminder_time"]); })
       .then(function(){ return db.upsert("services", svcs); })
       .then(function(){ return db.upsert("collaborators", staff); })
       .then(function(){ return db.upsert("appointments", appts); })
-      .then(function(){ return db.upsert("freed_slots", freed); })
-      .then(function(){ return db.upsert("waitlist", wait); })
+      .then(function(){ return upsertSafe("freed_slots", freed, ["staff", "origin"]); })
+      .then(function(){ return upsertSafe("waitlist", wait, ["time_from", "time_to", "source"]); })
       .then(function(){ return db.upsert("clients", clients); })
       .then(function(){ return db.upsert("notifications", notifs); })
       .then(function(){ requestPushForNotifications(notifs); })
@@ -3683,12 +3977,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
            peut légitimement être absent. */
         if(res.slice(0,7).indexOf(null) !== -1) return false;
         var d = blankData();
-        d.establishments = res[0].map(function(e){ return { id: e.id, name: e.name, city: e.city, sector: e.sector, openTime: e.open_time || "", closeTime: e.close_time || "", photoUrl: e.photo_url || "" }; });
+        d.establishments = res[0].map(function(e){ return { id: e.id, name: e.name, city: e.city, sector: e.sector, openTime: e.open_time || "", closeTime: e.close_time || "", photoUrl: e.photo_url || "", mode: (e.mode === "recuperation" ? "recuperation" : "agenda"), reminderTime: e.reminder_time || "09:30" }; });
         d.services = res[1].map(function(x){ return { id: x.id, estId: x.establishment_id, name: x.name, duration: x.duration_min != null ? String(x.duration_min) : "", price: x.price != null ? String(x.price) : "" }; });
         d.staff = res[2].map(function(x){ return { id: x.id, estId: x.establishment_id, name: x.name, role: x.role || "" }; });
         d.appointments = res[3].map(function(a){ return { id: a.id, estId: a.establishment_id, client: a.client_name, service: a.service, date: a.date, time: a.time, staff: a.staff || "", status: a.status, cancelledAt: a.cancelled_at || undefined, sourceSlotId: a.source_slot_id || undefined, email: a.client_email || "", phone: a.client_phone || "" }; });
-        d.freed = res[4].map(function(f){ return { id: f.id, estId: f.establishment_id, apptId: f.appointment_id, service: f.service, date: f.date, time: f.time, status: f.status, bookedBy: f.booked_by, bookedContact: f.booked_contact, bookedAt: f.booked_at, cancelledAt: f.cancelled_at, cancelledClient: f.cancelled_client, notified: f.notified || [], lock: f.lock_data || null }; });
-        d.waitlist = res[5].map(function(w){ return { id: w.id, estId: w.establishment_id, name: w.client_name, email: w.email || "", phone: w.phone || "", contact: w.email || "", service: w.service, dateFrom: w.date_from || "", dateTo: w.date_to || "", availability: w.availability || "" }; });
+        d.freed = res[4].map(function(f){ return { id: f.id, estId: f.establishment_id, apptId: f.appointment_id, service: f.service, date: f.date, time: f.time, status: f.status, bookedBy: f.booked_by, bookedContact: f.booked_contact, bookedAt: f.booked_at, cancelledAt: f.cancelled_at, cancelledClient: f.cancelled_client, notified: f.notified || [], lock: f.lock_data || null, staff: f.staff || "", origin: f.origin || "annulation" }; });
+        d.waitlist = res[5].map(function(w){ return { id: w.id, estId: w.establishment_id, name: w.client_name, email: w.email || "", phone: w.phone || "", contact: w.email || "", service: w.service, dateFrom: w.date_from || "", dateTo: w.date_to || "", availability: w.availability || "", timeFrom: w.time_from || "", timeTo: w.time_to || "", source: w.source || "site", appointmentId: w.appointment_id || "" }; });
         d.notifs = res[6].map(function(n){ return { id: n.id, estId: n.establishment_id, kind: n.kind, subtype: n.subtype || undefined, type: n.type || undefined, title: n.title || undefined, link: n.link || undefined, read: !!n.read, recipientContact: n.recipient_contact || "", recipientEmail: n.recipient_contact || "", recipientPhone: "", audience: n.recipient_contact ? "client" : "pro", text: n.text, slotId: n.slot_id || undefined, at: n.created_at }; });
         var old = userData(email);
         d.calLinks = old.calLinks || {};
@@ -3699,14 +3993,19 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         (old.establishments || []).forEach(function(x){ oldEstById[x.id] = x; });
         d.establishments.forEach(function(e){
           var o = oldEstById[e.id];
-          if(o){ if(!e.openTime && o.openTime) e.openTime = o.openTime; if(!e.closeTime && o.closeTime) e.closeTime = o.closeTime; if(!e.photoUrl && o.photoUrl) e.photoUrl = o.photoUrl; if(!e.photoLocal && o.photoLocal) e.photoLocal = o.photoLocal; }
+          if(o){ if(!e.openTime && o.openTime) e.openTime = o.openTime; if(!e.closeTime && o.closeTime) e.closeTime = o.closeTime; if(!e.photoUrl && o.photoUrl) e.photoUrl = o.photoUrl; if(!e.photoLocal && o.photoLocal) e.photoLocal = o.photoLocal; if(o.mode === "recuperation" && e.mode !== "recuperation" && !res[0].some(function(x){ return x.id === e.id && x.mode; })) e.mode = "recuperation"; if(o.reminderTime && o.reminderTime !== "09:30") e.reminderTime = o.reminderTime; }
         });
         sbPushSuspended = true;
         store.data[email] = d;
+        sbPulledOnce = true;
         var prof = res[7];
         var u = sbLocalUser(email);
         if(prof && u){ u.enseigne = prof.enseigne || u.enseigne; u.city = prof.city || u.city; u.plan = prof.plan || u.plan; u.pilot = !!prof.pilot || u.pilot; u.notifPref = prof.notif_pref || u.notifPref; u.notifPhone = prof.notif_phone || u.notifPhone; }
         sbPushSuspended = false;
+        /* Une poussée bloquée par la porte attendait la première
+           lecture : on la relance maintenant, avec les données
+           fraîches (le changement local est toujours en mémoire). */
+        if(sbPushBlocked){ sbPushBlocked = false; scheduleSbPush(); }
         return true;
       }).catch(function(){ sbPushSuspended = false; return false; });
   }
@@ -3933,7 +4232,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
            écraserait en mémoire des données qui n'existent pas
            encore en base. Suppression de l'ancienne clé seulement
            si la synchronisation a réussi. */
-        if(rescuePending) return db.pushAll().then(function(ok){ if(ok) rescueCleanup(); return db.pullAll(); });
+        if(rescuePending){ sbPulledOnce = true; /* migration : la poussée EST la première synchro (données locales qui n'existent nulle part sur le serveur) */ return db.pushAll().then(function(ok){ if(ok) rescueCleanup(); return db.pullAll(); }); }
         return db.pullAll();
       }).then(function(){
         /* Réparation : si le profil en base est absent ou vide alors
@@ -3972,6 +4271,41 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     team:  "https://buy.stripe.com/bJeaEW8cP2Aj8ZP6mE2B201",
     ultra: "https://buy.stripe.com/9B65kCbp10sb1xnfXe2B202"
   };
+
+  /* Option SMS FACULTATIVE (décision 2026-12-13) : supplément
+     mensuel automatique, au choix du prestataire, jamais imposé,
+     case décochée par défaut. 300 SMS par salon mutualisés entre
+     les établissements de l'enseigne, quota sans report des SMS
+     non utilisés, dépassement 0,08 €/SMS sans arrêt des envois.
+     Activation manuelle par l'admin après vérification du paiement
+     Stripe, comme les offres de base. */
+  var SMS_PLANS = {
+    solo:  { label:"Solo",       price:"19,99 €/mois",  num:19.99,  baseNum:19.99, quota:300,  quotaLabel:"300 SMS inclus" },
+    team:  { label:"Team",       price:"54,99 €/mois",  num:54.99,  baseNum:44.99, quota:900,  quotaLabel:"900 SMS inclus, mutualisés entre vos établissements" },
+    ultra: { label:"Team Ultra", price:"179,99 €/mois", num:179.99, baseNum:99.99, quota:3000, quotaLabel:"3 000 SMS inclus, mutualisés entre vos établissements" }
+  };
+  /* Liens Stripe des suppléments SMS — À REMPLIR par le propriétaire
+     (3 liens d'abonnement mensuel à créer dans le même compte Stripe
+     que les offres de base : « Le Créno — Option SMS Solo (300
+     SMS/mois) » 19,99 €, « … Team (900 SMS/mois) » 54,99 €,
+     « … Team Ultra (3 000 SMS/mois) » 179,99 €). Tant qu'un lien est
+     vide, la demande d'option est bien enregistrée et le site affiche
+     honnêtement que notre équipe enverra le lien de paiement — jamais
+     de bouton mort, jamais de faux lien, jamais d'activation promise. */
+  var PAY_SMS_SOLO  = "";
+  var PAY_SMS_TEAM  = "";
+  var PAY_SMS_ULTRA = "";
+  function smsPayLink(plan){
+    return plan === "team" ? PAY_SMS_TEAM : plan === "ultra" ? PAY_SMS_ULTRA : PAY_SMS_SOLO;
+  }
+  function smsPlanOf(plan){ return SMS_PLANS[plan] || SMS_PLANS.solo; }
+  function fmtEur2(n){ return (Math.round(n * 100) / 100).toFixed(2).replace(".", ",") + " €"; }
+  function smsTotalText(plan){
+    var s = smsPlanOf(plan);
+    return "Total avec l'option SMS : <b>" + fmtEur2(s.baseNum + s.num) + "/mois</b> — offre " +
+      esc(s.label) + " " + fmtEur2(s.baseNum) + " + option SMS " + fmtEur2(s.num) +
+      ". Sans l'option : " + fmtEur2(s.baseNum) + "/mois, e-mail et notifications inclus.";
+  }
 
   function currentUser(){
     if(!store.session) return null;
@@ -4019,7 +4353,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var b = $("#globalBack");
     if(!b) return;
     var onHome = currentViewName() === "home";
-    b.classList.toggle("show", !onHome || !!sectionArrived);
+    var show = !onHome || !!sectionArrived;
+    b.classList.toggle("show", show);
+    /* Réserve la place du bouton en haut du contenu (body.has-back) :
+       sans ça, le bouton fixe recouvrait les titres (FAQ, rubriques). */
+    document.body.classList.toggle("has-back", show);
   }
   function clearSectionArrived(){
     sectionArrived = null;
@@ -4181,11 +4519,21 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(isNaN(d.getTime())) return "—";
     return d.toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
   }
+  function fmtTimeWindow(w){
+    if(!w) return "";
+    if(w.timeFrom && w.timeTo) return "entre " + w.timeFrom + " et " + w.timeTo;
+    if(w.timeFrom) return "à partir de " + w.timeFrom;
+    if(w.timeTo) return "jusqu'à " + w.timeTo;
+    return "";
+  }
   function fmtRange(w){
-    if(w && w.dateFrom && w.dateTo) return "Du " + fmtDateShort(w.dateFrom) + " au " + fmtDateShort(w.dateTo);
-    if(w && w.dateFrom) return "À partir du " + fmtDateShort(w.dateFrom);
-    if(w && w.dateTo) return "Jusqu'au " + fmtDateShort(w.dateTo);
-    return "Sans plage de dates précisée";
+    var base;
+    if(w && w.dateFrom && w.dateTo) base = "Du " + fmtDateShort(w.dateFrom) + " au " + fmtDateShort(w.dateTo);
+    else if(w && w.dateFrom) base = "À partir du " + fmtDateShort(w.dateFrom);
+    else if(w && w.dateTo) base = "Jusqu'au " + fmtDateShort(w.dateTo);
+    else base = "Sans plage de dates précisée";
+    var tw = fmtTimeWindow(w);
+    return tw ? base + " · " + tw : base;
   }
   /* La date du créneau libéré tombe-t-elle dans la plage du client ?
      Sans plage renseignée (anciennes inscriptions), le client correspond. */
@@ -4195,8 +4543,23 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(w.dateTo && dateStr > w.dateTo) return false;
     return true;
   }
+  /* Correspondance demande ↔ créneau : même prestation, date dans la
+     plage de dates, heure de début dans la plage horaire souhaitée
+     (sans plage horaire = toute la journée, comportement historique). */
   function waitMatchesSlot(w, slot){
-    return norm(w.service) === norm(slot.service) && dateInRange(slot.date, w);
+    if(norm(w.service) !== norm(slot.service)) return false;
+    if(!dateInRange(slot.date, w)) return false;
+    var t = String(slot.time || "").slice(0, 5);
+    if(w.timeFrom && t < w.timeFrom) return false;
+    if(w.timeTo && t > w.timeTo) return false;
+    return true;
+  }
+  function validTimeWindow(from, to){
+    var re = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+    if(from && !re.test(from)) return false;
+    if(to && !re.test(to)) return false;
+    if(from && to && to <= from) return false;
+    return true;
   }
   function waitEmail(w){ return w.email || (w.contact && w.contact.indexOf("@") !== -1 ? w.contact : ""); }
   function waitPhone(w){ return w.phone || (w.contact && w.contact.indexOf("@") === -1 ? w.contact : ""); }
@@ -4324,11 +4687,33 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      client de la liste d'attente de l'établissement dont la prestation
      correspond ET dont la plage de dates contient la date libérée.
      Règle d'honnêteté : l'e-mail part VRAIMENT via send-email
-     (Brevo) ; le SMS n'est pas activé au lancement et n'est jamais
-     promis. Le statut passe à « envoyé » quand Brevo accepte
+     (Brevo) ; le SMS ne part que si l'enseigne a choisi l'option
+     SMS et qu'elle est active (vérifié en base par send-sms).
+     Le statut passe à « envoyé » quand Brevo accepte
      l'e-mail (markEmailSent). Une notification dans l'application
      est créée en même temps (immédiate, côté client et côté pro). */
+  /* Délai minimum de remplacement (30 min, décision du propriétaire) :
+     un créneau qui commence dans moins de 30 minutes ne doit plus
+     être proposé à la liste d'attente ni repris — trop tard pour
+     prévenir, prendre le créneau (verrou 5 min) et se déplacer.
+     Pas d'obligation de résultat : c'est la cliente qui juge si elle
+     peut venir. Les heures des créneaux sont des heures locales
+     (Europe/Paris) ; new Date("AAAA-MM-JJTHH:MM:SS") les lit en heure
+     locale du navigateur, donc la comparaison est juste. */
+  function slotStartsInMin(slot){
+    if(!slot || !slot.date || !slot.time) return null;
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(slot.time).trim());
+    if(!m) return null;
+    var start = new Date(slot.date + "T" + String(slot.time).slice(0,5) + ":00");
+    if(isNaN(start.getTime())) return null;
+    return Math.round((start.getTime() - Date.now()) / 60000);
+  }
+  function slotTooSoon(slot){
+    var min = slotStartsInMin(slot);
+    return min !== null && min < 30;
+  }
   function dispatchSlotNotifications(d, est, slot){
+    if(slotTooSoon(slot)) return [];
     var matches = d.waitlist.filter(function(w){ return w.estId === est.id && waitMatchesSlot(w, slot); });
     slot.notified = slot.notified || [];
     var nowIso = new Date().toISOString();
@@ -4339,10 +4724,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       var payload = { estName: est.name, service: slot.service, date: slot.date, time: slot.time, clientName: w.name, reserveUrl: buildReserveUrl(est, slot) };
       var emailRes = sendEmailNotification(waitEmail(w), payload);
       var emailStatus = emailRes.status;
-      slot.notified.push({
+      var notifiedEntry = {
         waitId: w.id, name: w.name, email: waitEmail(w), phone: waitPhone(w),
         at: nowIso, emailStatus: emailStatus, smsStatus: "off"
-      });
+      };
+      slot.notified.push(notifiedEntry);
+      attemptSlotSms(d, est, slot, w, notifiedEntry);
       var proNotif = pushNotif(d, est.id,
         "<b>" + esc(notifStatusLabel(emailStatus)) + "</b> — " +
         esc(w.name) + " prévenu·e pour le créneau " + esc(slot.service) + " du " + fmtDate(slot.date) + " à " + esc(slot.time) +
@@ -4544,6 +4931,13 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
        présélectionnée), jamais Team par défaut. */
     var plan = sbValidPlan($("#suPlan").value) || "solo";
     var sector = $("#suSector").value;
+    /* Option SMS facultative : case décochée par défaut, jamais
+       imposée. Cochée = demande à enregistrer (request_sms_option)
+       dès que la session existe ; décochée = parcours inchangé. */
+    var smsWanted = !!($("#suSms") && $("#suSms").checked);
+    var modeEl = document.querySelector('input[name="suMode"]:checked');
+    var mode = modeEl ? modeEl.value : "";
+    if(mode !== "recuperation" && mode !== "agenda"){ err.textContent = "Choisissez comment vous gérez vos rendez-vous : « J'ai déjà un agenda » ou « Je n'ai pas d'agenda »."; err.classList.remove("hidden"); return; }
     if(!enseigne){ err.textContent = "Renseignez le nom de votre enseigne."; err.classList.remove("hidden"); return; }
     if(!sector){ err.textContent = "Choisissez votre secteur d’activité dans la liste : tapez le début de votre métier, puis cliquez dessus."; err.classList.remove("hidden"); return; }
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.textContent = "Adresse e-mail invalide."; err.classList.remove("hidden"); return; }
@@ -4566,15 +4960,15 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     function ensureLocalProfile(pilot){
       var u = sbLocalUser(email);
       if(!u){
-        u = { email:email, enseigne:enseigne, city:city, sector:sector, plan:plan, pilot:pilot, notifPref:"both", notifPhone:"", createdAt:new Date().toISOString(), supabase: true };
+        u = { email:email, enseigne:enseigne, city:city, sector:sector, plan:plan, pilot:pilot, mode:mode, notifPref:"both", notifPhone:"", createdAt:new Date().toISOString(), supabase: true };
         store.users.push(u);
       } else {
-        u.enseigne = enseigne; u.city = city; u.sector = sector; u.plan = plan; u.pilot = pilot; u.supabase = true;
+        u.enseigne = enseigne; u.city = city; u.sector = sector; u.plan = plan; u.pilot = pilot; u.mode = mode; u.supabase = true;
       }
       if(!store.data[email]) store.data[email] = blankData();
       var d = store.data[email];
       if(d.establishments.length === 0){
-        d.establishments.push({ id: uid(), name: enseigne, city: city, sector: sector });
+        d.establishments.push({ id: uid(), name: enseigne, city: city, sector: sector, mode: mode, reminderTime: "09:30" });
       }
       store.session = email;
       return u;
@@ -4592,12 +4986,20 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
        les métadonnées du compte (options.data) ET dans la table
        profiles : l'écriture du profil est VÉRIFIÉE par relecture
        avant que le compte soit annoncé comme créé. */
+    /* Intention SMS notée sur cet appareil : si la confirmation
+       e-mail passe d'abord (cas normal), la demande part à la
+       première connexion réussie (consumeSmsRequestFlag). Décochée :
+       aucun drapeau, aucun changement au parcours. */
+    try{
+      if(smsWanted) localStorage.setItem("lc_sms_requested", "1");
+      else localStorage.removeItem("lc_sms_requested");
+    }catch(e){}
     if(sb){
       setBusy(true);
       var sbPilot = null;
       sbCheckPilotEmail(email).then(function(isP){
         sbPilot = isP;
-        return sb.auth.signUp({ email: email, password: pw, options: { data: { enseigne: enseigne, city: city, plan: plan, sector: sector }, emailRedirectTo: "https://lecreno.fr" } });
+        return sb.auth.signUp({ email: email, password: pw, options: { data: { enseigne: enseigne, city: city, plan: plan, sector: sector, mode: mode }, emailRedirectTo: "https://lecreno.fr" } });
       }).then(function(res){
         if(res.error){
           setBusy(false);
@@ -4656,6 +5058,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
                 ? "<b>Compte pilote créé</b> — enseigne, ville et offre enregistrés : accès gratuit pendant la phase pilote."
                 : "<b>Compte créé</b> — votre enseigne, votre ville et votre offre sont enregistrés. Ajoutez vos prestations et vos rendez-vous.");
               renderApp();
+              /* Session immédiate + case SMS cochée : la demande part
+                 tout de suite (sinon elle part à la première
+                 connexion, via le drapeau lc_sms_requested). */
+              if(smsWanted) requestSmsOptionFlow();
             });
           }).catch(function(){
             setBusy(false);
@@ -4721,6 +5127,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
              levée juste pour cette poussée, puis remise. */
           if(rescuePending){
             sbPushSuspended = false;
+            sbPulledOnce = true; /* migration : la poussée EST la première synchro (voir ci-dessus) */
             return db.pushAll().then(function(ok){ if(ok) rescueCleanup(); sbPushSuspended = true; return db.pullAll(); });
           }
           return db.pullAll();
@@ -5003,6 +5410,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     }
     var user = currentUser();
     var logged = !!user;
+    /* Demande d'option SMS cochée à l'inscription, confirmation
+       e-mail d'abord : elle part à la première connexion réussie. */
+    if(logged) consumeSmsRequestFlag();
     $("#appAuth").classList.toggle("hidden", logged);
     refreshHeaderAuth();
     var cw = $("#confirmWelcome");
@@ -5075,7 +5485,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var d = userData(email);
     if(d.establishments.length === 0) return;
     var changed = false;
-    d.establishments.forEach(function(est){
+    var metaMode = "";
+    try{ metaMode = (sbUser && sbUser.user_metadata && sbUser.user_metadata.mode) || user.mode || ""; }catch(e){}
+    d.establishments.forEach(function(est, idx){
+      if(idx === 0 && (metaMode === "recuperation" || metaMode === "agenda") && !est.mode){ est.mode = metaMode; changed = true; }
       if(!est.name && user.enseigne){ est.name = user.enseigne; changed = true; }
       if(!est.city && user.city){ est.city = user.city; changed = true; }
       if(!est.sector && user.sector){ est.sector = user.sector; changed = true; }
@@ -5140,6 +5553,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         currentEstId = est.id;
         rememberEst(user.email, est.id);
         renderWorkspace();
+        refreshProData(true);
         toast("<b>Vous êtes dans " + esc(est.name) + "</b> — toutes les données affichées sont les siennes, uniquement.");
       });
       grid.appendChild(btn);
@@ -5204,7 +5618,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     }
     var sectorVal = $("#estSector").value;
     if(!sectorVal){ toast("<b>Secteur manquant</b> — choisissez un métier dans la liste : tapez le début de votre métier, puis cliquez dessus."); return; }
-    var est = { id: uid(), name: $("#estName").value.trim(), city: $("#estCity").value.trim(), sector: sectorVal };
+    var est = { id: uid(), name: $("#estName").value.trim(), city: $("#estCity").value.trim(), sector: sectorVal, mode: (user.mode === "recuperation" ? "recuperation" : "agenda"), reminderTime: "09:30" };
     var form = this;
     var photoFile = $("#estPhotoFile") && $("#estPhotoFile").files ? $("#estPhotoFile").files[0] : null;
     var photoMsg = $("#estPhotoMsg");
@@ -5248,7 +5662,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var already = false;
     d.establishments.forEach(function(x){ if(norm(x.name) === norm(src.name) && norm(x.city || "") === norm(city)) already = true; });
     if(already){ toast("<b>« " + esc(src.name) + " — " + esc(city) + " » existe déjà.</b>"); return; }
-    var copy = { id: uid(), name: src.name, city: city, sector: src.sector };
+    var copy = { id: uid(), name: src.name, city: city, sector: src.sector, mode: src.mode || "agenda", reminderTime: src.reminderTime || "09:30" };
     if(src.openTime) copy.openTime = src.openTime;
     if(src.closeTime) copy.closeTime = src.closeTime;
     if(src.photoUrl) copy.photoUrl = src.photoUrl;
@@ -5295,10 +5709,31 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      encore poussée. */
   var proRefreshAt = 0;
   var proRefreshTimer = null;
-  function refreshProData(){
+  /* Rafraîchissement pro en direct : une réservation faite ailleurs
+     doit apparaître toute seule sous 30-40 s. Le minuteur (30 s)
+     contourne le throttle de 20 s (force=true) : un changement
+     d'onglet venait de recharger les données, et le tick suivant
+     était alors sauté — la réservation n'apparaissait qu'à la minute
+     suivante. Le garde « envoi en cours » (2 s) reste actif dans
+     les deux cas. */
+  var proRefreshRetryTimer = null;
+  function refreshProData(force){
     if(!sb || !sbUser || !currentUser() || !currentEstId) return;
-    if(Date.now() - proRefreshAt < 20000) return;
-    if(Date.now() - lastPushScheduledAt < 2000) return;
+    if(!force && Date.now() - proRefreshAt < 20000) return;
+    if(Date.now() - lastPushScheduledAt < 2000){
+      /* Une poussée locale vient d'être programmée : relire tout de
+         suite pourrait écraser la donnée fraîche avant son envoi.
+         On réessaie juste après la fenêtre de garde, au lieu
+         d'attendre le tick de 30 s (cas : réservation faite dans ce
+         navigateur, puis retour immédiat au tableau de bord). */
+      if(!proRefreshRetryTimer){
+        proRefreshRetryTimer = setTimeout(function(){
+          proRefreshRetryTimer = null;
+          refreshProData(true);
+        }, 3000);
+      }
+      return;
+    }
     proRefreshAt = Date.now();
     db.pullAll({ silent:true }).then(function(){
       if(currentUser() && currentEstId && document.getElementById("view-app").classList.contains("active")) renderWorkspace({ keepScroll:true });
@@ -5307,23 +5742,53 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   function startProRefresh(){
     if(proRefreshTimer) return;
     proRefreshTimer = setInterval(function(){
-      if(document.getElementById("view-app").classList.contains("active")) refreshProData();
+      if(document.getElementById("view-app").classList.contains("active")) refreshProData(true);
     }, 30000);
+    /* En entrant dans l'espace pro, on recharge tout de suite (pas
+       seulement au premier tick, 30 s plus tard). */
+    refreshProData(true);
   }
   function stopProRefresh(){
     if(proRefreshTimer){ clearInterval(proRefreshTimer); proRefreshTimer = null; }
   }
+  /* Retour sur l'onglet ou la fenêtre : les minuteurs sont bridés
+     ou gelés en arrière-plan (surtout sur téléphone), le tick de
+     30 s peut ne pas avoir tourné pendant l'absence — on relit dès
+     le retour, tableau de bord à jour sans toucher à rien et sans
+     perdre la position de défilement (keepScroll dans le rendu). */
+  function refreshProOnReturn(){
+    if(document.hidden) return;
+    if(Date.now() - proRefreshAt < 3000) return;
+    var v = document.getElementById("view-app");
+    if(v && v.classList.contains("active")) refreshProData(true);
+  }
+  document.addEventListener("visibilitychange", refreshProOnReturn);
+  window.addEventListener("focus", refreshProOnReturn);
   function gotoTab(name){
+    if(name === "calendrier"){
+      var estNow = currentEst();
+      if(estNow && estNow.mode === "recuperation") name = "dashboard";
+    }
     $$(".tab[data-tab]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===name); });
     $$(".mtab[data-tab]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===name); });
     $$(".tabpane").forEach(function(p){ p.classList.toggle("hidden", p.getAttribute("data-pane") !== name); });
     if(name === "admin") renderAdminTab();
-    if(name === "parametres") renderCalendarConnections();
+    if(name === "parametres"){ renderCalendarConnections(); renderSmsPanel(); }
     applyProSearch();
     /* Nouveaux rendez-vous / notifications : on recharge les données
        à chaque changement d'onglet (limité à 1 fois / 20 s) pour que
-       l'espace pro n'ait jamais besoin d'un rechargement manuel. */
-    refreshProData();
+       l'espace pro n'ait jamais besoin d'un rechargement manuel.
+       Retour au Tableau de bord : ré-affichage immédiat depuis les
+       données en mémoire (activité récente, priorités, compteurs)
+       + relecture serveur forcée — sans ça, le tableau restait
+       figé jusqu'au tick de 30 s alors que le Calendrier, lui,
+       montrait déjà la nouvelle réservation. */
+    if(name === "dashboard" && currentUser() && currentEstId){
+      renderWorkspace({ keepScroll:true });
+      refreshProData(true);
+    } else {
+      refreshProData();
+    }
   }
 
   /* ---------- Barre du haut de l'espace pro : recherche client + nouveau rendez-vous ----------
@@ -5937,12 +6402,13 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var prefEl = $("#pnPref"), phoneEl = $("#pnPhone"), emailEl = $("#pnEmail"), curEl = $("#pnCurrent");
     if(!prefEl) return;
     var st = proNotifSettings(user.email);
-    /* Ancienne préférence "sms" : le SMS n'est pas activé au
-       lancement — on l'affiche comme e-mail (choix "email"). */
+    /* Ancienne préférence "sms" (vos notifications à vous) : on
+       l'affiche comme e-mail. L'option SMS, elle, concerne les SMS
+       envoyés à vos clients — réglage séparé, panneau Option SMS. */
     prefEl.value = (st.pref === "sms" ? "email" : st.pref);
     phoneEl.value = st.phone;
     emailEl.value = st.email;
-    curEl.innerHTML = "Actuellement : vous êtes prévenu·e <b style='color:#08080B'>" + (st.pref === "both" ? "par e-mail et dans l'application" : st.pref === "email" ? "par e-mail uniquement" : "par e-mail (le SMS n'est pas encore disponible)") + "</b>" + (st.pref !== "email" ? (st.phone ? " · tél. " + esc(st.phone) : " — ajoutez votre numéro pour qu'on puisse vous joindre") : "") + ".";
+    curEl.innerHTML = "Actuellement : vous êtes prévenu·e <b style='color:#08080B'>" + (st.pref === "both" ? "par e-mail et dans l'application" : st.pref === "email" ? "par e-mail uniquement" : "par e-mail") + "</b>" + (st.pref !== "email" ? (st.phone ? " · tél. " + esc(st.phone) : " — ajoutez votre numéro pour qu'on puisse vous joindre") : "") + ".";
   }
 
   function renderWorkspace(opts){
@@ -5970,6 +6436,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     renderEstPhotoPanel();
     renderVitrineLink();
 
+    renderRecupPanel(d, est);
+    applyModeVisibility(est);
     renderDashPrio(d, est.id);
     renderDashToday(d, est.id);
     renderDashPerf(d, est.id);
@@ -6305,6 +6773,19 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         adminCache.profiles.forEach(function(p){ if(p.id === uid) p.plan = plan; });
         toast("<b>Offre mise à jour</b> — le compte est maintenant en " + esc(PLANS[plan].label) + " (" + esc(PLANS[plan].price) + ").");
         renderAdminRevenue();
+        /* Option SMS active sur ce compte : aligner la formule SMS
+           sur la nouvelle offre (le quota du mois en cours reste
+           figé, le nouveau s'applique au mois suivant). */
+        var smsRow = null;
+        (typeof saSmsRows !== "undefined" ? saSmsRows : []).forEach(function(r){ if(r.owner_id === uid) smsRow = r; });
+        if(smsRow && smsRow.status === "active" && smsRow.sms_plan !== plan){
+          db.rpc("admin_set_sms_option", { p_user_id: uid, p_status: "active", p_sms_plan: plan, p_note: "Alignement automatique après changement d'offre" }).then(function(r2){
+            if(r2 && !r2.error && r2.data && r2.data.ok === true){
+              toast("<b>Formule SMS alignée</b> — l'option SMS suit la nouvelle offre " + esc(PLANS[plan].label) + " à partir du mois prochain.");
+              if(typeof saLoadSms === "function") saLoadSms();
+            }
+          }).catch(function(){});
+        }
       } else {
         if(sel){ var prev = null; adminCache.profiles.forEach(function(p){ if(p.id === uid) prev = p.plan; }); if(prev) sel.value = prev; }
         toast("<b>Changement d'offre impossible</b> — le serveur a refusé : vérifiez que vous êtes bien administrateur, puis réessayez.");
@@ -6936,6 +7417,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       db.rpc("admin_list_profiles")
     ];
     if(saAccessCache.isSuper) calls.push(db.rpc("admin_treasury_overview"));
+    saLoadSms();
     Promise.all(calls).then(function(rs){
       var st = (rs[0] && !rs[0].error && rs[0].data) ? rs[0].data : {};
       if(rs[1] && !rs[1].error && rs[1].data) saCache.profiles = rs[1].data;
@@ -6957,6 +7439,107 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         tr2.innerHTML = "<td><b>Comptes pilotes (accès gratuit)</b></td><td>" + (st.nb_pilotes || 0) + "</td><td>0 €</td>";
         body.appendChild(tr2);
       }
+    });
+  }
+
+  /* ---------- 6 bis. Option SMS (admin) ----------
+     Demandes en premier (tri côté RPC), activation/révocation
+     manuelles via admin_set_sms_option, journalisées côté serveur.
+     Réservé au super-admin : un délégué voit le bloc mais la RPC
+     refuse la liste, et aucun bouton d'action ne lui est proposé. */
+  var saSmsRows = [];
+  function saSmsStatusTag(status, cancelRequested){
+    if(status === "active") return '<span class="tag tag-green">Active</span>' + (cancelRequested ? ' <span class="tag tag-red">Résiliation demandée</span>' : '');
+    if(status === "requested") return '<span class="tag tag-violet">Demandée — en attente</span>';
+    if(status === "revoked") return '<span class="tag">Révoquée</span>';
+    return '<span class="tag">' + esc(status || "—") + '</span>';
+  }
+  function saLoadSms(){
+    var body = $("#saSmsBody"); if(!body) return;
+    var msg = $("#saSmsMsg");
+    db.rpc("admin_list_sms_subscriptions", {}).then(function(res){
+      var rows = (res && !res.error && Array.isArray(res.data)) ? res.data : null;
+      if(!rows){
+        saSmsRows = [];
+        body.innerHTML = "";
+        $("#saSmsEmpty").classList.add("hidden");
+        $("#saSmsCount").textContent = "—";
+        if(msg) msg.textContent = saAccessCache.isSuper
+          ? "Liste indisponible : vérifiez que sms-option.sql a bien été exécuté dans Supabase."
+          : "Réservé au super-administrateur : les demandes et activations de l'option SMS ne sont pas visibles avec une délégation.";
+        return;
+      }
+      saSmsRows = rows;
+      if(msg) msg.textContent = "";
+      var pending = rows.filter(function(r){ return r.status === "requested"; }).length;
+      $("#saSmsCount").textContent = rows.length + " enseigne" + (rows.length > 1 ? "s" : "") +
+        (pending ? " · " + pending + " demande" + (pending > 1 ? "s" : "") + " en attente" : "");
+      body.innerHTML = "";
+      $("#saSmsEmpty").classList.toggle("hidden", rows.length > 0);
+      rows.forEach(function(r){
+        var tr = document.createElement("tr");
+        var actions = "";
+        if(saAccessCache.isSuper){
+          if(r.status !== "active"){
+            actions += '<button type="button" class="btn btn-primary btn-sm" data-sa-sms-act="active" data-uid="' + esc(r.owner_id) + '">Activer</button> ';
+          }
+          if(r.status === "active" || r.status === "requested"){
+            actions += '<button type="button" class="btn btn-ghost btn-sm" data-sa-sms-act="revoked" data-uid="' + esc(r.owner_id) + '">' + (r.status === "requested" ? "Refuser" : "Révoquer") + '</button>';
+          }
+        }
+        tr.innerHTML =
+          "<td><b>" + esc(r.enseigne || "—") + "</b><br /><span style='color:var(--grey);font-size:.85rem'>" + esc(r.email || "") + "</span></td>" +
+          "<td>" + esc((PLANS[r.base_plan] || {}).label || r.base_plan || "—") + "</td>" +
+          "<td>" + saSmsStatusTag(r.status, r.cancel_requested) + "</td>" +
+          "<td>" + esc((SMS_PLANS[r.sms_plan] || {}).label || r.sms_plan || "—") + "<br /><span style='color:var(--grey);font-size:.85rem'>+" + esc((SMS_PLANS[r.sms_plan] || {}).price || "") + "</span></td>" +
+          "<td>" + (r.used || 0) + " / " + (r.quota || 0) + " SMS</td>" +
+          "<td>" + ((r.overage || 0) > 0 ? "<b>" + r.overage + " SMS · " + esc(fmtEur2(r.overage_amount_eur || 0)) + "</b>" : "—") + "</td>" +
+          "<td>" + (actions || "—") + "</td>";
+        body.appendChild(tr);
+      });
+    }).catch(function(){
+      if(msg) msg.textContent = "Liste indisponible : le serveur n'a pas répondu.";
+    });
+  }
+  function saSetSmsOption(uid, status, btn){
+    var row = null;
+    saSmsRows.forEach(function(r){ if(r.owner_id === uid) row = r; });
+    var noteEl = $("#saSmsNote");
+    var note = noteEl ? noteEl.value.trim() : "";
+    if(btn) btn.disabled = true;
+    db.rpc("admin_set_sms_option", {
+      p_user_id: uid,
+      p_status: status,
+      p_sms_plan: row ? (row.sms_plan || row.base_plan || null) : null,
+      p_note: note || null
+    }).then(function(res){
+      var ok = !!(res && !res.error && res.data && res.data.ok === true);
+      if(ok){
+        toast(status === "active"
+          ? "<b>Option SMS activée</b> — " + esc((row && (row.enseigne || row.email)) || "le prestataire") + " peut maintenant envoyer des SMS à ses clients."
+          : "<b>Option SMS " + (row && row.status === "requested" ? "refusée" : "révoquée") + "</b> — les envois SMS de cette enseigne sont coupés, e-mail et notifications continuent.");
+        if(noteEl) noteEl.value = "";
+      } else {
+        toast("<b>Action impossible</b> — le serveur a refusé : vérifiez que vous êtes bien super-administrateur et que sms-option.sql est exécuté.");
+      }
+      saLoadSms();
+    }).catch(function(){
+      toast("<b>Action impossible</b> — le serveur n'a pas répondu.");
+      saLoadSms();
+    });
+  }
+  var saSmsBodyEl = $("#saSmsBody");
+  if(saSmsBodyEl){
+    saSmsBodyEl.addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("[data-sa-sms-act]") : null;
+      if(!btn || !saAccessCache.isSuper) return;
+      var status = btn.getAttribute("data-sa-sms-act");
+      var uid = btn.getAttribute("data-uid");
+      /* Deux temps pour les deux actions : activer engage une
+         facturation, révoquer coupe les envois. */
+      adminArmButton(btn, status === "active" ? "Paiement vérifié — confirmer ?" : "Confirmer ?", function(){
+        saSetSmsOption(uid, status, btn);
+      });
     });
   }
 
@@ -8606,6 +9189,19 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var est = currentEst(); if(!est) return;
     appt.status = "cancelled";
     appt.cancelledAt = new Date().toISOString();
+    /* Délai minimum de remplacement (30 min, décision du propriétaire) :
+       un créneau qui commence dans moins de 30 minutes n'est PAS
+       remis à pourvoir — il reste annulé, point. Trop tard pour
+       prévenir la liste d'attente, prendre le créneau (verrou 5 min)
+       et se déplacer. */
+    if(slotTooSoon({ date: appt.date, time: appt.time })){
+      pushActivity(d, est.id, "<b>Rendez-vous annulé</b> — " + esc(appt.client) + " (" + esc(appt.service) + ", " + fmtDate(appt.date) + " à " + esc(appt.time) + "). Créneau trop proche (moins de 30 minutes avant le début) : il n'a pas été proposé à la liste d'attente.");
+      saveStore();
+      toast("<b>Rendez-vous annulé</b> — le créneau commence dans moins de 30 minutes, il n'a pas été proposé à la liste d'attente.");
+      renderWorkspace();
+      gotoTab("calendrier");
+      return;
+    }
     var slot = { id: uid(), estId: est.id, apptId: appt.id, service: appt.service, date: appt.date, time: appt.time, status:"open", bookedBy:null, bookedContact:null, notified:[], lock:null, cancelledAt: appt.cancelledAt, cancelledClient: appt.client, bookedAt:null };
     d.freed.push(slot);
     /* Notification DIRECTE et immédiate : même établissement, même
@@ -8682,7 +9278,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         f.notified.forEach(function(n){
           nh += '<div class="notified-row"><b>' + esc(n.name) + '</b>' +
             '<span class="chan ' + (n.emailStatus === "sent" ? "sent" : "ready") + '">E-mail ' + esc(n.email || "—") + " · " + (n.emailStatus === "sent" ? "notification envoyée" : "notification prête à envoyer") + '</span>' +
-            '<span class="chan ready">SMS · non disponible au lancement</span>' +
+            '<span class="chan ' + (n.smsStatus === "sent" ? "sent" : "ready") + '">SMS · ' + esc(n.smsStatus === "sent" ? "envoyé" : n.smsStatus === "inactive" ? "option non active" : n.smsStatus === "ready" ? "envoi en cours" : n.smsStatus === "refused" ? "non envoyé" : "non disponible") + '</span>' +
             '<span>prévenu le ' + fmtDateShort(String(n.at || "").slice(0,10) || f.date) + " à " + fmtTime(n.at) + '</span></div>';
         });
         nl.innerHTML = nh;
@@ -8709,7 +9305,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       div.className = "match clickable";
       div.setAttribute("role", "button");
       div.setAttribute("title", "Voir la fiche de cette demande — contacter, proposer un créneau, supprimer");
-      div.innerHTML = '<div class="avatar">' + esc(initials(w.name)) + '</div><div class="info"><b>' + esc(w.name) + " — " + esc(w.service) + '</b><small><span class="range-badge">' + esc(fmtRange(w)) + "</span>" + (w.availability ? " · " + esc(w.availability) : "") + "<br />E-mail : " + esc(waitEmail(w) || "—") + " · Tél. : " + esc(waitPhone(w) || "—") + "<br /><b style=\"color:var(--violet-l)\">Cliquez pour la fiche complète</b></small></div>";
+      div.innerHTML = '<div class="avatar">' + esc(initials(w.name)) + '</div><div class="info"><b>' + esc(w.name) + " — " + esc(w.service) + '</b><small><span class="range-badge">' + esc(fmtRange(w)) + "</span>" + (w.source === "salon" ? ' <span class="tag tag-violet">Ajoutée par le salon</span>' : "") + (w.availability ? " · " + esc(w.availability) : "") + "<br />E-mail : " + esc(waitEmail(w) || "—") + " · Tél. : " + esc(waitPhone(w) || "—") + "<br /><b style=\"color:var(--violet-l)\">Cliquez pour la fiche complète</b></small></div>";
       div.addEventListener("click", function(){ openWaitDetail(w.id); });
       list.appendChild(div);
     });
@@ -8780,7 +9376,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var payload = { estName: est.name, service: slot.service, date: slot.date, time: slot.time, clientName: w.name, reserveUrl: buildReserveUrl(est, slot) };
     var emailRes = sendEmailNotification(waitEmail(w), payload);
     var emailStatus = emailRes.status;
-    slot.notified.push({ waitId: w.id, name: w.name, email: waitEmail(w), phone: waitPhone(w), at: nowIso, emailStatus: emailStatus, smsStatus: "off" });
+    var notifiedEntry1 = { waitId: w.id, name: w.name, email: waitEmail(w), phone: waitPhone(w), at: nowIso, emailStatus: emailStatus, smsStatus: "off" };
+    slot.notified.push(notifiedEntry1);
+    attemptSlotSms(d, est, slot, w, notifiedEntry1);
     var proNotif = pushNotif(d, est.id, "<b>" + esc(notifStatusLabel(emailStatus)) + "</b> — " + esc(w.name) + " prévenu·e pour le créneau " + esc(slot.service) + " du " + fmtDate(slot.date) + " à " + esc(slot.time) + " · E-mail " + esc(waitEmail(w) || "—") + " (" + (emailStatus === "sent" ? "envoyé" : "prêt à envoyer") + ")" + " · Notification dans l'application (immédiate)" + " · prévenu le " + fmtDateShort(todayStr()) + " à " + fmtTime(nowIso) + ".");
     /* Même statut réel que dans dispatchSlotNotifications : sans ça,
        markEmailSent() ne peut pas le basculer à "sent" et le rendu
@@ -8824,6 +9422,408 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   }
   $("#waitDetailClose").addEventListener("click", closeWaitDetail);
   $("#waitDetailPanel").addEventListener("click", function(e){ if(e.target === this) closeWaitDetail(); });
+
+  /* =====================================================================
+     LOT RÉCUPÉRATION (décision 2026-12-14)
+     Deux modes par établissement, même prix, bascule dans les réglages :
+       - "recuperation" : le salon a déjà un agenda ailleurs ; espace
+         simplifié (liste d'attente, déclaration de créneaux annulés
+         ailleurs, argent récupéré), calendrier masqué (pas supprimé).
+       - "agenda" : agenda complet (comportement historique, défaut
+         pour les comptes existants).
+     Déclarer un créneau / ajout manuel en liste d'attente : RPC
+     serveur transactionnelles (recuperation-modes.sql) ; si le SQL
+     n'est pas encore exécuté, repli local honnête (même circuit :
+     freed_slots + diffusion), synchronisé par la poussée habituelle.
+  ===================================================================== */
+  function estMode(est){ return (est && est.mode === "recuperation") ? "recuperation" : "agenda"; }
+  function recupStats(d, estId){
+    var freed = d.freed.filter(function(f){ return f.estId === estId; });
+    var proposed = freed.filter(function(f){ return f.notified && f.notified.length; }).length;
+    var booked = freed.filter(function(f){ return f.status === "booked"; });
+    var now = new Date();
+    var mk = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    var money = 0, moneyMonth = 0, bookedMonth = 0, unpriced = 0;
+    booked.forEach(function(f){
+      var p = servicePrice(d, estId, f.service);
+      var inMonth = String(f.bookedAt || f.date || "").slice(0, 7) === mk;
+      if(p == null){ unpriced++; }
+      else { money += p; if(inMonth) moneyMonth += p; }
+      if(inMonth) bookedMonth++;
+    });
+    return {
+      total: freed.length, proposed: proposed, booked: booked.length,
+      bookedMonth: bookedMonth, money: money, moneyMonth: moneyMonth,
+      unpriced: unpriced,
+      waitCount: d.waitlist.filter(function(w){ return w.estId === estId; }).length,
+      monthLabel: now.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })
+    };
+  }
+  function renderRecupPanel(d, est){
+    var panel = $("#recupPanel");
+    if(!panel) return;
+    var recup = estMode(est) === "recuperation";
+    panel.classList.toggle("hidden", !recup);
+    if(!recup) return;
+    var st = recupStats(d, est.id);
+    $("#recupKpis").innerHTML =
+      '<div class="kpi"><small>Argent récupéré — ' + esc(st.monthLabel) + '</small><b>' + esc(fmtPriceEur(st.moneyMonth)) + '</b><span>' + st.bookedMonth + ' créneau(x) repris ce mois-ci</span></div>' +
+      '<div class="kpi"><small>Argent récupéré — total</small><b>' + esc(fmtPriceEur(st.money)) + '</b><span>' + st.booked + ' créneau(x) repris au total' + (st.unpriced ? ' (' + st.unpriced + ' sans prix de prestation renseigné, non comptés)' : '') + '</span></div>' +
+      '<div class="kpi"><small>En liste d\'attente</small><b>' + st.waitCount + '</b><span>cliente(s) à prévenir dès qu\'un créneau est à pourvoir</span></div>' +
+      '<div class="kpi"><small>Créneaux à pourvoir</small><b>' + d.freed.filter(function(f){ return f.estId === est.id && f.status === "open"; }).length + '</b><span>proposés à votre liste d\'attente en ce moment</span></div>';
+    var max = Math.max(1, st.total);
+    function row(label, val, color){
+      return '<div class="funnel-row"><span>' + esc(label) + '</span><div class="limit-bar" style="margin:0"><i style="width:' + Math.round(val / max * 100) + '%;background:' + color + '"></i></div><b>' + val + '</b></div>';
+    }
+    $("#recupFunnel").innerHTML =
+      row("Annulés / déclarés", st.total, "#8057FF") +
+      row("Proposés", st.proposed, "#8057FF") +
+      row("Repris", st.booked, "#0B6B4A");
+  }
+  function applyModeVisibility(est){
+    var recup = estMode(est) === "recuperation";
+    $$('.tab[data-tab="calendrier"], .mtab[data-tab="calendrier"]').forEach(function(t){
+      t.classList.toggle("hidden", recup);
+    });
+    var addBtn = $("#proAddAppt");
+    if(addBtn) addBtn.classList.toggle("hidden", recup);
+    var todayZone = document.querySelector('.tabpane[data-pane="dashboard"] section[aria-label="Aujourd\'hui"]');
+    if(todayZone) todayZone.classList.toggle("hidden", recup);
+    if(recup){
+      var calPane = document.querySelector('.tabpane[data-pane="calendrier"]');
+      if(calPane && !calPane.classList.contains("hidden")) gotoTab("dashboard");
+    }
+    /* Réglages : mode + heure des rappels synchronisés sur l'établissement */
+    $$('input[name="estMode"]').forEach(function(r){ r.checked = (r.value === estMode(est)); });
+    var cur = $("#estModeCurrent");
+    if(cur) cur.textContent = recup
+      ? "Mode actuel : Récupération — vous gardez votre agenda actuel, le calendrier lecréno.fr est masqué (vos données restent en place)."
+      : "Mode actuel : Agenda complet — calendrier, réservation en ligne et récupération automatique.";
+    var rt = $("#reminderTime");
+    if(rt) rt.value = est.reminderTime || "09:30";
+    var rtc = $("#reminderTimeCurrent");
+    if(rtc) rtc.textContent = "Rappels envoyés à " + (est.reminderTime || "09:30") + " la veille, pour les rendez-vous du lendemain de " + est.name + ".";
+  }
+  function fillRecupFormChoices(d, est){
+    var dl = $("#dsServiceList");
+    if(dl){
+      dl.innerHTML = "";
+      d.services.filter(function(x){ return x.estId === est.id; }).forEach(function(x){
+        var o = document.createElement("option"); o.value = x.name; dl.appendChild(o);
+      });
+    }
+    var sel = $("#dsStaff");
+    if(sel){
+      var curVal = sel.value;
+      sel.innerHTML = '<option value="">Sans collaborateur précis</option>';
+      d.staff.filter(function(x){ return x.estId === est.id; }).forEach(function(x){
+        var o = document.createElement("option"); o.value = x.name; o.textContent = x.name + (x.role ? " — " + x.role : ""); sel.appendChild(o);
+      });
+      sel.value = curVal;
+    }
+  }
+  function openRecupModal(id){
+    var user = currentUser(); if(!user) return;
+    var est = currentEst(); if(!est) return;
+    var d = userData(user.email);
+    fillRecupFormChoices(d, est);
+    if(id === "declareSlotPanel"){
+      dsForce = false;
+      $("#dsWarn").classList.add("hidden");
+      $("#dsError").classList.add("hidden");
+      $("#dsSubmit").textContent = "Proposer ce créneau à ma liste d'attente";
+      if(!$("#dsDate").value) $("#dsDate").value = todayStr();
+    }
+    if(id === "sendLinkPanel"){
+      $("#slLink").value = buildVitrineUrl(est) + "&liste=attente#prendre-rendez-vous";
+      $("#slError").classList.add("hidden");
+      $("#slStatus").textContent = "";
+      updateWhatsAppLink();
+    }
+    var p = document.getElementById(id);
+    if(p) p.classList.remove("hidden");
+  }
+  function closeRecupModal(id){
+    var p = document.getElementById(id);
+    if(p) p.classList.add("hidden");
+  }
+  $$("[data-recup-action]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var a = b.getAttribute("data-recup-action");
+      if(a === "declare") openRecupModal("declareSlotPanel");
+      else if(a === "add-wait") openRecupModal("addWaitPanel");
+      else if(a === "send-link") openRecupModal("sendLinkPanel");
+    });
+  });
+  var proDeclareBtn = $("#proDeclareSlot");
+  if(proDeclareBtn) proDeclareBtn.addEventListener("click", function(){ openRecupModal("declareSlotPanel"); });
+  [["#declareSlotClose", "declareSlotPanel"], ["#addWaitClose", "addWaitPanel"], ["#sendLinkClose", "sendLinkPanel"]].forEach(function(pair){
+    var b = $(pair[0]);
+    if(b) b.addEventListener("click", function(){ closeRecupModal(pair[1]); });
+    var p = document.getElementById(pair[1]);
+    if(p) p.addEventListener("click", function(e){ if(e.target === this) closeRecupModal(pair[1]); });
+  });
+
+  /* --- Déclarer un créneau à pourvoir --- */
+  var dsForce = false;
+  function declareOverlapLocal(d, est, service, date, time, staff){
+    var startMin = timeToMin(time);
+    if(startMin == null) return false;
+    var dur = serviceDurationMin(d, est.id, service);
+    var hit = false;
+    d.appointments.forEach(function(a){
+      if(a.estId !== est.id || a.date !== date || a.status !== "confirmed") return;
+      if(staff && a.staff && norm(a.staff) !== norm(staff)) return;
+      var sMin = timeToMin(a.time); if(sMin == null) return;
+      var eMin = sMin + serviceDurationMin(d, est.id, a.service);
+      if(startMin < eMin && sMin < startMin + dur) hit = true;
+    });
+    return hit;
+  }
+  function declareDuplicateLocal(d, est, service, date, time, staff){
+    return d.freed.some(function(f){
+      return f.estId === est.id && f.status === "open" && f.date === date &&
+        String(f.time).slice(0, 5) === time && norm(f.service) === norm(service) &&
+        (!staff || !f.staff || norm(f.staff) === norm(staff));
+    });
+  }
+  var dsForm = $("#declareSlotForm");
+  if(dsForm) dsForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var user = currentUser(); if(!user) return;
+    var est = currentEst(); if(!est) return;
+    var d = userData(user.email);
+    var err = $("#dsError"), warn = $("#dsWarn");
+    err.classList.add("hidden");
+    var service = $("#dsService").value.trim();
+    var staff = $("#dsStaff").value;
+    var date = $("#dsDate").value, time = $("#dsTime").value;
+    if(!service || !date || !time){
+      err.textContent = "Complétez la prestation, la date et l'heure du créneau.";
+      err.classList.remove("hidden"); return;
+    }
+    if(slotTooSoon({ date: date, time: time })){
+      err.textContent = "Ce créneau commence dans moins de 30 minutes : trop tard pour le proposer à la liste d'attente.";
+      err.classList.remove("hidden"); return;
+    }
+    if(!dsForce){
+      var dup = declareDuplicateLocal(d, est, service, date, time, staff);
+      var ovl = declareOverlapLocal(d, est, service, date, time, staff);
+      if(dup || ovl){
+        warn.innerHTML = "<b>Attention</b> — " + (dup
+          ? "un créneau identique est déjà à pourvoir pour cette prestation, cette date et cette heure."
+          : "un rendez-vous confirmé dans lecréno.fr chevauche ce créneau pour ce collaborateur.")
+          + " Si c'est bien une autre place, confirmez pour proposer quand même.";
+        warn.classList.remove("hidden");
+        $("#dsSubmit").textContent = "Confirmer quand même";
+        dsForce = true;
+        return;
+      }
+    }
+    var submitBtn = $("#dsSubmit");
+    submitBtn.disabled = true;
+    var finishLocal = function(){
+      var slot = { id: uid(), estId: est.id, apptId: null, service: service, date: date, time: time,
+        status: "open", bookedBy: null, bookedContact: null, notified: [], lock: null,
+        cancelledAt: new Date().toISOString(), cancelledClient: null, bookedAt: null,
+        staff: staff || "", origin: "declare" };
+      d.freed.push(slot);
+      var matches = dispatchSlotNotifications(d, est, slot);
+      pushActivity(d, est.id, "<b>Créneau déclaré à pourvoir</b> — " + esc(service) + ", " + fmtDate(date) + " à " + esc(time) + ". " + (matches.length ? matches.length + " client(s) compatible(s) prévenu(s) immédiatement." : "Aucun client compatible en liste d'attente pour cette prestation, cette date et cette plage horaire."));
+      saveStore();
+      submitBtn.disabled = false;
+      closeRecupModal("declareSlotPanel");
+      dsForm.reset(); dsForce = false;
+      toast("<b>Créneau proposé à votre liste d'attente</b>" + (matches.length ? " — " + matches.length + " client(s) compatible(s) prévenu(s)." : " — aucun client compatible en attente pour le moment."));
+      renderWorkspace(); gotoTab("creneaux");
+    };
+    if(!sb || !sb.rpc){ finishLocal(); return; }
+    db.rpc("declare_freed_slot", {
+      p_establishment_id: est.id, p_service: service, p_date: date,
+      p_time: time, p_staff: staff || "", p_force: !!dsForce
+    }).then(function(res){
+      var data = res && !res.error ? res.data : null;
+      if(data && data.ok){
+        submitBtn.disabled = false;
+        closeRecupModal("declareSlotPanel");
+        dsForm.reset(); dsForce = false;
+        toast("<b>Créneau proposé à votre liste d'attente</b>" + (data.notified_count ? " — " + data.notified_count + " client(s) compatible(s) prévenu(s) immédiatement." : " — aucun client compatible en attente pour le moment."));
+        db.pullAll({ silent: true }).then(function(){ renderWorkspace(); gotoTab("creneaux"); });
+        return;
+      }
+      if(data && (data.error === "overlap" || data.error === "duplicate") && !dsForce){
+        submitBtn.disabled = false;
+        warn.innerHTML = "<b>Attention</b> — " + (data.error === "duplicate"
+          ? "un créneau identique est déjà à pourvoir pour cette prestation, cette date et cette heure."
+          : "un rendez-vous confirmé dans lecréno.fr chevauche ce créneau pour ce collaborateur.")
+          + " Si c'est bien une autre place, confirmez pour proposer quand même.";
+        warn.classList.remove("hidden");
+        $("#dsSubmit").textContent = "Confirmer quand même";
+        dsForce = true;
+        return;
+      }
+      if(data && data.error === "too_late"){
+        submitBtn.disabled = false;
+        err.textContent = "Ce créneau commence dans moins de 30 minutes : trop tard pour le proposer à la liste d'attente.";
+        err.classList.remove("hidden");
+        return;
+      }
+      /* RPC absente (SQL pas encore exécuté) ou injoignable : repli
+         local, même circuit, synchronisé par la poussée habituelle. */
+      finishLocal();
+    }).catch(function(){ finishLocal(); });
+  });
+
+  /* --- Ajout manuel en liste d'attente par le salon --- */
+  var awForm = $("#addWaitForm");
+  if(awForm) awForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var user = currentUser(); if(!user) return;
+    var est = currentEst(); if(!est) return;
+    var d = userData(user.email);
+    var err = $("#awError"); err.classList.add("hidden");
+    var name = $("#awName").value.trim(), phone = $("#awPhone").value.trim();
+    var email = norm($("#awEmail").value), service = $("#awService").value.trim();
+    var dateFrom = $("#awDateFrom").value, dateTo = $("#awDateTo").value || dateFrom;
+    var timeFrom = $("#awTimeFrom").value, timeTo = $("#awTimeTo").value;
+    if(!name || !phone || !service || !dateFrom){
+      err.textContent = "Complétez le nom, le téléphone, la prestation et la date souhaitée.";
+      err.classList.remove("hidden"); return;
+    }
+    if(dateTo < dateFrom){
+      err.textContent = "La date de fin doit être après la date de début.";
+      err.classList.remove("hidden"); return;
+    }
+    if(!validTimeWindow(timeFrom, timeTo)){
+      err.textContent = "Plage horaire invalide : l'heure de fin doit être après l'heure de début.";
+      err.classList.remove("hidden"); return;
+    }
+    var submitBtn = $("#awSubmit");
+    submitBtn.disabled = true;
+    var finishLocal = function(){
+      var entry = { id: uid(), estId: est.id, name: name, email: email, phone: phone,
+        contact: email, service: service, dateFrom: dateFrom, dateTo: dateTo,
+        availability: "", appointmentId: "", timeFrom: timeFrom, timeTo: timeTo, source: "salon" };
+      d.waitlist.push(entry);
+      pushActivity(d, est.id, "<b>Liste d'attente</b> — " + esc(name) + " ajouté·e par le salon (" + esc(service) + ", " + esc(fmtRange(entry).toLowerCase()) + ").");
+      var open = d.freed.filter(function(f){ return f.estId === est.id && f.status === "open" && waitMatchesSlot(entry, f); });
+      open.forEach(function(f){ dispatchSlotNotifications(d, est, f); });
+      saveStore();
+      submitBtn.disabled = false;
+      closeRecupModal("addWaitPanel");
+      awForm.reset();
+      toast("<b>" + esc(name) + " est en liste d'attente</b> — prévenu·e dès qu'un créneau " + esc(service) + " est à pourvoir dans sa plage." + (open.length ? " Un créneau correspondant est déjà à pourvoir : proposition envoyée." : ""));
+      renderWorkspace(); gotoTab("attente");
+    };
+    if(!sb || !sb.rpc){ finishLocal(); return; }
+    db.rpc("pro_add_waitlist", {
+      p_establishment_id: est.id, p_client_name: name, p_phone: phone,
+      p_email: email || null, p_service: service,
+      p_date_from: dateFrom, p_date_to: dateTo,
+      p_time_from: timeFrom || null, p_time_to: timeTo || null
+    }).then(function(res){
+      var data = res && !res.error ? res.data : null;
+      if(data && data.ok){
+        submitBtn.disabled = false;
+        closeRecupModal("addWaitPanel");
+        awForm.reset();
+        toast("<b>" + esc(name) + " est en liste d'attente</b> — prévenu·e dès qu'un créneau " + esc(service) + " est à pourvoir dans sa plage." + (data.matching_open_slots ? " Un créneau correspondant est déjà à pourvoir : proposition envoyée." : ""));
+        db.pullAll({ silent: true }).then(function(){ renderWorkspace(); gotoTab("attente"); });
+        return;
+      }
+      finishLocal();
+    }).catch(function(){ finishLocal(); });
+  });
+
+  /* --- Envoi du lien d'inscription liste d'attente --- */
+  function updateWhatsAppLink(){
+    var a = $("#slWhatsApp"); if(!a) return;
+    var est = currentEst();
+    var link = $("#slLink").value;
+    var text = "Bonjour, ici " + (est ? est.name : "votre salon") + ". Pas de place pour le moment ? Inscrivez-vous sur notre liste d'attente, on vous prévient dès qu'un créneau est à pourvoir : " + link;
+    var contact = ($("#slContact").value || "").replace(/[^0-9+]/g, "");
+    var num = "";
+    if(/^0[67][0-9]{8}$/.test(contact)) num = "33" + contact.slice(1);
+    else if(/^\+33[67][0-9]{8}$/.test(contact)) num = contact.slice(1);
+    a.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(text);
+  }
+  var slContactEl = $("#slContact");
+  if(slContactEl) slContactEl.addEventListener("input", updateWhatsAppLink);
+  var slEmailBtn = $("#slSendEmail");
+  if(slEmailBtn) slEmailBtn.addEventListener("click", function(){
+    var est = currentEst(); if(!est) return;
+    var contact = norm($("#slContact").value);
+    var err = $("#slError"), status = $("#slStatus");
+    err.classList.add("hidden"); status.textContent = "";
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)){
+      err.textContent = "Saisissez une adresse e-mail valide pour l'envoi par e-mail.";
+      err.classList.remove("hidden"); return;
+    }
+    slEmailBtn.disabled = true;
+    status.textContent = "Envoi de l'e-mail en cours…";
+    sendEmailNotification(contact, {
+      type: "waitlist_invite", estName: est.name, service: "", date: "", time: "",
+      reserveUrl: $("#slLink").value
+    }).promise.then(function(sent){
+      slEmailBtn.disabled = false;
+      status.textContent = sent
+        ? "E-mail envoyé à " + contact + " avec le lien d'inscription."
+        : "L'e-mail n'a pas pu être envoyé. Partagez le lien ci-dessus par WhatsApp ou copiez-le.";
+    });
+  });
+  var slSmsBtn = $("#slSendSms");
+  if(slSmsBtn) slSmsBtn.addEventListener("click", function(){
+    var est = currentEst(); if(!est) return;
+    var contact = $("#slContact").value.trim();
+    var err = $("#slError"), status = $("#slStatus");
+    err.classList.add("hidden"); status.textContent = "";
+    if(!/^(\+33|0)[67]([ .-]?[0-9]{2}){4}$/.test(contact.replace(/\s+/g, " ").trim())){
+      err.textContent = "Saisissez un numéro de mobile français valide (06 ou 07) pour l'envoi par SMS.";
+      err.classList.remove("hidden"); return;
+    }
+    slSmsBtn.disabled = true;
+    status.textContent = "Envoi du SMS en cours…";
+    sendSmsNotification(contact, {
+      estId: est.id, smsType: "waitlist_invite", estName: est.name,
+      service: "", date: "", time: "", reserveUrl: $("#slLink").value
+    }).promise.then(function(r){
+      slSmsBtn.disabled = false;
+      status.textContent = r.ok
+        ? "SMS envoyé au " + contact + " avec le lien d'inscription."
+        : (r.error === "sms_inactive"
+          ? "Option SMS non active pour votre enseigne : le SMS n'est pas parti. Envoyez le lien par e-mail ou WhatsApp, ou activez l'option SMS."
+          : "Le SMS n'a pas pu être envoyé. Partagez le lien par e-mail ou WhatsApp.");
+    });
+  });
+
+  /* --- Réglages : bascule de mode + heure des rappels --- */
+  $$('input[name="estMode"]').forEach(function(r){
+    r.addEventListener("change", function(){
+      var user = currentUser(); if(!user) return;
+      var est = currentEst(); if(!est) return;
+      est.mode = (r.value === "recuperation") ? "recuperation" : "agenda";
+      user.mode = est.mode;
+      saveStore();
+      toast(est.mode === "recuperation"
+        ? "<b>Mode Récupération activé</b> — vous gardez votre agenda actuel, le calendrier lecréno.fr est masqué. Vos données restent en place."
+        : "<b>Mode Agenda complet activé</b> — calendrier et réservation en ligne sont de retour.");
+      renderWorkspace();
+      gotoTab("dashboard");
+    });
+  });
+  var reminderForm = $("#reminderTimeForm");
+  if(reminderForm) reminderForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var est = currentEst(); if(!est) return;
+    var v = $("#reminderTime").value;
+    if(["08:00", "08:30", "09:00", "09:30", "10:00"].indexOf(v) === -1) v = "09:30";
+    est.reminderTime = v;
+    saveStore();
+    applyModeVisibility(est);
+    toast("<b>Heure des rappels enregistrée</b> — vos clientes du lendemain seront prévenues à " + v + " la veille.");
+  });
+
+
 
   /* ---------- Clients ---------- */
   function renderClients(){
@@ -9099,7 +10099,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       var div = document.createElement("div");
       div.className = "conn";
       if(key === user.plan) div.style.borderColor = "rgba(128,87,255,.5)";
-      div.innerHTML = "<div><b>" + p.label + " — " + p.price + "</b><small>" + (key==="solo" ? "1 établissement maximum" : "Jusqu'à " + p.max + " établissements de la même enseigne") + "</small></div>";
+      div.innerHTML = "<div><b>" + p.label + " — " + p.price + "</b><small>" + (key==="solo" ? "1 établissement maximum" : "Jusqu'à " + p.max + " établissements de la même enseigne") + "</small><small>Option SMS facultative, si vous le souhaitez : +" + smsPlanOf(key).price + " · " + smsPlanOf(key).quotaLabel + " — à demander dans Paramètres &gt; Option SMS. Sans l'option, e-mail et notifications restent inclus.</small></div>";
       if(key === user.plan){
         div.innerHTML += '<span class="st tag tag-violet">' + (user.pilot ? "Offre actuelle · Pilote gratuit" : "Offre actuelle") + "</span>";
       } else {
@@ -9128,6 +10128,216 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     $("#subBar").style.width = Math.round(d.establishments.length / plan.max * 100) + "%";
   }
 
+  /* =====================================================================
+     OPTION SMS FACULTATIVE — interface (décision 2026-12-13)
+     Au choix du prestataire, jamais imposée, case décochée par
+     défaut partout. La demande part en base (request_sms_option),
+     l'activation reste manuelle par l'admin après vérification du
+     paiement Stripe. Tant que les liens PAY_SMS_* sont vides, la
+     demande est enregistrée et l'étape paiement le dit honnêtement.
+  ===================================================================== */
+  var smsFlagTriedUid = null;
+  var smsFlagBusy = false;
+  function smsRequestFlag(){
+    try{ return localStorage.getItem("lc_sms_requested") === "1"; }catch(e){ return false; }
+  }
+  function smsClearFlag(){
+    try{ localStorage.removeItem("lc_sms_requested"); }catch(e){}
+  }
+  /* Enregistre la demande d'option SMS côté serveur. Résout à true
+     seulement si le serveur confirme ; sinon le drapeau local reste
+     (demande jamais perdue, jamais présentée comme activée). */
+  function requestSmsOptionFlow(){
+    if(smsFlagBusy) return Promise.resolve(false);
+    smsFlagBusy = true;
+    return db.rpc("request_sms_option", {}).then(function(res){
+      smsFlagBusy = false;
+      var ok = !!(res && !res.error && res.data && res.data.ok === true);
+      if(ok){
+        smsClearFlag();
+        toast("<b>Option SMS demandée</b> — votre demande est enregistrée. L'option sera activée après vérification de votre paiement ; en attendant, vos clients sont prévenus par e-mail et notification.");
+      }
+      return ok;
+    }).catch(function(){ smsFlagBusy = false; return false; });
+  }
+  /* Première connexion après une inscription avec case SMS cochée
+     (confirmation e-mail d'abord) : la demande part maintenant. */
+  function consumeSmsRequestFlag(){
+    if(!sbUser || !smsRequestFlag()) return;
+    if(smsFlagTriedUid === sbUser.id) return;
+    smsFlagTriedUid = sbUser.id;
+    requestSmsOptionFlow();
+  }
+  function smsPayStepHtml(plan){
+    var link = smsPayLink(plan);
+    var s = smsPlanOf(plan);
+    if(link){
+      return '<div class="sms-panel-actions"><a class="btn btn-primary btn-sm" href="' + esc(link) + '" target="_blank" rel="noopener">Régler l\'option SMS (+' + esc(s.price) + ')</a></div>' +
+        '<p style="color:var(--grey);font-size:.88rem;margin-top:.7rem">Paiement sur la page sécurisée Stripe, dans un nouvel onglet. Votre option SMS sera activée dès la vérification de votre paiement — en général sous 24 h. En attendant, vos clients sont prévenus par e-mail et dans l\'application.</p>';
+    }
+    return '<p class="note-box" style="margin-top:.9rem"><b>Demande bien enregistrée.</b> Notre équipe vous enverra le lien de paiement pour activer l\'option SMS (+' + esc(s.price) + '). L\'option sera activée après vérification de votre paiement ; en attendant, vos clients sont prévenus par e-mail et dans l\'application.</p>';
+  }
+  function smsPanelFooterHtml(){
+    return '<p style="color:var(--grey);font-size:.88rem;margin-top:1rem">Renouvellement automatique chaque mois. Le quota mensuel n\'est pas reporté : les SMS non utilisés pendant un mois sont perdus. Au-delà du quota, 0,08 € par SMS supplémentaire, sans arrêt des envois, facturé en fin de mois. L\'activation se fait après vérification du paiement — jamais automatiquement.</p>';
+  }
+  /* Panneau Paramètres > Option SMS : statut réel lu en base
+     (sms_my_status), jauge du mois si active. Aucun chiffre inventé,
+     aucun bouton d'activation côté pro. */
+  function renderSmsPanel(){
+    var body = $("#smsPanelBody"); if(!body) return;
+    var user = currentUser(); if(!user) return;
+    var plan = user.plan || "solo";
+    var s = smsPlanOf(plan);
+    body.innerHTML = '<p style="color:var(--grey);font-size:.9rem">Chargement de l\'état de l\'option SMS…</p>';
+    db.rpc("sms_my_status", {}).then(function(res){
+      var st = (res && !res.error && res.data && res.data.ok === true) ? res.data : null;
+      if(!st){
+        /* SQL SMS pas encore exécuté ou serveur muet : on le dit,
+           et une demande cochée à l'inscription reste visible. */
+        body.innerHTML =
+          (smsRequestFlag()
+            ? '<p><b style="color:#08080B">Option SMS demandée à l\'inscription.</b> Votre demande est notée sur cet appareil ; elle sera enregistrée côté serveur dès que possible, puis notre équipe vous enverra le lien de paiement. Rien n\'est activé ni facturé pour l\'instant.</p>'
+            : '<p>L\'état de l\'option SMS n\'a pas pu être lu pour le moment. Vous pouvez quand même faire votre demande : elle sera enregistrée, et notre équipe vous enverra le lien de paiement. Sans l\'option, vos clients sont prévenus par e-mail et notification.</p>') +
+          '<p style="margin-top:.7rem">Pour votre offre ' + esc(s.label) + ' : <b style="color:#08080B">+' + esc(s.price) + '</b> · ' + esc(s.quotaLabel) + '.</p>' +
+          '<div class="sms-panel-actions"><button type="button" class="btn btn-primary btn-sm" data-sms-action="request">Ajouter les SMS</button></div>' +
+          smsPanelFooterHtml();
+        return;
+      }
+      var status = st.status || "none";
+      var smsPlan = st.sms_plan || plan;
+      var sp = smsPlanOf(smsPlan);
+      if(status === "active"){
+        var used = st.used || 0, quota = st.quota || sp.quota;
+        var pct = quota > 0 ? Math.min(100, Math.round(used / quota * 100)) : 0;
+        body.innerHTML =
+          '<p><span class="tag tag-green">Option SMS active</span> <b style="color:#08080B">+' + esc(sp.price) + '</b> · ' + esc(sp.quotaLabel) + '.</p>' +
+          '<div class="sms-gauge-label"><span style="color:var(--silver)">SMS utilisés ce mois-ci</span><b style="color:#08080B">' + used + ' / ' + quota + '</b></div>' +
+          '<div class="limit-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<p style="color:var(--grey);font-size:.9rem;margin-top:.5rem">' + (st.remaining || 0) + ' SMS restants dans votre quota ce mois-ci.</p>' +
+          ((st.overage || 0) > 0
+            ? '<p class="note-box" style="margin-top:.8rem"><b>Dépassement : ' + st.overage + ' SMS, soit ' + esc(fmtEur2(st.overage_amount_eur || 0)) + '</b>, facturés en fin de mois. Vos SMS continuent de partir, sans interruption.</p>'
+            : '') +
+          (st.cancel_requested
+            ? '<p style="margin-top:.9rem"><b style="color:#08080B">Résiliation demandée.</b> Vos SMS continuent jusqu\'à la coupure par notre équipe, après l\'arrêt de l\'abonnement du supplément.</p>'
+            : '<div class="sms-panel-actions"><button type="button" class="btn btn-ghost btn-sm" data-sms-action="cancel-active">Demander la résiliation de l\'option SMS</button></div>') +
+          smsPanelFooterHtml();
+        return;
+      }
+      if(status === "requested"){
+        body.innerHTML =
+          '<p><span class="tag tag-violet">Demande enregistrée</span> <b style="color:#08080B">Option SMS ' + esc(sp.label) + ' : +' + esc(sp.price) + '</b> · ' + esc(sp.quotaLabel) + '.</p>' +
+          '<p style="margin-top:.6rem">Il ne reste que le paiement du supplément pour l\'activer.</p>' +
+          smsPayStepHtml(smsPlan) +
+          '<div class="sms-panel-actions"><button type="button" class="btn btn-ghost btn-sm" data-sms-action="cancel-request">Annuler ma demande</button></div>' +
+          smsPanelFooterHtml();
+        return;
+      }
+      if(status === "revoked"){
+        body.innerHTML =
+          '<p><span class="tag">Option SMS inactive</span> Vos clients sont prévenus par e-mail et notification, inclus dans votre offre.</p>' +
+          '<p style="margin-top:.6rem">Vous pouvez la redemander quand vous voulez, pour votre offre ' + esc(s.label) + ' : <b style="color:#08080B">+' + esc(s.price) + '</b> · ' + esc(s.quotaLabel) + '.</p>' +
+          '<div class="sms-panel-actions"><button type="button" class="btn btn-primary btn-sm" data-sms-action="request">Redemander les SMS</button></div>' +
+          smsPanelFooterHtml();
+        return;
+      }
+      /* Aucune option : présentation + demande, rien d'imposé. */
+      body.innerHTML =
+        (smsRequestFlag()
+          ? '<p><b style="color:#08080B">Option SMS demandée à l\'inscription.</b> Confirmez votre demande ci-dessous pour l\'enregistrer côté serveur.</p>'
+          : '<p>Vous n\'avez pas l\'option SMS : vos clients sont prévenus par e-mail et notification, inclus dans votre offre. Si vous le souhaitez, ajoutez les SMS pour vos rappels et vos propositions de créneaux à pourvoir.</p>') +
+        '<p style="margin-top:.6rem">Pour votre offre ' + esc(s.label) + ' : <b style="color:#08080B">+' + esc(s.price) + '</b> · ' + esc(s.quotaLabel) + '.</p>' +
+        '<div class="sms-panel-actions"><button type="button" class="btn btn-primary btn-sm" data-sms-action="request">Ajouter les SMS</button></div>' +
+        smsPanelFooterHtml();
+    }).catch(function(){
+      body.innerHTML = '<p>L\'état de l\'option SMS n\'a pas pu être lu pour le moment. Réessayez dans un instant — sans l\'option, vos clients restent prévenus par e-mail et notification.</p>';
+    });
+  }
+  /* Actions du panneau Option SMS (délégation, attachée une fois). */
+  var smsPanelBodyEl = $("#smsPanelBody");
+  if(smsPanelBodyEl){
+    smsPanelBodyEl.addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("[data-sms-action]") : null;
+      if(!btn) return;
+      var action = btn.getAttribute("data-sms-action");
+      if(action === "request"){
+        try{ localStorage.setItem("lc_sms_requested", "1"); }catch(err){}
+        btn.disabled = true;
+        requestSmsOptionFlow().then(function(ok){
+          if(!ok) toast("<b>Demande notée sur cet appareil</b> — l'enregistrement côté serveur n'a pas encore abouti, elle repartira automatiquement. Rien n'est activé ni facturé pour l'instant.");
+          renderSmsPanel();
+        });
+        return;
+      }
+      if(action === "cancel-request" || action === "cancel-active"){
+        if(action === "cancel-active" && btn.getAttribute("data-armed") !== "1"){
+          btn.setAttribute("data-armed", "1");
+          btn.textContent = "Confirmer la demande de résiliation ?";
+          setTimeout(function(){
+            if(btn.getAttribute("data-armed") === "1"){
+              btn.removeAttribute("data-armed");
+              btn.textContent = "Demander la résiliation de l'option SMS";
+            }
+          }, 6000);
+          return;
+        }
+        btn.disabled = true;
+        db.rpc("request_sms_cancellation", {}).then(function(res){
+          var ok = !!(res && !res.error && res.data && res.data.ok === true);
+          if(ok){
+            smsClearFlag();
+            toast(action === "cancel-request"
+              ? "<b>Demande d'option SMS annulée</b> — rien n'a été activé ni facturé."
+              : "<b>Résiliation demandée</b> — vos SMS continuent jusqu'à la coupure par notre équipe, après l'arrêt de l'abonnement du supplément.");
+          } else {
+            toast("<b>Action impossible pour le moment</b> — le serveur n'a pas confirmé, réessayez dans un instant.");
+          }
+          renderSmsPanel();
+        }).catch(function(){
+          toast("<b>Action impossible pour le moment</b> — le serveur n'a pas répondu.");
+          renderSmsPanel();
+        });
+      }
+    });
+  }
+  /* Tarifs : case option SMS par offre, total affiché seulement
+     quand elle est cochée ; le prix de base reste toujours visible. */
+  $$("[data-sms-opt]").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      var plan = cb.getAttribute("data-sms-opt");
+      var total = document.querySelector('[data-sms-total="' + plan + '"]');
+      if(!total) return;
+      if(cb.checked){
+        total.innerHTML = smsTotalText(plan);
+        total.classList.remove("hidden");
+      } else {
+        total.innerHTML = "";
+        total.classList.add("hidden");
+      }
+    });
+  });
+  /* Inscription : prix/quota de l'option suit l'offre choisie. */
+  function updateSuSmsPrice(){
+    var sel = $("#suPlan"), priceEl = $("#suSmsPrice"), totalEl = $("#suSmsTotal"), cb = $("#suSms");
+    if(!sel || !priceEl) return;
+    var plan = sbValidPlan(sel.value) || "solo";
+    var s = smsPlanOf(plan);
+    priceEl.textContent = "+" + s.price + " · " + s.quotaLabel;
+    if(totalEl){
+      if(cb && cb.checked){
+        totalEl.innerHTML = smsTotalText(plan);
+        totalEl.classList.remove("hidden");
+      } else {
+        totalEl.innerHTML = "";
+        totalEl.classList.add("hidden");
+      }
+    }
+  }
+  var suPlanEl = $("#suPlan");
+  if(suPlanEl) suPlanEl.addEventListener("change", updateSuSmsPrice);
+  var suSmsEl = $("#suSms");
+  if(suSmsEl) suSmsEl.addEventListener("change", updateSuSmsPrice);
+  updateSuSmsPrice();
+
   /* ---------- Notifications : tout marquer comme lu ---------- */
   var notifMarkAllBtn = $("#notifMarkAllRead");
   if(notifMarkAllBtn){
@@ -9151,7 +10361,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       user.notifPhone = $("#pnPhone").value.trim();
       saveStore();
       renderProNotifSettings();
-      toast("<b>Préférences enregistrées</b> — vous serez prévenu·e " + (user.notifPref === "both" ? "par e-mail et dans l'application" : user.notifPref === "email" ? "par e-mail uniquement" : "par e-mail (le SMS n'est pas encore disponible)") + " dès qu'un créneau à pourvoir sera repris.");
+      toast("<b>Préférences enregistrées</b> — vous serez prévenu·e " + (user.notifPref === "both" ? "par e-mail et dans l'application" : user.notifPref === "email" ? "par e-mail uniquement" : "par e-mail") + " dès qu'un créneau à pourvoir sera repris.");
     });
   }
 
@@ -10372,14 +11582,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(opts.dateFrom && opts.dateTo && opts.dateTo < opts.dateFrom){
       return Promise.resolve({ ok: false, error: "invalid_range" });
     }
-    var entry = { id: uid(), estId: estId, name: opts.name, email: norm(opts.email || ""), phone: (opts.phone || "").trim(), contact: norm(opts.email || ""), service: opts.service, dateFrom: opts.dateFrom || "", dateTo: opts.dateTo || "", availability: opts.availability || "", appointmentId: opts.appointmentId || "" };
+    var entry = { id: uid(), estId: estId, name: opts.name, email: norm(opts.email || ""), phone: (opts.phone || "").trim(), contact: norm(opts.email || ""), service: opts.service, dateFrom: opts.dateFrom || "", dateTo: opts.dateTo || "", availability: opts.availability || "", appointmentId: opts.appointmentId || "", timeFrom: opts.timeFrom || "", timeTo: opts.timeTo || "", source: "site" };
     d.waitlist.push(entry);
     pushActivity(d, estId, "<b>Liste d'attente</b> — " + esc(opts.name) + " s'est inscrit depuis l'espace client (" + esc(opts.service) + ", " + esc(fmtRange(entry).toLowerCase()) + ").");
     var open = d.freed.filter(function(f){ return f.estId === estId && f.status === "open" && waitMatchesSlot(entry, f); });
     open.forEach(function(f){ dispatchSlotNotifications(d, est, f); });
     saveStore();
     if(!sb || !sb.rpc) return Promise.resolve({ ok: true, server: false, entry: entry });
-    return db.rpc("join_waitlist", {
+    var joinParams = {
       p_establishment_id: estId,
       p_client_name: opts.name,
       p_email: norm(opts.email || "") || null,
@@ -10388,7 +11598,23 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       p_date_from: opts.dateFrom || null,
       p_date_to: opts.dateTo || null,
       p_availability: opts.availability || "",
-      p_appointment_id: opts.appointmentId || null
+      p_appointment_id: opts.appointmentId || null,
+      p_time_from: opts.timeFrom || null,
+      p_time_to: opts.timeTo || null
+    };
+    return db.rpc("join_waitlist", joinParams).then(function(res){
+      /* SQL du lot récupération pas encore exécuté : l'ancienne RPC
+         refuse les paramètres de plage. On réessaie sans eux pour que
+         l'inscription parte quand même en base (la plage reste en
+         mémoire et sera synchronisée par la poussée du pro). */
+      if(res && res.error){
+        var legacy = {};
+        Object.keys(joinParams).forEach(function(k){
+          if(k !== "p_time_from" && k !== "p_time_to") legacy[k] = joinParams[k];
+        });
+        return db.rpc("join_waitlist", legacy);
+      }
+      return res;
     }).then(function(res){
       if(res && !res.error && typeof res.data === "string" && res.data){
         entry.id = res.data;
@@ -10497,6 +11723,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      notifications (lot 6) : taper l'e-mail de quelqu'un d'autre dans
      « Créneaux à pourvoir pour vous » ne montre plus rien. */
   var clientVerifiedContacts = {};
+  /* Jeton de rendu de l'espace client : les réponses serveur d'un
+     rendu dépassé (double appel rapproché) ne doivent pas appendre
+     leurs lignes dans le rendu suivant. */
+  var clientSpaceRenderSeq = 0;
   function clientMarkVerified(email, phone){
     if(email) clientVerifiedContacts[norm(email)] = true;
     if(phone) clientVerifiedContacts["tel:" + normPhone(phone)] = true;
@@ -10623,10 +11853,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var name = $("#vwName").value.trim();
     var email = norm($("#vwEmail").value), phone = $("#vwPhone").value.trim();
     var dateFrom = $("#vwDateFrom").value, dateTo = $("#vwDateTo").value;
+    var timeFrom = $("#vwTimeFrom") ? $("#vwTimeFrom").value : "", timeTo = $("#vwTimeTo") ? $("#vwTimeTo").value : "";
     if(!name || !service || !dateFrom || !dateTo){ err.textContent = "Complétez votre nom, la prestation et votre plage de dates."; err.classList.remove("hidden"); return; }
     if(!email && !phone){ err.textContent = "Indiquez votre e-mail ou votre téléphone pour être prévenu·e."; err.classList.remove("hidden"); return; }
     if(dateTo < dateFrom){ err.textContent = "La date de fin doit être après la date de début."; err.classList.remove("hidden"); return; }
-    doJoinWaitlist({ owner: vitrineMode.owner, estId: vitrineMode.estId, name: name, service: service, dateFrom: dateFrom, dateTo: dateTo, email: email, phone: phone, availability: "" }).then(function(r){
+    if(!validTimeWindow(timeFrom, timeTo)){ err.textContent = "Plage horaire invalide : l'heure de fin doit être après l'heure de début."; err.classList.remove("hidden"); return; }
+    doJoinWaitlist({ owner: vitrineMode.owner, estId: vitrineMode.estId, name: name, service: service, dateFrom: dateFrom, dateTo: dateTo, email: email, phone: phone, availability: "", timeFrom: timeFrom, timeTo: timeTo }).then(function(r){
       if(!r.ok){ err.textContent = "Inscription impossible pour le moment."; err.classList.remove("hidden"); return; }
       $("#vwDoneText").innerHTML = "<b>Vous êtes bien en liste d'attente chez " + esc(vitrineMode.est.name) + ".</b> On vous prévient dès qu'une place est à pourvoir <b>entre le " + fmtDateShort(dateFrom) + " et le " + fmtDateShort(dateTo) + "</b> pour un créneau " + esc(service) + "." + (r.server === false ? " (Inscription enregistrée sur cet appareil : la prévention automatique partira dès que la connexion au service est disponible.)" : "");
       $("#vwDone").classList.remove("hidden");
@@ -10895,7 +12127,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var qs = null;
     try{ qs = new URLSearchParams(window.location.search || ""); }catch(e){ return; }
     var etab = qs.get("etablissement"), prest = qs.get("prestation"),
-        date = qs.get("date"), heure = qs.get("heure");
+        date = qs.get("date"), heure = qs.get("heure"), liste = qs.get("liste");
     var fromHash = (window.location.hash || "") === "#prendre-rendez-vous";
     if(!etab && !prest && !date && !heure && !fromHash) return;
     if(heure) reserveLinkSlot = { service: prest || "", date: date || "", time: normTimeParam(heure) };
@@ -10918,7 +12150,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         /* Ancre #prendre-rendez-vous : défiler sur la réservation
            UNE FOIS la vitrine chargée (pas avant : la page n'était
            pas encore affichée, on tombait sur « Mon compte client »). */
-        var panel2 = document.getElementById("prendre-rendez-vous");
+        var panel2 = document.getElementById(liste === "attente" ? "vitrineWaitPanel" : "prendre-rendez-vous");
         if(panel2) setTimeout(function(){ panel2.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
       });
     } else {
@@ -10970,7 +12202,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       }
       banner.classList.remove("hidden");
     }
-    var panel = document.getElementById("prendre-rendez-vous");
+    var panel = document.getElementById(liste === "attente" ? "vitrineWaitPanel" : "prendre-rendez-vous");
     if(panel) setTimeout(function(){ panel.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
   }
 
@@ -10984,26 +12216,50 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      jour du rendez-vous (?date=AAAA-MM-JJ), ou la connexion sinon.
      Ne touche PAS à #prendre-rendez-vous (liens « Réserver ce
      créneau », gérés par applyReserveLink). */
+  /* Dernier lien profond appliqué : les appels répétés (démarrage,
+     +1,5 s, restauration de session) ne doivent pas se marcher dessus
+     — chaque passage refaisait showView() (retour en haut de page) et
+     relançait un défilement doux, qui n'arrivait jamais à destination. */
+  var lastDeepLink = "";
   function applyDeepLink(){
     var hash = window.location.hash || "";
     if(hash !== "#mes-rendez-vous" && hash !== "#espace-pro") return false;
     var qs = null;
     try{ qs = new URLSearchParams(window.location.search || ""); }catch(e){ qs = null; }
     if(hash === "#mes-rendez-vous"){
-      showView("client");
       var contact = qs ? (qs.get("contact") || "") : "";
+      var key = hash + "|" + contact;
+      /* Déjà appliqué sur cette vue : on ne refait pas showView (qui
+         remonte en haut de page), on ré-affiche juste les données et
+         on redescend vers « Mes rendez-vous ». */
+      if(key !== lastDeepLink || currentViewName() !== "client"){
+        lastDeepLink = key;
+        showView("client");
+      }
       if(contact){
+        /* Lien e-mail « Voir mon rendez-vous » : le destinataire
+           possède cette boîte mail — c'est la preuve d'identité (même
+           principe qu'un lien magique). On vérifie le contact pour
+           CETTE session : ses rendez-vous (RPC client_appointments,
+           contact exact) et ses demandes s'affichent, sans jamais
+           exposer ceux d'un autre contact (filtrage par contact exact
+           côté serveur et côté site). */
+        clientMarkVerified(contact, "");
         var cl = $("#clContact");
         if(cl) cl.value = contact;
         renderClientSpace(contact);
       }
       var ap = document.getElementById("clientApptsPanel");
-      if(ap) setTimeout(function(){ ap.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
+      if(ap) setTimeout(function(){ ap.scrollIntoView({ behavior: "auto", block: "start" }); }, 300);
       return true;
     }
     /* #espace-pro */
-    showView("app");
     var date = qs ? (qs.get("date") || "") : "";
+    var key2 = hash + "|" + date;
+    if(key2 !== lastDeepLink || currentViewName() !== "app"){
+      lastDeepLink = key2;
+      showView("app");
+    }
     if(date && /^\d{4}-\d{2}-\d{2}$/.test(date) && currentUser() && currentEstId){
       var calDate = $("#calDate");
       if(calDate) calDate.value = date;
@@ -11036,6 +12292,68 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     renderEstHours();
     toast("<b>Horaires enregistrés</b> — " + esc(est.openTime) + " – " + esc(est.closeTime) + " pour " + esc(est.name) + ".");
   });
+
+
+  /* ---------- Rappel du matin : confirmer / reporter ----------
+     Le lien reçu par e-mail ou SMS porte un jeton (?rappel=...) ;
+     l'action part en RPC client_reminder_action, qui vérifie le
+     jeton côté serveur. « Reporter » annule le rendez-vous et remet
+     le créneau à pourvoir dans le circuit habituel. Sans action
+     dans le lien, les deux boutons sont proposés ici. */
+  var reminderLinkDone = "";
+  function applyReminderLink(){
+    var qs = null;
+    try{ qs = new URLSearchParams(window.location.search || ""); }catch(e){ return; }
+    var token = qs.get("rappel") || "";
+    if(!token) return;
+    var action = qs.get("action") || "";
+    var key = token + "|" + action;
+    if(key === reminderLinkDone) return;
+    reminderLinkDone = key;
+    showView("client");
+    var panel = $("#reminderPanel"), body = $("#reminderBody");
+    if(!panel || !body) return;
+    panel.classList.remove("hidden");
+    setTimeout(function(){ panel.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200);
+    var renderResult = function(html){ body.innerHTML = html; };
+    var runAction = function(act){
+      renderResult('<p class="sub">' + (act === "confirmer" ? "Confirmation en cours…" : "Report en cours…") + "</p>");
+      if(!sb || !sb.rpc){
+        renderResult('<p class="sub">Service indisponible pour le moment : réessayez dans un instant, ou prévenez directement votre prestataire.</p>');
+        return;
+      }
+      db.rpc("client_reminder_action", { p_token: token, p_action: act }).then(function(res){
+        var data = res && !res.error ? res.data : null;
+        if(!data || !data.ok){
+          renderResult('<p class="sub">Ce lien de rappel n\'est plus valable. Prévenez directement votre prestataire si vous devez reporter votre rendez-vous.</p>');
+          return;
+        }
+        var label = esc(data.service || "Rendez-vous") + " le " + fmtDate(data.date) + " à " + esc(data.time || "") + (data.establishment ? " chez " + esc(data.establishment) : "");
+        if(data.status === "confirmed"){
+          renderResult('<p class="sub"><b style="color:#08080B">Rendez-vous confirmé.</b> ' + label + ". Merci, et à demain !</p>");
+          toast("<b>Rendez-vous confirmé</b> — à demain !");
+        } else if(data.status === "reported"){
+          renderResult('<p class="sub"><b style="color:#08080B">Rendez-vous reporté.</b> ' + label + " est annulé" + (data.slot_id ? " et le créneau est proposé à la liste d'attente" : "") + ". Reprenez un nouveau rendez-vous quand vous voulez.</p>");
+          toast("<b>Rendez-vous reporté</b> — merci d'avoir prévenu.");
+        } else {
+          renderResult('<p class="sub">Ce rendez-vous est déjà annulé : ' + label + ".</p>");
+        }
+      }).catch(function(){
+        renderResult('<p class="sub">Service indisponible pour le moment : réessayez dans un instant, ou prévenez directement votre prestataire.</p>');
+      });
+    };
+    if(action === "confirmer" || action === "reporter"){
+      runAction(action);
+      return;
+    }
+    body.innerHTML = '<p class="sub">Vous avez un rendez-vous demain. Confirmez-le, ou reportez-le : le créneau sera proposé à la liste d\'attente.</p>' +
+      '<div class="recup-actions" style="margin-top:0">' +
+      '<button class="btn btn-primary" type="button" id="reminderConfirmBtn">Je confirme</button>' +
+      '<button class="btn btn-ghost" type="button" id="reminderReportBtn">Je dois reporter</button></div>';
+    var cb = $("#reminderConfirmBtn"), rb = $("#reminderReportBtn");
+    if(cb) cb.addEventListener("click", function(){ runAction("confirmer"); });
+    if(rb) rb.addEventListener("click", function(){ runAction("reporter"); });
+  }
 
   /* =====================================================================
      RÉSERVATION CLIENT — e-mail de confirmation RÉEL et notification
@@ -11157,6 +12475,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       }
       if(res && !res.error && res.data && res.data.ok === false && res.data.error === "slot_taken"){
         return { status: "taken", error: "slot_taken" };
+      }
+      if(res && !res.error && res.data && res.data.ok === false && res.data.error === "too_late"){
+        /* Délai minimum de remplacement (30 min) : le serveur refuse
+           la reprise d'un créneau qui commence dans moins de 30 min. */
+        return { status: "too_late", error: "too_late" };
       }
       if(res && !res.error && res.data === false){
         /* v1 : refus ambigu du serveur — on ne confirme rien en local. */
@@ -11290,9 +12613,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var name = $("#cjName").value.trim(), service = $("#cjService").value.trim();
     var email = norm($("#cjEmail").value), phone = $("#cjPhone").value.trim();
     var dateFrom = $("#cjDateFrom").value, dateTo = $("#cjDateTo").value;
+    var timeFrom = $("#cjTimeFrom") ? $("#cjTimeFrom").value : "", timeTo = $("#cjTimeTo") ? $("#cjTimeTo").value : "";
     if(!name || !service || !dateFrom || !dateTo){ err.textContent = "Complétez votre nom, la prestation et votre plage de dates."; err.classList.remove("hidden"); return; }
     if(!email && !phone){ err.textContent = "Indiquez votre e-mail ou votre téléphone pour être prévenu·e."; err.classList.remove("hidden"); return; }
-    doJoinWaitlist({ owner: parts[0], estId: parts[1], name: name, service: service, dateFrom: dateFrom, dateTo: dateTo, email: email, phone: phone, availability: $("#cjWhen").value }).then(function(r){
+    if(!validTimeWindow(timeFrom, timeTo)){ err.textContent = "Plage horaire invalide : l'heure de fin doit être après l'heure de début."; err.classList.remove("hidden"); return; }
+    doJoinWaitlist({ owner: parts[0], estId: parts[1], name: name, service: service, dateFrom: dateFrom, dateTo: dateTo, email: email, phone: phone, availability: $("#cjWhen").value, timeFrom: timeFrom, timeTo: timeTo }).then(function(r){
       if(!r.ok){ err.textContent = r.error === "invalid_range" ? "La date de fin doit être après la date de début : vérifiez votre plage de dates." : "Inscription impossible pour le moment."; err.classList.remove("hidden"); return; }
       var d = userData(parts[0]);
       var est = null;
@@ -11309,7 +12634,18 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 
   $("#clientLookupForm").addEventListener("submit", function(e){
     e.preventDefault();
-    renderClientSpace($("#clContact").value.trim());
+    var contact = $("#clContact").value.trim();
+    /* Lien e-mail « Voir mon rendez-vous » : si le contact saisi est
+       exactement celui du lien (?contact=), la preuve d'identité du
+       lien vaut toujours — même après une déconnexion qui a vidé les
+       contacts vérifiés de la session (cas du propriétaire qui teste
+       avec sa propre adresse pro). Un autre contact tapé à la main
+       ne déverrouille rien (lot 6) : jamais les données d'un autre. */
+    try{
+      var linkContact = new URLSearchParams(window.location.search || "").get("contact") || "";
+      if(contact && linkContact && norm(contact) === norm(linkContact)) clientMarkVerified(contact, "");
+    }catch(err){}
+    renderClientSpace(contact);
   });
 
   /* Application LOCALE d'une reprise de créneau (commune au flux local
@@ -11463,6 +12799,14 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       toast("<b>Trop tard</b> — le verrou a expiré ou le créneau a été pris.");
       renderClientSpace(contact); return;
     }
+    /* Délai minimum de remplacement (30 min) : le créneau a pu passer
+       sous les 30 minutes entre la pose du verrou et la confirmation.
+       Le verrou est libéré : le créneau redevient proposable. */
+    if(slotTooSoon(slot)){
+      slot.lock = null; delete serverSlotLocks[slotObj.id]; saveStore();
+      toast("<b>Trop tard</b> — ce créneau commence dans moins de 30 minutes, il ne peut plus être repris.");
+      renderClientSpace(contact); return;
+    }
     var emailBySite = !!match.owner && match.owner.indexOf("@") !== -1;
     var noteEmail = emailBySite
       ? " <small>Confirmé sur cet appareil (le serveur n'a pas répondu) : le prestataire est prévenu par e-mail.</small>"
@@ -11473,6 +12817,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         delete serverSlotLocks[slotObj.id];
         saveStore();
         toast("<b>Créneau déjà pris</b> — un autre client de la liste d'attente l'a réservé en premier. Vous restez en liste d'attente pour le prochain créneau à pourvoir dans votre plage.");
+        renderClientSpace(contact); return;
+      }
+      if(server.status === "too_late"){
+        /* Le serveur a refusé : créneau à moins de 30 min.
+           On ne confirme rien en local. Le verrou est libéré :
+           le créneau redevient proposable. */
+        slot.lock = null;
+        delete serverSlotLocks[slotObj.id];
+        saveStore();
+        toast("<b>Trop tard</b> — ce créneau commence dans moins de 30 minutes, il ne peut plus être repris.");
         renderClientSpace(contact); return;
       }
       delete serverSlotLocks[slotObj.id];
@@ -11593,6 +12947,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   $("#clientDetailPanel").addEventListener("click", function(e){ if(e.target === this) closeClientDetail(); });
 
   function renderClientSpace(contact){
+    var renderSeq = ++clientSpaceRenderSeq;
     var propBox = $("#clientProposals");
     var apptBox = $("#clientAppts");
     var reqBox = $("#clientRequests");
@@ -11626,6 +12981,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var foundProps = 0, foundAppts = 0, foundReqs = 0;
     var clientApptList = [];
     var shownSlotIds = {};
+    var shownReqIds = {};
+    var shownNotifIds = {};
     if(contact){
       allEstablishments().forEach(function(item){
         var d = userData(item.owner);
@@ -11633,6 +12990,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         /* Mes demandes, avec leur plage */
         mine.forEach(function(w){
           foundReqs++;
+          shownReqIds[w.id] = true;
           if(reqBox){
             var rrow = document.createElement("div");
             rrow.className = "match clickable";
@@ -11644,7 +13002,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           }
         });
         mine.forEach(function(w){
-          d.freed.filter(function(f){ return f.estId===item.est.id && waitMatchesSlot(w, f); }).forEach(function(f){
+          d.freed.filter(function(f){ return f.estId===item.est.id && waitMatchesSlot(w, f) && !(f.status === "open" && slotTooSoon(f)); }).forEach(function(f){
             shownSlotIds[f.id] = true;
             /* Créneau déjà pris par un autre client : l'afficher comme tel */
             if(f.status === "booked"){
@@ -11680,6 +13038,13 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
                   toast("<b>Trop tard</b> — le verrou a expiré ou le créneau a été pris.");
                   renderClientSpace(contact); return;
                 }
+                /* Délai minimum de remplacement (30 min) : le créneau a
+                   pu passer sous les 30 minutes entre la pose du verrou
+                   et la confirmation. */
+                if(slotTooSoon(slot)){
+                  toast("<b>Trop tard</b> — ce créneau commence dans moins de 30 minutes, il ne peut plus être repris.");
+                  renderClientSpace(contact); return;
+                }
                 /* Serveur d'abord (RPC claim_freed_slot v3) : c'est lui qui
                    tranche (premier arrivé, premier servi). Si un autre
                    client a repris le créneau entre-temps, le serveur refuse
@@ -11693,6 +13058,13 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
                     if(server.status === "taken"){
                       slot.status = "booked"; slot.bookedBy = ""; slot.bookedContact = ""; slot.lock = null; saveStore();
                       toast("<b>Créneau déjà pris</b> — un autre client de la liste d'attente l'a réservé en premier. Vous restez en liste d'attente pour le prochain créneau à pourvoir dans votre plage.");
+                      renderClientSpace(contact);
+                    } else if(server.status === "too_late"){
+                      /* Le serveur a refusé : créneau à moins de 30 min.
+                         On ne confirme rien en local. Le verrou est
+                         libéré : le créneau redevient proposable. */
+                      slot.lock = null; saveStore();
+                      toast("<b>Trop tard</b> — ce créneau commence dans moins de 30 minutes, il ne peut plus être repris.");
                       renderClientSpace(contact);
                     } else if(server.status === "ok"){
                       finishSlotClaim(dd, item.owner, item.est, w, slot, contact, server, null);
@@ -11722,6 +13094,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
               dd.freed.forEach(function(x){ if(x.id===f.id) slot = x; });
               if(!slot || slot.status !== "open"){ toast("<b>Créneau déjà pris</b> — un autre client l'a réservé en premier."); renderClientSpace(contact); return; }
               if(lockActive(slot) && !lockMine(slot, contact)){ toast("<b>Un autre client est en train de réserver</b> — le créneau est verrouillé quelques minutes."); renderClientSpace(contact); return; }
+              if(slotTooSoon(slot)){ toast("<b>Trop tard</b> — ce créneau commence dans moins de 30 minutes, il ne peut plus être repris."); renderClientSpace(contact); return; }
               /* Premier arrivé : pose du verrou temporaire */
               slot.lock = {
                 byName: w.name, byEmail: waitEmail(w), byPhone: waitPhone(w), byContact: contact,
@@ -11754,6 +13127,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       var vest = vitrineMode.est;
       vd.waitlist.filter(function(w){ return w.estId === vest.id && waitContactMatches(w, contact); }).forEach(function(w){
         foundReqs++;
+        shownReqIds[w.id] = true;
         if(reqBox){
           var rrow = document.createElement("div");
           rrow.className = "match clickable";
@@ -11773,83 +13147,158 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       });
     }
     renderClientApptsSorted(clientApptList);
+    /* Données SERVEUR de CE contact (multi-appareils) : rendez-vous,
+       demandes en liste d'attente, propositions et notifications,
+       récupérés par les RPC client_* — contact exact uniquement,
+       jamais ceux d'un autre contact. Indispensable pour la cliente
+       invitée qui arrive par le lien e-mail « Voir mon rendez-vous »
+       sur un navigateur neuf : elle n'a aucune donnée locale, tout
+       vient du serveur. Avant ce correctif, les propositions serveur
+       n'étaient affichées que si une demande LOCALE correspondait
+       (findLocalWaitlistForSlot) et les demandes/notifications
+       n'étaient jamais récupérées : la cliente voyait son
+       rendez-vous mais aucune proposition à récupérer, et le
+       déplacement était impossible depuis l'e-mail. */
     if(contact && sb && sb.rpc){
-      db.rpc("client_appointments", { p_contact: contact }).then(function(res){
-        if(!res || res.error || !res.data || !res.data.length) return;
-        res.data.forEach(function(a){
-          clientApptList.push({ id: a.id, client: a.client_name, service: a.service, date: a.date, time: a.time, status: a.status, estName: a.establishment_name || "" });
-        });
-        renderClientApptsSorted(clientApptList);
-      }).catch(function(){});
-    }
-    /* Propositions SERVEUR (« Mes propositions » multi-appareils) : les
-       créneaux à pourvoir qui correspondent aux demandes de CE client,
-       récupérés via la RPC client_open_slots. Sans ça, un client sur
-       son propre téléphone ne voyait jamais les propositions — elles
-       n'existaient que dans le navigateur du pro. Les créneaux déjà
-       affichés en local (shownSlotIds) ne sont pas dupliqués. */
-    if(contact && sb && sb.rpc){
-      db.rpc("client_open_slots", { p_contact: contact }).then(function(res){
-        if(!res || res.error || !res.data || !res.data.length) return;
-        var box = $("#clientProposals");
-        if(!box) return;
-        var added = 0;
-        /* Noms d'établissements (l'annuaire public ne donne pas l'e-mail
-           du pro, juste id / nom / ville / secteur) pour l'affichage. */
+      var rpcRowsSafe = function(name){
+        return db.rpc(name, { p_contact: contact }).then(function(res){
+          return (res && !res.error && res.data) ? res.data : [];
+        }).catch(function(){ return []; });
+      };
+      Promise.all([
+        rpcRowsSafe("client_appointments"),
+        rpcRowsSafe("client_requests"),
+        rpcRowsSafe("client_open_slots"),
+        rpcRowsSafe("client_notifications"),
+        db.rpc("public_directory").then(function(r){ return (r && !r.error && r.data) ? r.data : []; }).catch(function(){ return []; })
+      ]).then(function(all){
+        if(renderSeq !== clientSpaceRenderSeq) return;
+        var srvAppts = all[0], srvReqs = all[1], srvSlots = all[2], srvNotifs = all[3], directory = all[4];
         var estNames = {};
-        var nameJob = db.rpc("public_directory").then(function(r){
-          var rows = (r && !r.error) ? r.data : null;
-          if(rows) rows.forEach(function(e){ estNames[e.id] = e.name; });
-        }).catch(function(){});
-        nameJob.then(function(){
-          res.data.forEach(function(srv){
-            if(!srv || srv.status !== "open" || shownSlotIds[srv.id]) return;
-            var match = findLocalWaitlistForSlot(srv);
-            if(!match) return;
-            if(!match.estName) match.estName = estNames[srv.establishment_id] || "Votre prestataire";
-            if(!match.est.name) match.est.name = match.estName;
-            shownSlotIds[srv.id] = true;
-            added++;
-            var slotObj = { id: srv.id, estId: srv.establishment_id, service: srv.service, date: srv.date, time: srv.time, status: "open",
-              notified: (srv.notified || []).map(function(nt){ return { email: nt.email || "", phone: nt.phone || "" }; }),
-              cancelledAt: srv.cancelled_at || null, bookedAt: null };
-            var row = document.createElement("div");
-            row.className = "cal-row";
-            var mineLock = serverLockMine(srv.id, contact);
-            var otherLock = serverLockActive(srv.id) && !mineLock;
-            if(otherLock){
-              row.innerHTML = "<time>" + esc(srv.time) + '</time><div class="info"><b>' + fmtDate(srv.date) + " — " + esc(srv.service) + " · " + esc(match.estName) + '</b><small class="lock-note">Un autre client est en train de réserver ce créneau (verrou temporaire). S\'il ne confirme pas à temps, le créneau redeviendra disponible.</small></div><span class="tag tag-amber">En cours de réservation</span>';
-              box.appendChild(row);
-              return;
-            }
-            if(mineLock){
-              row.innerHTML = "<time>" + esc(srv.time) + '</time><div class="info"><b>' + fmtDate(srv.date) + " — " + esc(srv.service) + " · " + esc(match.estName) + '</b><small class="lock-note">Créneau bloqué pour vous — plus que ' + serverLockRemainingMin(srv.id) + " min pour confirmer, sinon il sera reproposé aux autres clients.</small></div>";
-              var cbtn2 = document.createElement("button");
-              cbtn2.className = "btn btn-primary btn-sm"; cbtn2.type = "button";
-              cbtn2.textContent = "Confirmer ma réservation";
-              cbtn2.addEventListener("click", function(){ confirmServerSlot(match, slotObj, contact); });
-              row.appendChild(cbtn2);
-              box.appendChild(row);
-              return;
-            }
-            row.innerHTML = "<time>" + esc(srv.time) + '</time><div class="info"><b>' + fmtDate(srv.date) + " — " + esc(srv.service) + " · " + esc(match.estName) + '</b><small>Ce créneau est à pourvoir, dans votre plage (' + esc(fmtRange(match.w).toLowerCase()) + '). Vous avez été prévenu·e immédiatement par e-mail et dans l\'application. Premier arrivé, premier servi : réservez-le avant les autres.</small></div>';
-            var btn2 = document.createElement("button");
-            btn2.className = "btn btn-primary btn-sm"; btn2.type = "button";
-            btn2.textContent = "Réserver ce créneau";
-            btn2.addEventListener("click", function(){
-              serverSlotLocks[srv.id] = { byName: match.w.name, byEmail: waitEmail(match.w), byPhone: waitPhone(match.w), byContact: contact,
-                at: new Date().toISOString(), expiresAt: new Date(Date.now() + NOTIF_CONFIG.LOCK_MINUTES * 60000).toISOString() };
-              toast("<b>Créneau bloqué pour vous</b> — confirmez dans les " + NOTIF_CONFIG.LOCK_MINUTES + " minutes pour le gagner définitivement.");
-              renderClientSpace(contact);
-            });
-            row.appendChild(btn2);
-            box.appendChild(row);
-          });
-          if(added){
-            var pe = $("#clientPropEmpty");
-            if(pe) pe.classList.add("hidden");
-          }
+        directory.forEach(function(e){ estNames[e.id] = e.name; });
+        /* Rendez-vous serveur (dédoublonnés par id dans le rendu trié) */
+        srvAppts.forEach(function(a){
+          clientApptList.push({ id: a.id, client: a.client_name, service: a.service, date: a.date, time: a.time, status: a.status, estName: a.establishment_name || estNames[a.establishment_id] || "" });
         });
+        if(srvAppts.length) renderClientApptsSorted(clientApptList);
+        /* Demandes en liste d'attente serveur, non déjà affichées en local */
+        var srvReqByKey = {};
+        srvReqs.forEach(function(r){
+          var w = { id: r.id, estId: r.establishment_id, name: r.client_name, email: r.email || "", phone: r.phone || "",
+            contact: r.email || "", service: r.service, dateFrom: r.date_from || "", dateTo: r.date_to || "",
+            availability: r.availability || "", appointmentId: r.appointment_id || "",
+            timeFrom: r.time_from || "", timeTo: r.time_to || "", source: r.source || "site" };
+          srvReqByKey[r.establishment_id + "::" + norm(r.service)] = w;
+          if(shownReqIds[r.id] || !reqBox) return;
+          shownReqIds[r.id] = true;
+          foundReqs++;
+          var estName = estNames[r.establishment_id] || "Votre prestataire";
+          var rrow = document.createElement("div");
+          rrow.className = "match clickable";
+          rrow.setAttribute("role", "button");
+          rrow.setAttribute("title", "Voir ma demande — retirer ma demande");
+          rrow.innerHTML = '<div class="avatar">' + esc(initials(w.name)) + '</div><div class="info"><b>' + esc(w.service) + " · " + esc(estName) + '</b><small><span class="range-badge">' + esc(fmtRange(w)) + "</span>" + (w.availability ? " · " + esc(w.availability) : "") + "<br />Prévenu·e par e-mail : " + esc(waitEmail(w) || "—") + " · Tél. : " + esc(waitPhone(w) || "—") + "<br /><b style=\"color:var(--violet-l)\">Cliquez pour la fiche — retirer ma demande</b></small></div>" + '<span class="tag tag-violet">En attente</span>';
+          rrow.addEventListener("click", function(){ openClientWaitDetail(w, estName, contact, VITRINE_OWNER); });
+          reqBox.appendChild(rrow);
+        });
+        if(foundReqs > 0){ var reqEmptyEl = $("#clientReqEmpty"); if(reqEmptyEl) reqEmptyEl.classList.add("hidden"); }
+        /* Propositions serveur : demande locale si elle existe, sinon
+           demande SERVEUR de ce contact (cliente invitée, navigateur
+           neuf). La RPC claim_freed_slot vérifie l'inscription en
+           liste d'attente côté serveur, par contact exact : aucune
+           donnée locale n'est nécessaire pour confirmer. */
+        var box = $("#clientProposals");
+        var added = 0;
+        if(box) srvSlots.forEach(function(srv){
+          if(!srv || srv.status !== "open" || shownSlotIds[srv.id] || slotTooSoon(srv)) return;
+          var match = findLocalWaitlistForSlot(srv);
+          if(!match){
+            var sw = srvReqByKey[srv.establishment_id + "::" + norm(srv.service)];
+            if(!sw) return;
+            match = { owner: VITRINE_OWNER, est: { id: srv.establishment_id, name: estNames[srv.establishment_id] || "" },
+              estName: estNames[srv.establishment_id] || "", w: sw, d: userData(VITRINE_OWNER) };
+          }
+          if(!match.estName) match.estName = estNames[srv.establishment_id] || "Votre prestataire";
+          if(!match.est.name) match.est.name = match.estName;
+          shownSlotIds[srv.id] = true;
+          added++;
+          var slotObj = { id: srv.id, estId: srv.establishment_id, service: srv.service, date: srv.date, time: srv.time, status: "open",
+            notified: (srv.notified || []).map(function(nt){ return { email: nt.email || "", phone: nt.phone || "" }; }),
+            cancelledAt: srv.cancelled_at || null, bookedAt: null };
+          var row = document.createElement("div");
+          row.className = "cal-row";
+          var mineLock = serverLockMine(srv.id, contact);
+          var otherLock = serverLockActive(srv.id) && !mineLock;
+          if(otherLock){
+            row.innerHTML = "<time>" + esc(srv.time) + '</time><div class="info"><b>' + fmtDate(srv.date) + " — " + esc(srv.service) + " · " + esc(match.estName) + '</b><small class="lock-note">Un autre client est en train de réserver ce créneau (verrou temporaire). S\'il ne confirme pas à temps, le créneau redeviendra disponible.</small></div><span class="tag tag-amber">En cours de réservation</span>';
+            box.appendChild(row);
+            return;
+          }
+          if(mineLock){
+            row.innerHTML = "<time>" + esc(srv.time) + '</time><div class="info"><b>' + fmtDate(srv.date) + " — " + esc(srv.service) + " · " + esc(match.estName) + '</b><small class="lock-note">Créneau bloqué pour vous — plus que ' + serverLockRemainingMin(srv.id) + " min pour confirmer, sinon il sera reproposé aux autres clients.</small></div>";
+            var cbtn2 = document.createElement("button");
+            cbtn2.className = "btn btn-primary btn-sm"; cbtn2.type = "button";
+            cbtn2.textContent = "Confirmer ma réservation";
+            cbtn2.addEventListener("click", function(){ confirmServerSlot(match, slotObj, contact); });
+            row.appendChild(cbtn2);
+            box.appendChild(row);
+            return;
+          }
+          row.innerHTML = "<time>" + esc(srv.time) + '</time><div class="info"><b>' + fmtDate(srv.date) + " — " + esc(srv.service) + " · " + esc(match.estName) + '</b><small>Ce créneau est à pourvoir, dans votre plage (' + esc(fmtRange(match.w).toLowerCase()) + '). Vous avez été prévenu·e immédiatement par e-mail et dans l\'application. Premier arrivé, premier servi : réservez-le avant les autres.</small></div>';
+          var btn2 = document.createElement("button");
+          btn2.className = "btn btn-primary btn-sm"; btn2.type = "button";
+          btn2.textContent = "Réserver ce créneau";
+          btn2.addEventListener("click", function(){
+            if(slotTooSoon(srv)){ toast("<b>Trop tard</b> — ce créneau commence dans moins de 30 minutes, il ne peut plus être repris."); renderClientSpace(contact); return; }
+            serverSlotLocks[srv.id] = { byName: match.w.name, byEmail: waitEmail(match.w), byPhone: waitPhone(match.w), byContact: contact,
+              at: new Date().toISOString(), expiresAt: new Date(Date.now() + NOTIF_CONFIG.LOCK_MINUTES * 60000).toISOString() };
+            toast("<b>Créneau bloqué pour vous</b> — confirmez dans les " + NOTIF_CONFIG.LOCK_MINUTES + " minutes pour le gagner définitivement.");
+            renderClientSpace(contact);
+          });
+          row.appendChild(btn2);
+          box.appendChild(row);
+        });
+        if(added){ var pe = $("#clientPropEmpty"); if(pe) pe.classList.add("hidden"); }
+        /* Notifications serveur de ce contact, non déjà affichées en local */
+        var nBox = $("#clientNotifs");
+        if(nBox){
+          var addedNotifs = 0, addedUnread = 0;
+          srvNotifs.forEach(function(n){
+            if(shownNotifIds[n.id]) return;
+            shownNotifIds[n.id] = true;
+            addedNotifs++;
+            if(!n.read) addedUnread++;
+            var div = document.createElement("div");
+            div.className = "notif" + (!n.read ? " unread" : "");
+            var tag = n.type === "creneau_libere" ? '<span class="tag tag-violet" style="margin-bottom:.35rem">Créneau à pourvoir</span><br />'
+              : n.type === "creneau_deja_pris" ? '<span class="tag" style="margin-bottom:.35rem">Créneau déjà pris</span><br />'
+              : n.type === "reservation" ? '<span class="tag tag-green" style="margin-bottom:.35rem">Réservé</span><br />' : "";
+            div.innerHTML = (!n.read ? '<span class="unread-dot" title="Non lu"></span>' : "") +
+              '<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 8.5a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 14.5 18 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20a2.2 2.2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><div>' +
+              tag + safeNotifHtml(n.text) +
+              (n.created_at ? '<br /><small style="color:var(--grey)">' + fmtDateShort(String(n.created_at).slice(0, 10)) + " à " + fmtTime(n.created_at) + "</small>" : "") +
+              "</div>";
+            if(!n.read){
+              var mb = document.createElement("button");
+              mb.className = "btn btn-ghost btn-sm mark-read"; mb.type = "button"; mb.textContent = "Marquer comme lu";
+              mb.addEventListener("click", function(){
+                db.rpc("mark_client_notifications_read", { p_contact: contact }).then(function(){ renderClientSpace(contact); }, function(){ renderClientSpace(contact); });
+              });
+              div.querySelector("div").appendChild(document.createElement("br"));
+              div.querySelector("div").appendChild(mb);
+            }
+            nBox.appendChild(div);
+          });
+          if(addedNotifs){
+            var ne2 = $("#clientNotifEmpty"); if(ne2) ne2.classList.add("hidden");
+            var badge = $("#clientNotifBadge");
+            if(badge){
+              var totalUnread = (parseInt(badge.textContent, 10) || 0) + addedUnread;
+              badge.textContent = totalUnread;
+              badge.classList.toggle("hidden", totalUnread === 0);
+            }
+          }
+        }
       }).catch(function(){});
     }
     /* Mes notifications (table notifications de Supabase) pour ce contact :
@@ -11872,6 +13321,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         cNotifs.sort(function(a, b){ return String(b.at || "") < String(a.at || "") ? -1 : 1; });
         cNotifs.slice(0, 20).forEach(function(n){
           foundNotifs++;
+          shownNotifIds[n.id] = true;
           if(!n.read) unreadNotifs++;
           var div = document.createElement("div");
           div.className = "notif" + (!n.read ? " unread" : "");
@@ -12226,11 +13676,17 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   if((window.location.hash || "") === "#mes-rendez-vous" || (window.location.hash || "") === "#espace-pro"){
     setTimeout(applyDeepLink, 1500);
   }
+  /* Lien du rappel du matin (?rappel=JETON&action=confirmer|reporter) */
+  applyReminderLink();
   /* Route #admin : espace super-admin (vérification des droits
      côté serveur, dans renderSuperAdmin). */
   window.addEventListener("hashchange", routeAdminHash);
   window.addEventListener("hashchange", applyDeepLink);
+  window.addEventListener("hashchange", applyReminderLink);
   routeAdminHash();
+  /* Le bouton ← Retour reflète la vue courante dès le premier
+     chargement, sans attendre une navigation (correctif 1). */
+  updateGlobalBack();
   /* Supabase : restaurer la session persistante et recharger les
      e-mails pilotes depuis Supabase (source de vérité quand il répond).
      Arrivée par le lien « Confirmer mon compte » : on échange d'abord
@@ -12254,6 +13710,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       renderDirectory(true);
       routeAdminHash();
       applyDeepLink();
+      updateGlobalBack();
       /* Retour OAuth Google/Outlook : finaliser la connexion agenda,
          puis afficher les états réels des connexions. */
       finishCalendarOAuthReturn();
