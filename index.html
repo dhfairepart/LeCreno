@@ -1287,7 +1287,7 @@ section.block{padding:5.5rem 0}
       <div class="sec-head">
         <span class="kicker">Fonctionnement</span>
         <h2>Comment ça fonctionne</h2>
-        <p>Trois étapes, aucune action manuelle. lecréno.fr surveille votre calendrier et transforme chaque annulation en nouvelle réservation.</p>
+        <p>Trois étapes. Vous déclarez le créneau annulé en 10 secondes — ou l'annulation d'un rendez-vous pris dans Le Créno le met à pourvoir aussitôt — et lecréno.fr le propose à votre liste d'attente.</p>
       </div>
       <div class="steps">
         <article class="step">
@@ -2084,7 +2084,7 @@ section.block{padding:5.5rem 0}
             </div>
             <div class="two-col">
               <div class="field"><label for="naDate">Date</label><input id="naDate" type="date" required /></div>
-              <div class="field"><label for="naTime">Heure</label><input id="naTime" type="time" required value="10:00" /></div>
+              <div class="field"><label for="naTime">Heure</label><select id="naTime" required><option value="00:00">00h00</option><option value="00:15">00h15</option><option value="00:30">00h30</option><option value="00:45">00h45</option><option value="01:00">01h00</option><option value="01:15">01h15</option><option value="01:30">01h30</option><option value="01:45">01h45</option><option value="02:00">02h00</option><option value="02:15">02h15</option><option value="02:30">02h30</option><option value="02:45">02h45</option><option value="03:00">03h00</option><option value="03:15">03h15</option><option value="03:30">03h30</option><option value="03:45">03h45</option><option value="04:00">04h00</option><option value="04:15">04h15</option><option value="04:30">04h30</option><option value="04:45">04h45</option><option value="05:00">05h00</option><option value="05:15">05h15</option><option value="05:30">05h30</option><option value="05:45">05h45</option><option value="06:00">06h00</option><option value="06:15">06h15</option><option value="06:30">06h30</option><option value="06:45">06h45</option><option value="07:00">07h00</option><option value="07:15">07h15</option><option value="07:30">07h30</option><option value="07:45">07h45</option><option value="08:00">08h00</option><option value="08:15">08h15</option><option value="08:30">08h30</option><option value="08:45">08h45</option><option value="09:00">09h00</option><option value="09:15">09h15</option><option value="09:30">09h30</option><option value="09:45">09h45</option><option value="10:00" selected>10h00</option><option value="10:15">10h15</option><option value="10:30">10h30</option><option value="10:45">10h45</option><option value="11:00">11h00</option><option value="11:15">11h15</option><option value="11:30">11h30</option><option value="11:45">11h45</option><option value="12:00">12h00</option><option value="12:15">12h15</option><option value="12:30">12h30</option><option value="12:45">12h45</option><option value="13:00">13h00</option><option value="13:15">13h15</option><option value="13:30">13h30</option><option value="13:45">13h45</option><option value="14:00">14h00</option><option value="14:15">14h15</option><option value="14:30">14h30</option><option value="14:45">14h45</option><option value="15:00">15h00</option><option value="15:15">15h15</option><option value="15:30">15h30</option><option value="15:45">15h45</option><option value="16:00">16h00</option><option value="16:15">16h15</option><option value="16:30">16h30</option><option value="16:45">16h45</option><option value="17:00">17h00</option><option value="17:15">17h15</option><option value="17:30">17h30</option><option value="17:45">17h45</option><option value="18:00">18h00</option><option value="18:15">18h15</option><option value="18:30">18h30</option><option value="18:45">18h45</option><option value="19:00">19h00</option><option value="19:15">19h15</option><option value="19:30">19h30</option><option value="19:45">19h45</option><option value="20:00">20h00</option><option value="20:15">20h15</option><option value="20:30">20h30</option><option value="20:45">20h45</option><option value="21:00">21h00</option><option value="21:15">21h15</option><option value="21:30">21h30</option><option value="21:45">21h45</option><option value="22:00">22h00</option><option value="22:15">22h15</option><option value="22:30">22h30</option><option value="22:45">22h45</option><option value="23:00">23h00</option><option value="23:15">23h15</option><option value="23:30">23h30</option><option value="23:45">23h45</option></select></div>
             </div>
             <div class="field"><label for="naStaff">Collaborateur (optionnel)</label><input id="naStaff" type="text" placeholder="Nom du collaborateur" list="staffList" /><datalist id="staffList"></datalist></div>
             <button class="btn btn-primary btn-sm" type="submit">+ Ajouter au calendrier</button>
@@ -2180,7 +2180,7 @@ section.block{padding:5.5rem 0}
             <div class="field"><label for="dsStaff">Collaborateur</label><select id="dsStaff"><option value="">Sans collaborateur précis</option></select></div>
             <div class="two-col">
               <div class="field"><label for="dsDate">Date du créneau</label><input id="dsDate" type="date" required /></div>
-              <div class="field"><label for="dsTime">Heure de début</label><input id="dsTime" type="time" required /></div>
+              <div class="field"><label for="dsTime">Heure de début</label><select id="dsTime" required><option value="">Choisir une heure</option><option value="00:00">00h00</option><option value="00:15">00h15</option><option value="00:30">00h30</option><option value="00:45">00h45</option><option value="01:00">01h00</option><option value="01:15">01h15</option><option value="01:30">01h30</option><option value="01:45">01h45</option><option value="02:00">02h00</option><option value="02:15">02h15</option><option value="02:30">02h30</option><option value="02:45">02h45</option><option value="03:00">03h00</option><option value="03:15">03h15</option><option value="03:30">03h30</option><option value="03:45">03h45</option><option value="04:00">04h00</option><option value="04:15">04h15</option><option value="04:30">04h30</option><option value="04:45">04h45</option><option value="05:00">05h00</option><option value="05:15">05h15</option><option value="05:30">05h30</option><option value="05:45">05h45</option><option value="06:00">06h00</option><option value="06:15">06h15</option><option value="06:30">06h30</option><option value="06:45">06h45</option><option value="07:00">07h00</option><option value="07:15">07h15</option><option value="07:30">07h30</option><option value="07:45">07h45</option><option value="08:00">08h00</option><option value="08:15">08h15</option><option value="08:30">08h30</option><option value="08:45">08h45</option><option value="09:00">09h00</option><option value="09:15">09h15</option><option value="09:30">09h30</option><option value="09:45">09h45</option><option value="10:00">10h00</option><option value="10:15">10h15</option><option value="10:30">10h30</option><option value="10:45">10h45</option><option value="11:00">11h00</option><option value="11:15">11h15</option><option value="11:30">11h30</option><option value="11:45">11h45</option><option value="12:00">12h00</option><option value="12:15">12h15</option><option value="12:30">12h30</option><option value="12:45">12h45</option><option value="13:00">13h00</option><option value="13:15">13h15</option><option value="13:30">13h30</option><option value="13:45">13h45</option><option value="14:00">14h00</option><option value="14:15">14h15</option><option value="14:30">14h30</option><option value="14:45">14h45</option><option value="15:00">15h00</option><option value="15:15">15h15</option><option value="15:30">15h30</option><option value="15:45">15h45</option><option value="16:00">16h00</option><option value="16:15">16h15</option><option value="16:30">16h30</option><option value="16:45">16h45</option><option value="17:00">17h00</option><option value="17:15">17h15</option><option value="17:30">17h30</option><option value="17:45">17h45</option><option value="18:00">18h00</option><option value="18:15">18h15</option><option value="18:30">18h30</option><option value="18:45">18h45</option><option value="19:00">19h00</option><option value="19:15">19h15</option><option value="19:30">19h30</option><option value="19:45">19h45</option><option value="20:00">20h00</option><option value="20:15">20h15</option><option value="20:30">20h30</option><option value="20:45">20h45</option><option value="21:00">21h00</option><option value="21:15">21h15</option><option value="21:30">21h30</option><option value="21:45">21h45</option><option value="22:00">22h00</option><option value="22:15">22h15</option><option value="22:30">22h30</option><option value="22:45">22h45</option><option value="23:00">23h00</option><option value="23:15">23h15</option><option value="23:30">23h30</option><option value="23:45">23h45</option></select></div>
             </div>
             <p class="form-error hidden" id="dsError"></p>
             <div class="note-box hidden" id="dsWarn" style="margin-bottom:1rem"></div>
@@ -2361,11 +2361,11 @@ section.block{padding:5.5rem 0}
           <form id="reminderTimeForm">
             <div class="field"><label for="reminderTime">Heure d'envoi des rappels</label>
               <select id="reminderTime">
-                <option value="08:00">08:00</option>
-                <option value="08:30">08:30</option>
-                <option value="09:00">09:00</option>
-                <option value="09:30" selected>09:30</option>
-                <option value="10:00">10:00</option>
+                <option value="08:00">08h00</option>
+                <option value="08:30">08h30</option>
+                <option value="09:00">09h00</option>
+                <option value="09:30" selected>09h30</option>
+                <option value="10:00">10h00</option>
               </select>
             </div>
             <button class="btn btn-primary btn-sm" type="submit">Enregistrer l'heure des rappels</button>
@@ -2434,8 +2434,8 @@ section.block{padding:5.5rem 0}
           <p class="sub">Les horaires pendant lesquels les clients peuvent réserver en ligne dans cet établissement. La grille de créneaux proposée aux clients est générée entre ces deux heures, avec un pas égal à la durée de la prestation choisie (ex. 09:00, 10:00, 11:00… pour un rendez-vous d'une heure).</p>
           <form id="estHoursForm">
             <div class="two-col">
-              <div class="field"><label for="estOpen">Ouverture</label><input id="estOpen" type="time" value="09:00" /></div>
-              <div class="field"><label for="estClose">Fermeture</label><input id="estClose" type="time" value="18:00" /></div>
+              <div class="field"><label for="estOpen">Ouverture</label><select id="estOpen"><option value="00:00">00h00</option><option value="00:15">00h15</option><option value="00:30">00h30</option><option value="00:45">00h45</option><option value="01:00">01h00</option><option value="01:15">01h15</option><option value="01:30">01h30</option><option value="01:45">01h45</option><option value="02:00">02h00</option><option value="02:15">02h15</option><option value="02:30">02h30</option><option value="02:45">02h45</option><option value="03:00">03h00</option><option value="03:15">03h15</option><option value="03:30">03h30</option><option value="03:45">03h45</option><option value="04:00">04h00</option><option value="04:15">04h15</option><option value="04:30">04h30</option><option value="04:45">04h45</option><option value="05:00">05h00</option><option value="05:15">05h15</option><option value="05:30">05h30</option><option value="05:45">05h45</option><option value="06:00">06h00</option><option value="06:15">06h15</option><option value="06:30">06h30</option><option value="06:45">06h45</option><option value="07:00">07h00</option><option value="07:15">07h15</option><option value="07:30">07h30</option><option value="07:45">07h45</option><option value="08:00">08h00</option><option value="08:15">08h15</option><option value="08:30">08h30</option><option value="08:45">08h45</option><option value="09:00" selected>09h00</option><option value="09:15">09h15</option><option value="09:30">09h30</option><option value="09:45">09h45</option><option value="10:00">10h00</option><option value="10:15">10h15</option><option value="10:30">10h30</option><option value="10:45">10h45</option><option value="11:00">11h00</option><option value="11:15">11h15</option><option value="11:30">11h30</option><option value="11:45">11h45</option><option value="12:00">12h00</option><option value="12:15">12h15</option><option value="12:30">12h30</option><option value="12:45">12h45</option><option value="13:00">13h00</option><option value="13:15">13h15</option><option value="13:30">13h30</option><option value="13:45">13h45</option><option value="14:00">14h00</option><option value="14:15">14h15</option><option value="14:30">14h30</option><option value="14:45">14h45</option><option value="15:00">15h00</option><option value="15:15">15h15</option><option value="15:30">15h30</option><option value="15:45">15h45</option><option value="16:00">16h00</option><option value="16:15">16h15</option><option value="16:30">16h30</option><option value="16:45">16h45</option><option value="17:00">17h00</option><option value="17:15">17h15</option><option value="17:30">17h30</option><option value="17:45">17h45</option><option value="18:00">18h00</option><option value="18:15">18h15</option><option value="18:30">18h30</option><option value="18:45">18h45</option><option value="19:00">19h00</option><option value="19:15">19h15</option><option value="19:30">19h30</option><option value="19:45">19h45</option><option value="20:00">20h00</option><option value="20:15">20h15</option><option value="20:30">20h30</option><option value="20:45">20h45</option><option value="21:00">21h00</option><option value="21:15">21h15</option><option value="21:30">21h30</option><option value="21:45">21h45</option><option value="22:00">22h00</option><option value="22:15">22h15</option><option value="22:30">22h30</option><option value="22:45">22h45</option><option value="23:00">23h00</option><option value="23:15">23h15</option><option value="23:30">23h30</option><option value="23:45">23h45</option></select></div>
+              <div class="field"><label for="estClose">Fermeture</label><select id="estClose"><option value="00:00">00h00</option><option value="00:15">00h15</option><option value="00:30">00h30</option><option value="00:45">00h45</option><option value="01:00">01h00</option><option value="01:15">01h15</option><option value="01:30">01h30</option><option value="01:45">01h45</option><option value="02:00">02h00</option><option value="02:15">02h15</option><option value="02:30">02h30</option><option value="02:45">02h45</option><option value="03:00">03h00</option><option value="03:15">03h15</option><option value="03:30">03h30</option><option value="03:45">03h45</option><option value="04:00">04h00</option><option value="04:15">04h15</option><option value="04:30">04h30</option><option value="04:45">04h45</option><option value="05:00">05h00</option><option value="05:15">05h15</option><option value="05:30">05h30</option><option value="05:45">05h45</option><option value="06:00">06h00</option><option value="06:15">06h15</option><option value="06:30">06h30</option><option value="06:45">06h45</option><option value="07:00">07h00</option><option value="07:15">07h15</option><option value="07:30">07h30</option><option value="07:45">07h45</option><option value="08:00">08h00</option><option value="08:15">08h15</option><option value="08:30">08h30</option><option value="08:45">08h45</option><option value="09:00">09h00</option><option value="09:15">09h15</option><option value="09:30">09h30</option><option value="09:45">09h45</option><option value="10:00">10h00</option><option value="10:15">10h15</option><option value="10:30">10h30</option><option value="10:45">10h45</option><option value="11:00">11h00</option><option value="11:15">11h15</option><option value="11:30">11h30</option><option value="11:45">11h45</option><option value="12:00">12h00</option><option value="12:15">12h15</option><option value="12:30">12h30</option><option value="12:45">12h45</option><option value="13:00">13h00</option><option value="13:15">13h15</option><option value="13:30">13h30</option><option value="13:45">13h45</option><option value="14:00">14h00</option><option value="14:15">14h15</option><option value="14:30">14h30</option><option value="14:45">14h45</option><option value="15:00">15h00</option><option value="15:15">15h15</option><option value="15:30">15h30</option><option value="15:45">15h45</option><option value="16:00">16h00</option><option value="16:15">16h15</option><option value="16:30">16h30</option><option value="16:45">16h45</option><option value="17:00">17h00</option><option value="17:15">17h15</option><option value="17:30">17h30</option><option value="17:45">17h45</option><option value="18:00" selected>18h00</option><option value="18:15">18h15</option><option value="18:30">18h30</option><option value="18:45">18h45</option><option value="19:00">19h00</option><option value="19:15">19h15</option><option value="19:30">19h30</option><option value="19:45">19h45</option><option value="20:00">20h00</option><option value="20:15">20h15</option><option value="20:30">20h30</option><option value="20:45">20h45</option><option value="21:00">21h00</option><option value="21:15">21h15</option><option value="21:30">21h30</option><option value="21:45">21h45</option><option value="22:00">22h00</option><option value="22:15">22h15</option><option value="22:30">22h30</option><option value="22:45">22h45</option><option value="23:00">23h00</option><option value="23:15">23h15</option><option value="23:30">23h30</option><option value="23:45">23h45</option></select></div>
             </div>
             <button class="btn btn-primary btn-sm" type="submit">Enregistrer les horaires</button>
             <p style="color:var(--grey);font-size:.85rem;margin-top:.8rem" id="estHoursCurrent">Horaires actuels : 09:00 – 18:00.</p>
@@ -9057,7 +9057,7 @@ section.block{padding:5.5rem 0}
       var ds2 = $("#calDate").value;
       var naDate = $("#naDate"), naTime = $("#naTime");
       if(naDate) naDate.value = ds2;
-      if(naTime) naTime.value = gap.getAttribute("data-gap-start");
+      if(naTime) setTimeSelectValue(naTime, gap.getAttribute("data-gap-start"));
       var form = $("#newApptForm");
       if(form) scrollToTarget(form);
       toast("<b>Créneau libre " + esc(gap.getAttribute("data-gap-start")) + "</b> — le formulaire « Nouveau rendez-vous » est pré-rempli à cette heure, il ne reste que le nom du client et la prestation.");
@@ -9513,6 +9513,44 @@ section.block{padding:5.5rem 0}
      reprend de l'ancienne copie locale, ils ne sont pas écrasés par
      la synchronisation Supabase.
   ===================================================================== */
+
+  /* Menus déroulants d'heures (demande 2026-12-14 : choisir l'heure
+     dans un menu partout sur le site, plus jamais la taper).
+     Pas de 15 minutes, 00h00 à 23h45, valeurs HH:MM comme avant.
+     Une heure hors pas (ex. 10:07 déjà en base) est ajoutée au menu
+     pour ne jamais perdre ni restreindre une valeur existante. */
+  function timeOptionLabel(v){ return v ? v.replace(":", "h") : v; }
+  function timeOptionsHtml(selected){
+    var out = "", seen = false, m, v;
+    for(m = 0; m < 24 * 60; m += 15){
+      v = (m / 60 < 10 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60);
+      if(v === selected) seen = true;
+      out += '<option value="' + v + '"' + (v === selected ? " selected" : "") + ">" + timeOptionLabel(v) + "</option>";
+    }
+    if(selected && !seen){
+      out = '<option value="' + esc(selected) + '" selected>' + esc(timeOptionLabel(selected)) + "</option>" + out;
+    }
+    return out;
+  }
+  function setTimeSelectValue(el, v){
+    if(!el || !v) return;
+    el.value = v;
+    if(el.value !== v){
+      var o = document.createElement("option");
+      o.value = v; o.textContent = timeOptionLabel(v);
+      el.insertBefore(o, el.firstChild);
+      el.value = v;
+    }
+  }
+  /* Dates : le calendrier natif s'ouvre au clic sur tout le champ,
+     pas seulement sur la petite icône. */
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(t && t.tagName === "INPUT" && t.type === "date" && typeof t.showPicker === "function"){
+      try{ t.showPicker(); }catch(err){}
+    }
+  });
+
   function timeToMin(s){
     var m = /^(\d{1,2}):(\d{2})/.exec(String(s || "").trim());
     return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : null;
@@ -9640,8 +9678,8 @@ section.block{padding:5.5rem 0}
     var est = currentEst(); if(!est) return;
     var h = estHours(est);
     var o = $("#estOpen"), c = $("#estClose"), cur = $("#estHoursCurrent");
-    if(o) o.value = h.openLabel;
-    if(c) c.value = h.closeLabel;
+    if(o) setTimeSelectValue(o, h.openLabel);
+    if(c) setTimeSelectValue(c, h.closeLabel);
     if(cur) cur.textContent = "Horaires actuels : " + h.openLabel + " – " + h.closeLabel + ".";
   }
   /* =====================================================================
@@ -9851,7 +9889,7 @@ section.block{padding:5.5rem 0}
       "</div>" +
       '<div class="two-col">' +
       '<div class="field"><label for="adDate">Date (déplacer)</label><input id="adDate" type="date" required value="' + esc(a.date) + '" /></div>' +
-      '<div class="field"><label for="adTime">Heure (déplacer)</label><input id="adTime" type="time" required value="' + esc(a.time) + '" /></div>' +
+      '<div class="field"><label for="adTime">Heure (déplacer)</label><select id="adTime" required>' + timeOptionsHtml(a.time) + '</select></div>' +
       "</div>" +
       '<div class="field"><label for="adStaff">Collaborateur</label><input id="adStaff" type="text" value="' + esc(a.staff || "") + '" list="staffList" /></div>' +
       '<div style="display:flex;gap:.6rem;flex-wrap:wrap">' +
