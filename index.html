@@ -1110,6 +1110,114 @@ section.block{padding:5.5rem 0}
 .btn-flashy.hero-cta-main:hover .cta-arrow{transform:translateX(5px)}
 .btn-flashy.hero-cta-main:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 20px 42px rgba(128,87,255,.5),0 38px 70px rgba(102,56,238,.3)}
 @media (prefers-reduced-motion:reduce){.cta-arrow{transition:none}.btn-flashy.hero-cta-main:hover .cta-arrow{transform:none}}
+
+/* Hero photo + visuels sections (2026-12-14) */
+.hero-photo-wrap{position:relative}
+.hero-photo{display:block;width:100%;height:min(620px,72vh);object-fit:cover;object-position:center 38%;border-radius:28px;box-shadow:0 38px 90px rgba(15,18,30,.20);border:1px solid rgba(128,87,255,.18)}
+.hero-photo-card{position:absolute;left:1.1rem;right:1.1rem;bottom:1.1rem;display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border:1px solid rgba(128,87,255,.22);border-radius:18px;padding:.9rem 1rem;box-shadow:0 18px 44px rgba(15,18,30,.18)}
+.hero-photo-card b{display:block;font-size:.98rem}
+.hero-photo-card small{display:block;color:var(--grey);font-size:.82rem;line-height:1.35;margin-top:.15rem}
+.hero-photo-card .tag{margin-left:auto;flex:none}
+/* Visuel notifications — composition HTML/CSS, texte net */
+.notif-scene{margin-top:2.2rem;background:linear-gradient(135deg,#FBFAFF,#F3EFFF);border:1px solid rgba(128,87,255,.20);border-radius:24px;padding:2rem;box-shadow:0 24px 60px rgba(15,18,30,.10)}
+.notif-scene-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:2.2rem;align-items:center}
+.notif-story h3{font-size:1.35rem;margin-bottom:.4rem}
+.notif-story>p{color:var(--grey-2);font-size:.98rem;margin-bottom:1.4rem}
+.notif-timeline{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.notif-timeline li{position:relative;padding:0 0 1.15rem 2.6rem}
+.notif-timeline li:last-child{padding-bottom:0}
+.notif-timeline li::before{content:"";position:absolute;left:.85rem;top:1.9rem;bottom:.1rem;width:2px;background:rgba(128,87,255,.25)}
+.notif-timeline li:last-child::before{display:none}
+.notif-timeline .dot{position:absolute;left:0;top:0;width:1.75rem;height:1.75rem;border-radius:50%;background:#8057FF;color:#fff;display:grid;place-items:center;font-size:.82rem;font-weight:800;box-shadow:0 6px 16px rgba(128,87,255,.35)}
+.notif-timeline li:last-child .dot{background:#0B6B4A;box-shadow:0 6px 16px rgba(11,107,74,.30)}
+.notif-timeline b{display:block;font-size:1rem}
+.notif-timeline span{display:block;color:var(--grey-2);font-size:.92rem;line-height:1.45;margin-top:.15rem}
+.notif-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;min-width:0}.notif-scene-grid>*{min-width:0}
+.notif-pc{width:100%;max-width:560px;min-width:0;margin:0 auto}
+.notif-pc-screen{background:#08080B;border-radius:20px 20px 8px 8px;padding:.55rem .55rem .7rem;box-shadow:0 30px 60px rgba(15,18,30,.28)}
+.notif-pc-window{background:#fff;border-radius:14px;overflow:hidden;text-align:left}
+.notif-pc-bar{display:flex;align-items:center;gap:.45rem;background:#F4F2FA;border-bottom:1px solid rgba(128,87,255,.16);padding:.55rem .8rem;font-size:.78rem;font-weight:700;color:var(--grey-2)}
+.notif-pc-bar .win-dot{width:.62rem;height:.62rem;border-radius:50%;background:#D8D2EA;flex:none}
+.notif-pc-bar .win-dot:first-child{background:#8057FF}
+.notif-pc-url{margin-left:.4rem;background:#fff;border:1px solid rgba(128,87,255,.18);border-radius:999px;padding:.18rem .7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif-pc-body{display:grid;grid-template-columns:104px minmax(0,1fr);min-height:248px}
+.notif-pc-side{background:linear-gradient(180deg,#2A1B5E,#4B2AA8);color:#fff;padding:1rem .8rem}
+.notif-pc-side b{display:block;font-family:Sora,Manrope,sans-serif;font-size:.92rem;line-height:1.25}
+.notif-pc-side small{display:block;color:rgba(255,255,255,.78);font-size:.72rem;margin:.25rem 0 1rem;line-height:1.35}
+.notif-pc-side span{display:block;font-size:.76rem;font-weight:700;padding:.42rem .55rem;border-radius:8px;color:rgba(255,255,255,.86)}
+.notif-pc-side span.active{background:rgba(255,255,255,.16);color:#fff}
+.notif-pc-main{position:relative;padding:1rem;background:linear-gradient(180deg,#fff,#FBFAFF)}
+.notif-pc-main h4{font-family:Sora,Manrope,sans-serif;font-size:1rem;margin:0 0 .2rem}
+.notif-pc-main>p{color:var(--grey-2);font-size:.8rem;margin:0 0 .8rem}
+.notif-pc-slot{display:flex;align-items:center;gap:.7rem;border:1px solid rgba(128,87,255,.20);border-radius:14px;padding:.75rem .85rem;background:#fff;box-shadow:0 10px 26px rgba(15,18,30,.08)}
+.notif-pc-slot time{font-family:Sora,Manrope,sans-serif;font-weight:800;color:#6638EE}
+.notif-pc-slot b{display:block;font-size:.9rem}
+.notif-pc-slot small{display:block;color:var(--grey-2);font-size:.76rem;margin-top:.1rem}
+.notif-pc-status{margin-left:auto;flex:none;text-align:right}
+.notif-pc-status span{display:block;font-size:.72rem;font-weight:800;border-radius:999px;padding:.28rem .55rem;margin:.15rem 0}
+.notif-pc-status .is-open{background:#F3EFFF;color:#6638EE}
+.notif-pc-status .is-taken{background:#E5F4EE;color:#0B6B4A}
+.notif-pc-toast{margin-top:.8rem;background:#08080B;color:#fff;border-radius:14px;padding:.8rem .9rem;box-shadow:0 16px 36px rgba(15,18,30,.24)}
+.notif-pc-toast small{display:block;color:rgba(255,255,255,.72);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.notif-pc-toast b{display:block;font-size:.92rem;margin-top:.25rem}
+.notif-pc-toast p{color:rgba(255,255,255,.82);font-size:.82rem;line-height:1.4;margin:.2rem 0 0}
+.notif-pc-base{height:14px;margin:0 -14px;background:linear-gradient(180deg,#3A3A42,#17171D);border-radius:4px 4px 18px 18px;box-shadow:0 18px 34px rgba(15,18,30,.24);position:relative}
+.notif-pc-base::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:110px;height:5px;border-radius:0 0 10px 10px;background:rgba(255,255,255,.22)}
+@media (max-width:560px){.notif-pc-body{grid-template-columns:64px minmax(0,1fr)}.notif-pc-main{min-width:0;padding:.65rem}.notif-pc-slot{flex-wrap:wrap;gap:.45rem;padding:.6rem;align-items:flex-start}.notif-pc-side{padding:.8rem .45rem}.notif-pc-side span{font-size:.64rem;padding:.36rem .3rem;overflow-wrap:anywhere}.notif-pc-toast{padding:.65rem}.notif-pc-status span{font-size:.66rem;padding:.24rem .45rem}.notif-pc-base{margin:0 -6px}}
+.notif-push{background:rgba(255,255,255,.96);border-radius:18px;padding:.85rem .95rem;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+.notif-push-head{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.notif-push-head .app-ico{width:1.35rem;height:1.35rem;border-radius:.4rem;background:#8057FF;color:#fff;display:grid;place-items:center;font-size:.72rem;font-weight:800;text-transform:none}
+.notif-push-head time{margin-left:auto;font-weight:600;text-transform:none;letter-spacing:0}
+.notif-push b{display:block;margin-top:.45rem;font-size:.98rem}
+.notif-push p{color:var(--grey-2);font-size:.92rem;line-height:1.4;margin-top:.15rem}
+.notif-push .push-btn{display:inline-block;margin-top:.65rem;background:#8057FF;color:#fff;font-weight:700;font-size:.9rem;border-radius:999px;padding:.5rem 1rem}
+.notif-mail,.notif-sms{background:#fff;border:1px solid rgba(128,87,255,.18);border-radius:18px;padding:1rem 1.1rem;box-shadow:0 16px 40px rgba(15,18,30,.10)}
+.notif-mail-head,.notif-sms-head{display:flex;align-items:center;gap:.55rem;font-size:.8rem;font-weight:800;color:#6638EE;text-transform:uppercase;letter-spacing:.05em}
+.notif-mail b{display:block;margin-top:.5rem;font-size:1rem}
+.notif-mail p,.notif-sms p{color:var(--grey-2);font-size:.93rem;line-height:1.45;margin-top:.2rem}
+.notif-sms-bubble{background:#F3EFFF;border-radius:16px 16px 16px 4px;padding:.7rem .9rem;margin-top:.6rem;color:#08080B;font-size:.93rem;line-height:1.45}
+.notif-sms-bubble a{color:#6638EE;font-weight:700}
+.notif-channel-note{grid-column:1/-1;text-align:center;color:var(--grey-2);font-size:.95rem;background:#fff;border:1px dashed rgba(128,87,255,.40);border-radius:999px;padding:.65rem 1.2rem}
+.notif-channel-note b{color:#6638EE}
+@media (max-width:900px){.notif-scene-grid{grid-template-columns:1fr}}
+@media (max-width:820px){.notif-scene{padding:1.3rem;border-radius:20px}}
+.section-photo{display:block;width:100%;height:340px;object-fit:cover;border-radius:24px;border:1px solid rgba(128,87,255,.16);box-shadow:0 24px 60px rgba(15,18,30,.14);margin-top:2.2rem}
+.section-photo.top{margin-top:0;margin-bottom:2.2rem}
+@media (max-width:820px){.hero-photo{height:340px;border-radius:22px}.hero-photo-card{left:.8rem;right:.8rem;bottom:.8rem}.section-photo{height:220px;border-radius:20px}}
+@media (prefers-reduced-motion:reduce){.hero-photo-wrap *{animation:none !important;transition:none !important}}
+
+/* Simulateur interactif sans compte (2026-12-14) */
+.sim-label{display:inline-flex;align-items:center;gap:.45rem;background:#8057FF;color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:.38rem .85rem;margin-bottom:.9rem;box-shadow:0 8px 20px rgba(128,87,255,.32)}
+.sim-progress{display:flex;align-items:center;gap:.8rem;margin:1.1rem 0 1.3rem}
+.sim-progress-track{flex:1;height:8px;border-radius:999px;background:rgba(128,87,255,.16);overflow:hidden}
+.sim-progress-bar{height:100%;width:33.33%;border-radius:999px;background:linear-gradient(90deg,#9E80FF,#6638EE);transition:width .45s cubic-bezier(.22,.8,.24,1)}
+.sim-progress b{font-size:.85rem;color:#6638EE;white-space:nowrap}
+.notif-timeline li{opacity:.45;transition:opacity .35s}
+.notif-timeline li.sim-active,.notif-timeline li.sim-done{opacity:1}
+.notif-timeline li.sim-done .dot{background:#0B6B4A;box-shadow:0 6px 16px rgba(11,107,74,.30)}
+.sim-pc-head{display:flex;align-items:center;gap:.6rem}
+.sim-pc-head .sim-badge{margin-left:auto;flex:none;background:#FFF3D6;color:#7A5200;border:1px solid rgba(214,164,32,.45);font-size:.68rem;font-weight:800;border-radius:999px;padding:.22rem .55rem;text-transform:uppercase;letter-spacing:.04em}
+.sim-panel{margin-top:.9rem}
+.sim-panel[hidden],.sim-client-cards[hidden]{display:none !important}
+.sim-panel p{color:var(--grey-2);font-size:.9rem;line-height:1.45;margin:0 0 .85rem}
+.sim-action{width:100%;justify-content:center;min-height:48px;font-size:.98rem}
+.sim-form{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.8rem}
+.sim-form label{display:block;font-size:.78rem;font-weight:800;color:var(--grey-2);margin-bottom:.3rem}
+.sim-form select{width:100%;min-height:46px;border:1px solid rgba(128,87,255,.28);border-radius:12px;background:#fff;padding:.55rem .7rem;font:inherit;font-size:16px;color:#08080B}
+.sim-form select:focus-visible,.sim-action:focus-visible,.sim-end-btns .btn:focus-visible{outline:3px solid rgba(128,87,255,.55);outline-offset:2px}
+.sim-send-list{list-style:none;margin:0 0 .8rem;padding:0;display:grid;gap:.5rem}
+.sim-send-list li{display:flex;align-items:center;gap:.6rem;background:#fff;border:1px solid rgba(128,87,255,.18);border-radius:12px;padding:.55rem .75rem;font-size:.88rem}
+.sim-send-list b{font-size:.9rem}
+.sim-send-list .sim-chan{margin-left:auto;flex:none;font-size:.72rem;font-weight:800;border-radius:999px;padding:.24rem .55rem;background:#F3EFFF;color:#6638EE}
+.sim-send-list .sim-check{flex:none;width:1.35rem;height:1.35rem;border-radius:50%;background:#E5F4EE;color:#0B6B4A;display:grid;place-items:center;font-weight:800;font-size:.78rem}
+.sim-dots::after{content:"";animation:simDots 1.2s steps(4) infinite}
+@keyframes simDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.sim-end-msg{font-family:Sora,Manrope,sans-serif;font-weight:800;font-size:1.02rem;color:#08080B;margin:.9rem 0 .8rem}
+.sim-end-btns{display:grid;gap:.6rem}
+.sim-end-btns .btn{width:100%;justify-content:center;min-height:48px}
+.notif-pc-status .is-cancelled{background:#FDECEC;color:#A4262C}
+@media (max-width:560px){.sim-form{grid-template-columns:1fr 1fr;gap:.55rem}.sim-send-list li{font-size:.82rem;padding:.5rem .6rem}}
+@media (prefers-reduced-motion:reduce){.sim-progress-bar,.notif-timeline li{transition:none}.sim-dots::after{animation:none;content:"…"}}
 </style>
 </head>
 <body>
@@ -1206,17 +1314,12 @@ section.block{padding:5.5rem 0}
         </div>
         <p class="hero-note">Sans engagement, sans commission. Pendant la phase pilote, l’accès est réservé aux professionnels sélectionnés.</p>
       </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="mock">
-          <div class="mock-bar"><i></i><i></i><i></i><span>lecréno.fr — Votre journée</span></div>
-          <div class="mock-body">
-            <div class="slot booked">
-              <span class="pulse"></span>
-              <time>14:00</time>
-              <div class="who"><b>Créneau repris</b><small>Annulé à 13:52 → à pourvoir → proposé à votre liste d'attente → repris à 14:07</small></div>
-              <span class="tag tag-green">Repris</span>
-            </div>
-          </div>
+      <div class="hero-visual hero-photo-wrap">
+        <img class="hero-photo" src="hero-salon.jpg" alt="Salon de coiffure lumineux, fauteuils prêts à accueillir les clientes" width="700" height="1400" fetchpriority="high" />
+        <div class="hero-photo-card" aria-hidden="true">
+          <span class="pulse"></span>
+          <div><b>Créneau repris</b><small>Annulé à 13:52 → proposé à votre liste d'attente → repris à 14:07</small></div>
+          <span class="tag tag-green">Repris</span>
         </div>
       </div>
     </div>
@@ -1307,6 +1410,85 @@ section.block{padding:5.5rem 0}
           <h3>Le client réserve — créneau repris</h3>
           <p>Le client accepte la proposition en un clic. Le créneau est rempli, votre planning reste plein, votre journée ne perd rien.</p>
         </article>
+      </div>
+      <div class="notif-scene" id="simulateur" aria-label="Exemple interactif sans compte : déclarez un créneau à pourvoir et voyez-le proposé à la liste d'attente puis repris">
+        <div class="notif-scene-grid">
+          <div class="notif-story">
+            <span class="sim-label">Exemple interactif — essayez sans compte</span>
+            <h3>Essayez, chez Salon Élise — Le Havre</h3>
+            <p id="simInstruction" aria-live="polite">Une cliente vient d'annuler sa coupe de 15h00 par téléphone. À vous de jouer : déclarez le créneau à pourvoir, comme le ferait le salon.</p>
+            <div class="sim-progress" aria-hidden="true"><div class="sim-progress-track"><div class="sim-progress-bar" id="simProgressBar"></div></div><b id="simProgressText">Étape 1 sur 3</b></div>
+            <ol class="notif-timeline">
+              <li id="simTl1" class="sim-active"><span class="dot">1</span><b>Annulé ailleurs</b><span>La cliente prévient le salon par téléphone : le créneau de 15h00 se libère.</span></li>
+              <li id="simTl2"><span class="dot">2</span><b>Déclaré en 10 secondes</b><span>Sur l'ordinateur du salon, un clic sur « Déclarer un créneau à pourvoir ». C'est sa seule action.</span></li>
+              <li id="simTl3"><span class="dot">3</span><b>Proposé à la liste d'attente</b><span>Les clientes compatibles — bonne prestation, bonne date, bonne heure — sont prévenues aussitôt, sur un seul canal.</span></li>
+              <li id="simTl4"><span class="dot">✓</span><b>Créneau repris</b><span>La première qui réserve prend le créneau. Le planning reste plein.</span></li>
+            </ol>
+          </div>
+          <div class="notif-cards">
+            <div class="notif-pc">
+              <div class="notif-pc-screen">
+                <div class="notif-pc-window">
+                  <div class="notif-pc-bar"><span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span><span class="notif-pc-url">lecreno.fr — Espace professionnel</span></div>
+                  <div class="notif-pc-body">
+                    <div class="notif-pc-side" aria-hidden="true"><b>Salon Élise</b><small>Le Havre · Espace pro</small><span>Tableau de bord</span><span class="active">Créneaux</span><span>Liste d'attente</span><span>Paramètres</span></div>
+                    <div class="notif-pc-main">
+                      <div class="sim-pc-head"><h4>Aujourd'hui</h4><span class="sim-badge">Exemple</span></div>
+                      <p>Exemple sans compte : aucune vraie donnée, rien n'est envoyé.</p>
+                      <div class="notif-pc-slot"><time id="simSlotTime">15h00</time><div><b id="simSlotName">Coupe</b><small id="simSlotSub">Annulée par téléphone à l'instant</small></div><div class="notif-pc-status"><span id="simSlotBadge" class="is-cancelled">Annulé</span></div></div>
+
+                      <div class="sim-panel" id="simPanelStart">
+                        <p>Le salon garde son agenda habituel. Il déclare juste ce créneau dans Le Créno, et la liste d'attente fait le reste.</p>
+                        <button type="button" class="btn btn-primary sim-action" id="simBtnDeclare">Déclarer un créneau à pourvoir</button>
+                      </div>
+
+                      <div class="sim-panel" id="simPanelForm" hidden>
+                        <div class="sim-form">
+                          <div><label for="simPresta">Prestation</label><select id="simPresta"><option selected>Coupe</option><option>Brushing</option><option>Coloration</option><option>Balayage</option></select></div>
+                          <div><label for="simHeure">Heure du créneau</label><select id="simHeure"><option value="09:00">9h00</option><option value="09:30">9h30</option><option value="10:00">10h00</option><option value="10:30">10h30</option><option value="11:00">11h00</option><option value="11:30">11h30</option><option value="12:00">12h00</option><option value="12:30">12h30</option><option value="13:00">13h00</option><option value="13:30">13h30</option><option value="14:00">14h00</option><option value="14:30">14h30</option><option value="15:00" selected>15h00</option><option value="15:30">15h30</option><option value="16:00">16h00</option><option value="16:30">16h30</option><option value="17:00">17h00</option><option value="17:30">17h30</option><option value="18:00">18h00</option></select></div>
+                        </div>
+                        <button type="button" class="btn btn-primary sim-action" id="simBtnPropose">Proposer à ma liste d'attente</button>
+                      </div>
+
+                      <div class="sim-panel" id="simPanelSend" hidden tabindex="-1">
+                        <p><b>3 clientes compatibles</b> dans la liste d'attente de l'exemple. Chacune est prévenue sur <b>un seul canal</b>, selon le réglage du salon<span class="sim-dots" aria-hidden="true"></span></p>
+                        <ul class="sim-send-list">
+                          <li><span class="sim-check" aria-hidden="true">✓</span><b>Léa</b><span>attend une coupe</span><span class="sim-chan">Notification</span></li>
+                          <li><span class="sim-check" aria-hidden="true">✓</span><b>Emma</b><span>attend une coupe</span><span class="sim-chan">E-mail</span></li>
+                          <li><span class="sim-check" aria-hidden="true">✓</span><b>Chloé</b><span>attend une coupe</span><span class="sim-chan">SMS</span></li>
+                        </ul>
+                        <p>Premier arrivé, premier servi : la première qui réserve prend le créneau.</p>
+                      </div>
+
+                      <div class="sim-panel" id="simPanelDone" hidden>
+                        <div class="notif-pc-toast" aria-live="polite"><small>Notification lecréno.fr · maintenant</small><b id="simToastTitle">Créneau repris — Coupe, aujourd'hui 15h00</b><p>Léa, de votre liste d'attente, vient de réserver. Votre planning reste plein.</p></div>
+                        <p class="sim-end-msg">C'est tout. Une seule action de votre part.</p>
+                        <div class="sim-end-btns">
+                          <button type="button" class="btn btn-primary" data-nav="app" data-auth="signup">Créer mon compte</button>
+                          <button type="button" class="btn btn-ghost" id="simBtnRestart">Recommencer l'exemple</button>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="notif-pc-base" aria-hidden="true"></div>
+            </div>
+            <div class="sim-client-cards" id="simClientCards" hidden>
+              <div class="notif-mail" style="margin-bottom:1rem">
+                <div class="notif-mail-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Côté cliente — e-mail</div>
+                <b>Un créneau vient de se libérer chez Salon Élise — Le Havre</b>
+                <p><span class="simDynPresta">Coupe</span>, aujourd'hui à <span class="simDynHeure">15h00</span>. Vous étiez en liste d'attente pour ce créneau : réservez-le en un clic avant qu'il ne parte.</p>
+              </div>
+              <div class="notif-sms">
+                <div class="notif-sms-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Côté cliente — SMS</div>
+                <div class="notif-sms-bubble">Salon Élise : un créneau <span class="simDynPresta">Coupe</span> se libère aujourd'hui à <span class="simDynHeure">15h00</span>. Pour le réserver : <a>lecreno.fr</a></div>
+              </div>
+            </div>
+          </div>
+          <p class="notif-channel-note">Notification, e-mail ou SMS : <b>un seul canal par cliente</b>, selon votre réglage — SMS si l'option est active, sinon notification, sinon e-mail. Jamais les trois à la fois.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -1512,6 +1694,7 @@ section.block{padding:5.5rem 0}
         <h2>Chaque annulation devient une opportunité</h2>
         <p>lecréno.fr travaille en arrière-plan. Vous gardez la main sur votre planning, il s'occupe de le remplir.</p>
       </div>
+      <img class="section-photo top" src="visuel-avantages.jpg" alt="Cliente accueillie avec le sourire dans un institut lumineux" width="1400" height="933" loading="lazy" decoding="async" />
       <div class="adv-grid">
         <article class="adv"><div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><h3>Proposition immédiate</h3><p>Vous déclarez le créneau annulé en 10 secondes, le reste est automatique : il est proposé aussitôt aux clients de votre liste d'attente dont la demande correspond. Sans appel, sans message à rédiger.</p></article>
         <article class="adv"><div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Zéro temps perdu</h3><p>Plus de créneaux vides qui restent vides faute de temps pour rappeler vos clients un par un. La proposition part en quelques secondes.</p></article>
@@ -3276,6 +3459,7 @@ section.block{padding:5.5rem 0}
       <p>Nous ouvrons lecréno.fr à un premier groupe de professionnels volontaires. Pour les pilotes sélectionnés, l'utilisation est <b style="color:#08080B">gratuite</b> pendant toute la phase pilote, en échange de retours honnêtes sur le produit.</p>
       <p style="margin-top:.8rem">Une question sur le programme pilotes&nbsp;? Écrivez-nous à <a href="mailto:contact@lecreno.fr" style="color:var(--violet-l);font-weight:700">contact@lecreno.fr</a>.</p>
     </div>
+    <img class="section-photo top" src="visuel-pilotes.jpg" alt="Devanture lumineuse d'un salon indépendant le matin" width="1400" height="933" loading="lazy" decoding="async" />
     <div class="adv-grid" style="margin-bottom:2rem">
       <article class="adv"><div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Réservé aux pilotes sélectionnés</h3><p>Les pilotes sont autorisés par leur e-mail : une fois votre e-mail ajouté à la liste des pilotes autorisés, vous créez votre compte avec cet e-mail et vous utilisez lecréno.fr gratuitement pendant la phase pilote. Les offres Solo, Team et Team Ultra s'appliqueront au lancement commercial.</p></article>
       <article class="adv"><div class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Accompagnement direct</h3><p>Installation du calendrier natif, import de vos rendez-vous, mise en place de la liste d'attente : nous le faisons avec vous.</p></article>
@@ -15180,6 +15364,88 @@ section.block{padding:5.5rem 0}
       window.location.reload();
     });
   }
+})();
+</script>
+
+<script>
+/* Simulateur interactif sans compte — exemple isolé, aucun appel réseau,
+   aucune donnée réelle. Salon générique : Salon Élise — Le Havre. */
+(function(){
+  "use strict";
+  var root = document.getElementById("simulateur");
+  if(!root) return;
+  var $ = function(id){ return document.getElementById(id); };
+  var panels = { start:$("simPanelStart"), form:$("simPanelForm"), send:$("simPanelSend"), done:$("simPanelDone") };
+  var instruction = $("simInstruction"), bar = $("simProgressBar"), ptext = $("simProgressText");
+  var slotTime = $("simSlotTime"), slotName = $("simSlotName"), slotSub = $("simSlotSub"), badge = $("simSlotBadge");
+  var presta = $("simPresta"), heure = $("simHeure"), clientCards = $("simClientCards");
+  var timer = null;
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function heureLabel(v){ var p = v.split(":"); return parseInt(p[0],10) + "h" + p[1]; }
+  function syncSlot(){
+    slotName.textContent = presta.value;
+    slotTime.textContent = heureLabel(heure.value);
+    Array.prototype.forEach.call(root.querySelectorAll(".simDynPresta"), function(el){ el.textContent = presta.value; });
+    Array.prototype.forEach.call(root.querySelectorAll(".simDynHeure"), function(el){ el.textContent = heureLabel(heure.value); });
+    $("simToastTitle").textContent = "Créneau repris — " + presta.value + ", aujourd'hui " + heureLabel(heure.value);
+  }
+  function timeline(active, done){
+    [1,2,3,4].forEach(function(n){
+      var li = $("simTl"+n);
+      li.classList.toggle("sim-active", n === active);
+      li.classList.toggle("sim-done", done.indexOf(n) !== -1);
+    });
+  }
+  function show(name){
+    Object.keys(panels).forEach(function(k){ panels[k].hidden = (k !== name); });
+  }
+  function progress(step){
+    bar.style.width = (step/3*100) + "%";
+    ptext.textContent = "Étape " + step + " sur 3";
+  }
+  function setStage(stage, focus){
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(stage === 0){
+      show("start"); progress(1); timeline(1, []);
+      instruction.textContent = "Une cliente vient d'annuler sa coupe de 15h00 par téléphone. À vous de jouer : déclarez le créneau à pourvoir, comme le ferait le salon.";
+      badge.textContent = "Annulé"; badge.className = "is-cancelled";
+      slotSub.textContent = "Annulée par téléphone à l'instant";
+      clientCards.hidden = true;
+      if(focus) $("simBtnDeclare").focus();
+    } else if(stage === 1){
+      show("form"); progress(2); timeline(2, [1]);
+      instruction.textContent = "Le mini-formulaire du vrai espace pro : la prestation et l'heure du créneau libéré, puis un clic. C'est la seule action du salon.";
+      badge.textContent = "À déclarer"; badge.className = "is-open";
+      slotSub.textContent = "Prêt à être proposé à la liste d'attente";
+      clientCards.hidden = true;
+      if(focus) presta.focus();
+    } else if(stage === 2){
+      syncSlot();
+      show("send"); progress(3); timeline(3, [1,2]);
+      instruction.textContent = "Le Créno prévient les clientes compatibles de la liste d'attente, chacune sur un seul canal selon le réglage du salon.";
+      badge.textContent = "À pourvoir"; badge.className = "is-open";
+      slotSub.textContent = "Proposé à la liste d'attente";
+      clientCards.hidden = false;
+      if(focus) panels.send.focus();
+      timer = setTimeout(function(){ setStage(3, true); }, reduced ? 900 : 2400);
+    } else {
+      syncSlot();
+      show("done"); progress(3); timeline(4, [1,2,3]);
+      instruction.textContent = "Léa a réservé en un clic. Le salon n'a rien eu d'autre à faire : le créneau est repris et le planning reste plein.";
+      badge.textContent = "✓ Repris"; badge.className = "is-taken";
+      slotSub.textContent = "Repris par Léa, de la liste d'attente";
+      clientCards.hidden = false;
+      if(focus) $("simBtnRestart").focus();
+    }
+  }
+  $("simBtnDeclare").addEventListener("click", function(){ setStage(1, true); });
+  $("simBtnPropose").addEventListener("click", function(){ setStage(2, true); });
+  $("simBtnRestart").addEventListener("click", function(){ setStage(0, true); });
+  presta.addEventListener("change", syncSlot);
+  heure.addEventListener("change", syncSlot);
+  syncSlot();
+  setStage(0, false);
 })();
 </script>
 </body>
