@@ -499,6 +499,40 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 }
 .tab:hover{color:#08080B}
 .tab.active{background:var(--violet-dim);color:var(--violet-l);border-color:rgba(128,87,255,.4)}
+/* Espace client classé en rubriques : une seule visible à la fois */
+.cl-rub-nav{display:flex;gap:.45rem;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:.15rem .1rem .9rem;margin-bottom:1.4rem;border-bottom:1px solid var(--line-soft)}
+.cl-rub-nav::-webkit-scrollbar{display:none}
+.cl-rub-btn{flex:1 0 auto;min-height:46px;padding:.6rem 1.05rem;border-radius:999px;border:1px solid var(--line);background:#FFFFFF;color:var(--silver);font-weight:700;font-size:.93rem;font-family:inherit;cursor:pointer;white-space:nowrap}
+.cl-rub-btn:hover{color:#08080B;border-color:rgba(128,87,255,.45)}
+.cl-rub-btn.active{background:var(--violet);border-color:var(--violet);color:#FFFFFF}
+.cl-rub-hidden{display:none !important}
+/* ---------- Classement partout : sous-rubriques une à la fois ---------- */
+.subrub-nav{display:flex;gap:.45rem;flex-wrap:wrap;padding:.15rem .1rem .9rem;margin-bottom:1.2rem;border-bottom:1px solid var(--line-soft)}
+.subrub-btn{flex:1 1 auto;min-height:44px;padding:.55rem .95rem;border-radius:999px;border:1px solid var(--line);background:#FFFFFF;color:var(--silver);font-weight:700;font-size:.9rem;font-family:inherit;cursor:pointer;white-space:nowrap}
+.subrub-btn:hover{color:#08080B;border-color:rgba(128,87,255,.45)}
+.subrub-btn.active{background:var(--violet);border-color:var(--violet);color:#FFFFFF}
+.subrub-hidden{display:none !important}
+/* ---------- Gros bouton d'action principale, appels de phare ---------- */
+.btn-flashy{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:60px;padding:1rem 2rem;border-radius:999px;border:0;background:linear-gradient(135deg,#9B7BFF 0%,var(--violet) 55%,#6A3DF0 100%);color:#FFFFFF;font-family:inherit;font-weight:800;font-size:1.12rem;line-height:1.2;cursor:pointer;box-shadow:0 10px 28px rgba(128,87,255,.45);animation:lcPhare 1.8s ease-in-out infinite}
+.btn-flashy:hover{filter:brightness(1.07)}
+.btn-flashy:focus-visible{outline:3px solid rgba(128,87,255,.55);outline-offset:3px}
+#view-app .btn-flashy{font-size:17px !important}
+#view-app .btn-big{font-size:16px !important}
+.btn-big{min-height:56px;padding:.9rem 1.6rem;border-radius:999px;font-weight:800;font-size:1.02rem}
+@keyframes lcPhare{0%,100%{box-shadow:0 10px 28px rgba(128,87,255,.40),0 0 0 0 rgba(128,87,255,.45)}50%{box-shadow:0 12px 34px rgba(128,87,255,.60),0 0 0 12px rgba(128,87,255,0)}}
+@media (prefers-reduced-motion: reduce){.btn-flashy{animation:none}}
+.pro-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.pro-actions .btn-flashy{flex:2 1 300px}
+.pro-actions .btn-big{flex:1 1 190px}
+.cl-cta-row{margin:0 0 1.2rem}
+.cl-cta-row .btn-flashy{width:100%}
+@media (max-width:640px){
+  .cl-rub-nav{flex-wrap:wrap;overflow-x:visible}
+  .cl-rub-btn{flex:1 1 44%;white-space:normal}
+  .subrub-btn{flex:1 1 44%;white-space:normal}
+  .btn-flashy{width:100%;font-size:1.05rem}
+  .pro-actions .btn-big{flex:1 1 100%}
+}
 
 /* ---------- Espace pro : menu latéral groupé + barre du haut ---------- */
 .pro-layout{display:flex;gap:1.8rem;align-items:flex-start}
@@ -537,7 +571,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 .kpi:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.4rem 0 1rem}
 .mode-card{display:block;border:2px solid var(--line-soft);border-radius:16px;padding:1.1rem;cursor:pointer;background:#FFFFFF;min-width:0}
-.mode-card input{position:absolute;opacity:0;pointer-events:none}
+.mode-card{position:relative}.mode-card input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0}
 .mode-card b{display:block;font-family:"Sora",sans-serif;color:#08080B;margin-bottom:.35rem}
 .mode-card span{display:block;color:var(--grey-2);font-size:.9rem;line-height:1.45}
 .mode-card:has(input:checked){border-color:var(--violet);background:#FBFAFF}
@@ -1555,7 +1589,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   <div class="app-shell">
     <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.6rem">
       <div>
-        <h1 style="font-size:1.9rem">Espace professionnel</h1>
+        <h1 style="font-size:1.9rem" id="proSpaceTitle">Espace professionnel</h1>
         <p style="color:var(--grey-2);margin-top:.3rem" id="appHeadSub">Connectez-vous ou créez votre compte pour accéder à votre espace.</p>
       </div>
     </div>
@@ -1764,8 +1798,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 
       <div class="pro-topbar">
         <input class="pro-search" id="proSearch" type="search" placeholder="Rechercher un client…" autocomplete="off" aria-label="Rechercher un client" />
-        <button class="btn btn-ghost btn-sm" id="proDeclareSlot" type="button">Déclarer un créneau à pourvoir</button>
-        <button class="btn btn-primary btn-sm" id="proAddAppt" type="button">+ Rendez-vous</button>
+      </div>
+      <div class="pro-actions">
+        <button class="btn-flashy" id="proDeclareSlot" type="button">Déclarer un créneau à pourvoir</button>
+        <button class="btn btn-primary btn-big" id="proAddAppt" type="button">+ Nouveau rendez-vous</button>
       </div>
 
       <div class="pro-layout">
@@ -1807,7 +1843,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
             <p class="sub">Créneaux annulés ou déclarés, puis proposés à la liste d'attente, puis repris.</p>
             <div class="funnel" id="recupFunnel"></div>
             <div class="recup-actions">
-              <button class="btn btn-primary" type="button" data-recup-action="declare">Déclarer un créneau à pourvoir</button>
+              <button class="btn-flashy" type="button" data-recup-action="declare">Déclarer un créneau à pourvoir</button>
               <button class="btn btn-ghost" type="button" data-recup-action="add-wait">Ajouter en liste d'attente</button>
               <button class="btn btn-ghost" type="button" data-recup-action="send-link">Envoyer le lien d'inscription</button>
             </div>
@@ -1983,7 +2019,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         <div class="panel">
           <h3>Un créneau vient de s'annuler ailleurs ?</h3>
           <p class="sub">Annulation reçue sur un autre logiciel de rendez-vous ou par téléphone : déclarez le créneau ici en quelques secondes, il est proposé immédiatement à votre liste d'attente.</p>
-          <button class="btn btn-primary" type="button" data-recup-action="declare">Déclarer un créneau à pourvoir</button>
+          <button class="btn-flashy" type="button" data-recup-action="declare">Déclarer un créneau à pourvoir</button>
         </div>
         <div class="panel">
           <h3>Créneaux à pourvoir</h3>
@@ -2055,11 +2091,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
               <div class="field"><label for="awDateFrom">Date souhaitée (à partir du)</label><input id="awDateFrom" type="date" required /></div>
               <div class="field"><label for="awDateTo">Jusqu'au (facultatif)</label><input id="awDateTo" type="date" /></div>
             </div>
+            <p style="color:var(--grey);font-size:.85rem;margin:-.2rem 0 1rem">Exemple : disponible du 2 au 5 — indiquez « du 2 au 5 » (ou « du 3 au 5 ») : elle ne sera prévenue que pour les créneaux à pourvoir dans cette plage, jamais après. Sans date de fin, seul le jour de début compte.</p>
             <div class="two-col">
-              <div class="field"><label for="awTimeFrom">Plage horaire : à partir de (facultatif)</label><input id="awTimeFrom" type="time" /></div>
-              <div class="field"><label for="awTimeTo">… jusqu'à (facultatif)</label><input id="awTimeTo" type="time" /></div>
+              <div class="field"><label for="awTimeFrom">Vos heures de disponibilité : à partir de</label><input id="awTimeFrom" type="time" required /></div>
+              <div class="field"><label for="awTimeTo">… jusqu'à</label><input id="awTimeTo" type="time" required /></div>
             </div>
-            <p style="color:var(--grey);font-size:.85rem;margin-bottom:1rem">Sans plage horaire, la cliente est prévenue pour toute la journée. Exemple de plage : de 10:00 à 14:00.</p>
+            <p style="color:var(--grey);font-size:.85rem;margin-bottom:1rem">Demandez-lui ses heures de disponibilité : elle ne sera prévenue que pour les créneaux à pourvoir dans cette plage, jamais en dehors. Exemple : de 10h00 à 14h00.</p>
             <p class="form-error hidden" id="awError"></p>
             <button class="btn btn-primary" type="submit" id="awSubmit" style="width:100%">Ajouter à ma liste d'attente</button>
           </form>
@@ -2823,11 +2860,18 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
 <div class="view" id="view-client">
   <div class="app-shell">
     <div style="margin-bottom:1.6rem">
-      <h1 style="font-size:1.9rem">Espace client</h1>
-      <p style="color:var(--grey-2);margin-top:.3rem">Connectez-vous à votre compte client, créez-en un, ou retrouvez vos rendez-vous et propositions sans compte avec votre e-mail ou votre téléphone. Vous pouvez aussi réserver et rejoindre une liste d'attente plus bas sur cette page.</p>
+      <h1 style="font-size:1.9rem" id="clSpaceTitle">Espace client</h1>
+      <p style="color:var(--grey-2);margin-top:.3rem" id="clSpaceSub">Choisissez une rubrique : vos rendez-vous, une réservation, la liste d'attente ou votre compte. Une seule rubrique à la fois, pour toujours savoir où vous êtes.</p>
     </div>
+    <div class="cl-cta-row" id="clCtaRow"><button type="button" class="btn-flashy" id="clBigBookBtn">Prendre rendez-vous</button></div>
+    <nav class="cl-rub-nav" id="clRubNav" aria-label="Rubriques de l'espace client" role="tablist">
+      <button type="button" class="cl-rub-btn" data-cl-rub="rdv" role="tab" aria-selected="false">Mes rendez-vous</button>
+      <button type="button" class="cl-rub-btn" data-cl-rub="reserver" role="tab" aria-selected="false">Prendre rendez-vous</button>
+      <button type="button" class="cl-rub-btn" data-cl-rub="attente" role="tab" aria-selected="false">Liste d'attente</button>
+      <button type="button" class="cl-rub-btn" data-cl-rub="compte" role="tab" aria-selected="false">Mon compte</button>
+    </nav>
 
-    <div class="panel" id="clientAccountPanel">
+    <div class="panel" id="clientAccountPanel" data-cl-rubrique="compte">
       <h3>Mon compte client <span style="color:var(--violet-l);font-size:.85rem" id="clHello"></span></h3>
       <p class="sub">Compte facultatif : retrouvez vos rendez-vous et vos propositions, et ne retapez plus vos coordonnées à chaque réservation. La réservation et la liste d'attente restent possibles sans compte.</p>
       <div id="clLoggedOut">
@@ -2886,7 +2930,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       </div>
     </div>
 
-    <div class="panel hidden" id="vitrineHero" style="border:2px solid var(--violet);background:#FBFAFF">
+    <div class="panel hidden" id="vitrineHero" data-cl-rubrique="reserver" style="border:2px solid var(--violet);background:#FBFAFF">
       <div class="vt-photo-row">
         <div id="vtPhotoWrap"></div>
         <div>
@@ -2901,7 +2945,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       <p class="note-box hidden" id="vtSuspended" role="status"><b>Établissement suspendu</b> — cet établissement est temporairement suspendu par l'administrateur de la plateforme : aucune réservation ni inscription en liste d'attente n'est possible pour le moment.</p>
     </div>
 
-    <div class="panel" id="prendre-rendez-vous">
+    <div class="panel" id="prendre-rendez-vous" data-cl-rubrique="reserver">
       <h3>Prendre rendez-vous</h3>
       <p class="sub">Choisissez la prestation, puis un créneau libre : s'il reste une place, votre rendez-vous est confirmé immédiatement. S'il n'y a plus de place, on vous propose de rejoindre la liste d'attente de cet établissement — on vous prévient dès qu'une place est à pourvoir.</p>
       <div class="hidden" id="cbSlotBanner" style="margin-bottom:1rem" role="status"></div>
@@ -2973,9 +3017,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       </div>
     </div>
 
-    <div class="panel hidden" id="vitrineWaitPanel">
-      <h3>Vous voulez un créneau plus tôt ?</h3>
-      <p class="sub">Rejoignez la liste d'attente de cet établissement : dès qu'un créneau correspondant est à pourvoir dans votre plage, vous êtes prévenu·e immédiatement, sur un seul canal. Premier arrivé, premier servi — inscription immédiate, sans validation du prestataire.</p>
+    <div class="panel hidden" id="vitrineWaitPanel" data-cl-rubrique="attente">
+      <h3>Pas de place ? Rejoignez la liste d'attente</h3>
+      <p class="sub">Pas de disponibilité le jour que vous voulez ? Inscrivez-vous en liste d'attente pour être informée des annulations de ce jour-là, en indiquant votre plage de dates et les heures où vous êtes disponible. Premier arrivé, premier servi — inscription immédiate, sans validation du prestataire, prévention sur un seul canal.</p>
       <form id="vitrineWaitForm">
         <div class="two-col">
           <div class="field"><label for="vwService">Prestation</label><select id="vwService" required></select></div>
@@ -2985,11 +3029,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <div class="field"><label for="vwDateFrom">À partir du</label><input id="vwDateFrom" type="date" required /></div>
           <div class="field"><label for="vwDateTo">Jusqu'au</label><input id="vwDateTo" type="date" required /></div>
         </div>
+        <p style="color:var(--grey);font-size:.87rem;margin:-.2rem 0 1rem">Exemple : vous êtes disponible du 2 au 5 — indiquez « du 2 au 5 » (ou « du 3 au 5 ») : vous ne serez prévenue que pour les créneaux à pourvoir dans cette plage, jamais après.</p>
         <div class="two-col">
-          <div class="field"><label for="vwTimeFrom">Plage horaire : à partir de (facultatif)</label><input id="vwTimeFrom" type="time" /></div>
-          <div class="field"><label for="vwTimeTo">… jusqu'à (facultatif)</label><input id="vwTimeTo" type="time" /></div>
+          <div class="field"><label for="vwTimeFrom">Vos heures de disponibilité : à partir de</label><input id="vwTimeFrom" type="time" required /></div>
+          <div class="field"><label for="vwTimeTo">… jusqu'à</label><input id="vwTimeTo" type="time" required /></div>
         </div>
-        <p style="color:var(--grey);font-size:.85rem;margin:-.2rem 0 1rem">Sans plage horaire, on vous prévient pour toute la journée. Exemple : disponible entre 10:00 et 14:00.</p>
+        <p style="color:var(--grey);font-size:.85rem;margin:-.2rem 0 1rem">Indiquez les heures où vous êtes disponible : vous ne serez prévenue que pour les créneaux à pourvoir dans cette plage, jamais en dehors. Exemple : disponible entre 10h00 et 14h00.</p>
         <div class="two-col">
           <div class="field"><label for="vwEmail">Votre e-mail</label><input id="vwEmail" type="email" placeholder="vous@exemple.fr" /></div>
           <div class="field"><label for="vwPhone">Votre téléphone</label><input id="vwPhone" type="tel" placeholder="06 00 00 00 00" /><p style="color:var(--grey);font-size:.83rem;margin-top:.4rem" id="vwPhoneHint"></p></div>
@@ -3001,9 +3046,9 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     </div>
 
 
-    <div class="panel" id="clientJoinPanel">
+    <div class="panel" id="clientJoinPanel" data-cl-rubrique="attente">
       <h3>Pas de place ? Rejoindre la liste d'attente</h3>
-      <p class="sub">Inscription <b style="color:#08080B">immédiate et automatique</b> : aucune validation du prestataire, aucune étape supplémentaire. Vous validez, vous êtes en liste d'attente — et dès qu'une place est à pourvoir dans votre plage de dates, vous êtes prévenu·e directement, sur un seul canal. Renseignez vos vraies informations : c'est avec elles que l'établissement pourra vous prévenir et vous identifier.</p>
+      <p class="sub">Pas de disponibilité le jour que vous voulez ? Inscrivez-vous en liste d'attente pour être informée des annulations de ce jour-là, en indiquant votre plage de dates et les heures où vous êtes disponible. Inscription <b style="color:#08080B">immédiate et automatique</b>, sans validation du prestataire : dès qu'une place est à pourvoir dans votre plage, vous êtes prévenue sur un seul canal. Renseignez vos vraies informations : c'est avec elles que l'établissement pourra vous prévenir et vous identifier.</p>
       <form id="clientJoinForm">
         <div class="field"><label for="cjEst">Établissement</label><select id="cjEst" required></select></div>
         <div class="two-col">
@@ -3014,16 +3059,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
           <div class="field"><label for="cjDateFrom">Je veux un créneau à partir du</label><input id="cjDateFrom" type="date" required /></div>
           <div class="field"><label for="cjDateTo">… et jusqu'au</label><input id="cjDateTo" type="date" required /></div>
         </div>
-        <p style="color:var(--grey);font-size:.87rem;margin:-.2rem 0 1rem">Exemple : votre rendez-vous actuel est le 20 et nous sommes le 2 — indiquez « du 2 au 20 » (ou « du 10 au 20 ») : vous ne serez prévenu·e que pour les créneaux à pourvoir dans cette plage, jamais après.</p>
+        <p style="color:var(--grey);font-size:.87rem;margin:-.2rem 0 1rem">Exemple : vous êtes disponible du 2 au 5 — indiquez « du 2 au 5 » (ou « du 3 au 5 ») : vous ne serez prévenue que pour les créneaux à pourvoir dans cette plage, jamais après.</p>
         <div class="two-col">
           <div class="field"><label for="cjEmail">Votre e-mail</label><input id="cjEmail" type="email" required placeholder="vous@exemple.fr" /></div>
           <div class="field"><label for="cjPhone">Votre téléphone (pour vous joindre)</label><input id="cjPhone" type="tel" required placeholder="06 00 00 00 00" /></div>
         </div>
         <div class="two-col">
-          <div class="field"><label for="cjTimeFrom">Plage horaire : à partir de (facultatif)</label><input id="cjTimeFrom" type="time" /></div>
-          <div class="field"><label for="cjTimeTo">… jusqu'à (facultatif)</label><input id="cjTimeTo" type="time" /></div>
+          <div class="field"><label for="cjTimeFrom">Vos heures de disponibilité : à partir de</label><input id="cjTimeFrom" type="time" required /></div>
+          <div class="field"><label for="cjTimeTo">… jusqu'à</label><input id="cjTimeTo" type="time" required /></div>
         </div>
-        <p style="color:var(--grey);font-size:.85rem;margin:-.2rem 0 1rem">Sans plage horaire, on vous prévient pour toute la journée. Exemple : disponible entre 10:00 et 14:00.</p>
+        <p style="color:var(--grey);font-size:.85rem;margin:-.2rem 0 1rem">Indiquez les heures où vous êtes disponible : vous ne serez prévenue que pour les créneaux à pourvoir dans cette plage, jamais en dehors. Exemple : disponible entre 10h00 et 14h00.</p>
         <div class="field"><label for="cjWhen">Vos jours et horaires préférés (optionnel)</label>
           <select id="cjWhen"><option value="">Sans préférence</option><option>En semaine</option><option>Le samedi</option><option>Le matin</option><option>L'après-midi</option><option>En fin de journée</option><option>N'importe quand</option></select></div>
         <button class="btn btn-primary" type="submit">Rejoindre la liste d'attente</button>
@@ -3035,12 +3080,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       </div>
     </div>
 
-    <div class="panel hidden" id="reminderPanel">
+    <div class="panel hidden" id="reminderPanel" data-cl-rubrique="rdv">
       <h3>Votre rendez-vous de demain</h3>
       <div id="reminderBody"><p class="sub">Vérification de votre lien de rappel…</p></div>
     </div>
 
-    <div class="panel" id="clientReqPanel">
+    <div class="panel" id="clientReqPanel" data-cl-rubrique="attente">
       <h3>Mes demandes en liste d'attente</h3>
       <p class="sub">Vos inscriptions et la plage de dates choisie pour chacune. Pour les voir, connectez-vous à votre compte client ci-dessus.</p>
       <div id="clientRequests"></div>
@@ -3050,7 +3095,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       </div>
     </div>
 
-    <div class="panel" id="clientPropPanel">
+    <div class="panel" id="clientPropPanel" data-cl-rubrique="rdv">
       <h3>Créneaux à pourvoir pour vous</h3>
       <p class="sub">Les créneaux à pourvoir qui correspondent à vos demandes en liste d'attente. Premier arrivé, premier servi : le premier client qui réserve bloque le créneau 5 minutes pour confirmer — passé ce délai, ou une fois le créneau confirmé, les autres voient « créneau déjà pris ». Connectez-vous à votre compte client ci-dessus pour retrouver vos demandes et vos créneaux.</p>
       <form id="clientLookupForm" style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.1rem">
@@ -3064,7 +3109,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       </div>
     </div>
 
-    <div class="panel" id="clientNotifPanel">
+    <div class="panel" id="clientNotifPanel" data-cl-rubrique="compte">
       <h3>Mes notifications<span class="notif-badge hidden" id="clientNotifBadge">0</span></h3>
       <p class="sub">Vos notifications lecréno.fr : créneau à pourvoir dans votre plage de dates, créneau réservé, ou créneau déjà pris par un autre client. Elles s'affichent une fois connecté·e à votre compte client.</p>
       <button class="btn btn-primary btn-sm" type="button" data-notif-enable>Activer les notifications</button>
@@ -3077,7 +3122,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       </div>
     </div>
 
-    <div class="panel" id="clientApptsPanel">
+    <div class="panel" id="clientApptsPanel" data-cl-rubrique="rdv">
       <h3>Mes rendez-vous</h3>
       <p class="sub">Vos rendez-vous, triés par date — les plus proches d'abord. Cliquez sur un rendez-vous pour voir sa fiche complète.</p>
       <div class="cal-day" id="clientAppts"></div>
@@ -3150,7 +3195,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       <details class="faq-item"><summary>Comment lecréno.fr sait-il qu'un créneau est à pourvoir&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Si vous gérez vos rendez-vous dans le calendrier natif lecréno.fr, l'annulation republie le créneau immédiatement. Si vous gardez un autre agenda, le lien calendrier entrant sera relu régulièrement dès que le service de synchronisation sera branché — pour l'instant, annulez dans le calendrier natif lecréno.fr ou réimportez votre fichier .ics pour que le créneau à pourvoir soit détecté.</div></details>
       <details class="faq-item"><summary>Je n'utilise ni Google ni Outlook. Comment ça marche&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Trois possibilités : le calendrier natif lecréno.fr (recommandé, aucune connexion nécessaire), l'import d'un fichier .ics exporté depuis votre logiciel (import ponctuel, à renouveler quand votre agenda change), ou le lien calendrier entrant / CalDAV (Apple inclus) pour une synchronisation automatique.</div></details>
       <details class="faq-item"><summary>Quelle est la différence entre le fichier .ics et le lien calendrier&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Le fichier .ics téléversé est une photographie de votre agenda au moment de l'import : il ne se met pas à jour tout seul. La lecture régulière d'un agenda externe par lecréno.fr est en préparation : pour l'instant, un créneau annulé ailleurs se déclare en 10 secondes dans votre espace, puis la proposition part toute seule.</div></details>
-      <details class="faq-item"><summary>Quels clients sont prévenus quand un créneau se libère&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Uniquement les clients de la liste d'attente de l'établissement concerné, dont la prestation correspond ET dont la plage de dates contient la date du créneau à pourvoir : un créneau à pourvoir le 15 prévient les clients qui cherchent entre le 2 et le 20, pas ceux qui cherchent après le 20. La proposition part immédiatement, sur un seul canal : SMS si le professionnel a choisi l'option, sinon notification sur le téléphone si l'application est installée, sinon e-mail. Le premier client qui réserve gagne le créneau ; les autres voient « créneau déjà pris ».</div></details>
+      <details class="faq-item"><summary>Quels clients sont prévenus quand un créneau se libère&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Uniquement les clients de la liste d'attente de l'établissement concerné, dont la prestation correspond ET dont la plage de dates contient la date du créneau à pourvoir : un créneau à pourvoir le 4 prévient les clients qui cherchent entre le 2 et le 5, pas ceux qui cherchent après le 5. La proposition part immédiatement, sur un seul canal : SMS si le professionnel a choisi l'option, sinon notification sur le téléphone si l'application est installée, sinon e-mail. Le premier client qui réserve gagne le créneau ; les autres voient « créneau déjà pris ».</div></details>
       <details class="faq-item"><summary>J'ai plusieurs établissements. Comment ça se passe&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Un seul compte, un seul abonnement pour l'enseigne. Après la connexion, vous choisissez un établissement et vous travaillez dedans : son calendrier, sa liste d'attente, ses clients. Le bouton « Changer d'établissement » vous ramène à l'écran de choix. Team couvre jusqu'à 3 établissements, Team Ultra jusqu'à 10 — au-delà, il faut passer à l'offre supérieure pour en ajouter davantage.</div></details>
       <details class="faq-item"><summary>Mon gérant peut-il voir mes autres établissements&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Non. Un gérant ne voit que son établissement : les autres n'apparaissent même pas dans son écran de choix. Seul le patron de l'enseigne voit l'ensemble, avec une vue de pilotage en lecture seule.</div></details>
       <details class="faq-item"><summary>Comment mon e-mail est-il vérifié à l'inscription&nbsp;?<span class="plus">+</span></summary><div class="faq-body">Après le formulaire d'inscription, vous recevez un e-mail « Confirmer mon compte » : cliquez sur le lien dans l'e-mail pour activer votre compte, puis connectez-vous. Sans ce clic, le compte reste inactif. Si vous ne recevez rien, vérifiez vos spams et l'orthographe de l'adresse saisie.</div></details>
@@ -4573,6 +4618,144 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(prev) showView(prev, true);
     else showView("home", true);
   }
+  /* ---------- Espace client classé en rubriques ----------
+     Une seule rubrique visible à la fois (Mes rendez-vous /
+     Prendre rendez-vous / Liste d'attente / Mon compte), rubrique
+     active marquée, titre explicite. Le filtrage utilise une classe
+     dédiée (cl-rub-hidden), indépendante de .hidden qui sert aux
+     autres logiques (vitrine, rappel). En mode vitrine publique, le
+     filtrage est suspendu et la navigation masquée : la vitrine
+     garde son affichage propre (fiche + réservation + attente). */
+  var CL_RUB_LABELS = { rdv:"Mes rendez-vous", reserver:"Prendre rendez-vous", attente:"Liste d'attente", compte:"Mon compte" };
+  var clientRubrique = null;
+  function clientIdentified(){
+    if(typeof clientSession !== "undefined" && clientSession) return true;
+    if(typeof clientVerifiedContacts !== "undefined" && clientVerifiedContacts && Object.keys(clientVerifiedContacts).length) return true;
+    return false;
+  }
+  function gotoClientRubrique(name){
+    if(!CL_RUB_LABELS[name]) name = "compte";
+    clientRubrique = name;
+    var inVitrine = (typeof vitrineMode !== "undefined" && !!vitrineMode);
+    var nav = document.getElementById("clRubNav");
+    if(nav) nav.classList.toggle("hidden", inVitrine);
+    var cta = document.getElementById("clCtaRow");
+    if(cta) cta.classList.toggle("hidden", inVitrine);
+    $$("[data-cl-rub]").forEach(function(b){
+      var on = b.getAttribute("data-cl-rub") === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      if(on && !inVitrine && b.scrollIntoView) b.scrollIntoView({ block:"nearest", inline:"nearest" });
+    });
+    $$("#view-client [data-cl-rubrique]").forEach(function(pan){
+      pan.classList.toggle("cl-rub-hidden", !inVitrine && pan.getAttribute("data-cl-rubrique") !== name);
+    });
+    if(name === "attente" && typeof prefillWaitDates === "function"){ prefillWaitDates("#cjDateFrom", "#cjDateTo"); prefillWaitDates("#vwDateFrom", "#vwDateTo"); }
+    var title = document.getElementById("clSpaceTitle");
+    if(title) title.textContent = inVitrine ? "Espace client" : "Espace client — " + CL_RUB_LABELS[name];
+  }
+  function defaultClientRubrique(){ return clientIdentified() ? "rdv" : "compte"; }
+  /* ---------- Classement partout : sous-rubriques une à la fois ----------
+     Dans chaque rubrique pro/admin qui empilait plusieurs panneaux,
+     une barre de sous-rubriques affiche un seul panneau à la fois.
+     Aucun panneau supprimé : les sections sont les enfants directs
+     .panel / .dash-zone du panneau, étiquetées par leur titre.
+     Les modales (enfants directs non-panel) ne sont jamais masquées. */
+  var SUBRUB_PANES = [
+    '[data-pane="dashboard"]','[data-pane="calendrier"]','[data-pane="creneaux"]',
+    '[data-pane="prestations"]','[data-pane="parametres"]',
+    '.sapane[data-sa="overview"]','.sapane[data-sa="subs"]',
+    '.sapane[data-sa="delegations"]','.sapane[data-sa="waitlist"]'
+  ];
+  function subrubLabel(sec){
+    var h = sec.querySelector("h2,h3");
+    var t = h ? h.textContent.replace(/\s+/g," ").trim() : "Section";
+    return t.length > 42 ? t.slice(0,41) + "…" : t;
+  }
+  function classifyPane(pane){
+    if(!pane || pane.getAttribute("data-subrub")) return;
+    var secs = Array.prototype.filter.call(pane.children, function(c){
+      return (c.classList.contains("panel") || c.classList.contains("dash-zone"))
+        && !/Detail$/.test(c.id || "");
+    });
+    if(secs.length < 2) return;
+    pane.setAttribute("data-subrub","1");
+    var nav = document.createElement("nav");
+    nav.className = "subrub-nav";
+    nav.setAttribute("aria-label","Sous-rubriques");
+    nav.setAttribute("role","tablist");
+    var btns = secs.map(function(sec, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "subrub-btn"; b.setAttribute("role","tab");
+      b.textContent = subrubLabel(sec);
+      b.addEventListener("click", function(){ selectSubrub(pane, secs, btns, i); });
+      nav.appendChild(b);
+      return b;
+    });
+    pane.insertBefore(nav, pane.firstChild);
+    pane.__subrub = { secs: secs, btns: btns, nav: nav, current: -1 };
+    refreshSubrub(pane);
+    /* Si le mode Récupération/Agenda masque ou révèle une section
+       (recupPanel), la barre suit et la sélection reste valide. */
+    if(window.MutationObserver){
+      var mo = new MutationObserver(function(){ refreshSubrub(pane); });
+      secs.forEach(function(sec){ mo.observe(sec, { attributes:true, attributeFilter:["class"] }); });
+    }
+  }
+  function selectSubrub(pane, secs, btns, idx){
+    pane.__subrub.current = idx;
+    secs.forEach(function(sec, i){ sec.classList.toggle("subrub-hidden", i !== idx); });
+    btns.forEach(function(b, i){
+      b.classList.toggle("active", i === idx);
+      b.setAttribute("aria-selected", i === idx ? "true" : "false");
+    });
+  }
+  function refreshSubrub(pane){
+    var st = pane.__subrub; if(!st) return;
+    var firstVisible = -1;
+    st.secs.forEach(function(sec, i){
+      var hiddenByMode = sec.classList.contains("hidden");
+      st.btns[i].classList.toggle("hidden", hiddenByMode);
+      if(!hiddenByMode && firstVisible < 0) firstVisible = i;
+    });
+    var cur = st.current;
+    if(cur < 0 || st.secs[cur].classList.contains("hidden")) cur = firstVisible;
+    if(cur >= 0 && cur !== st.current) selectSubrub(pane, st.secs, st.btns, cur);
+    else if(cur >= 0) selectSubrub(pane, st.secs, st.btns, cur);
+  }
+  SUBRUB_PANES.forEach(function(sel){ classifyPane(document.querySelector(sel)); });
+  /* Gros bouton client : mène à la rubrique Prendre rendez-vous.
+     Masqué en vitrine publique (la réservation y est déjà affichée). */
+  (function(){
+    var btn = document.getElementById("clBigBookBtn");
+    if(btn) btn.addEventListener("click", function(){
+      gotoClientRubrique("reserver");
+      window.scrollTo(0,0);
+    });
+  })();
+
+  /* Ordre des panneaux regroupé par rubrique (le DOM d'origine les
+     empilait dans un autre ordre) : rendez-vous et propositions
+     d'abord dans leur rubrique, compte et notifications ensemble. */
+  (function orderClientPanels(){
+    var shell = document.querySelector("#view-client .app-shell");
+    if(!shell) return;
+    ["reminderPanel","clientApptsPanel","clientPropPanel",
+     "vitrineHero","prendre-rendez-vous",
+     "clientJoinPanel","clientReqPanel","vitrineWaitPanel",
+     "clientAccountPanel","clientNotifPanel"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.parentNode === shell) shell.appendChild(el);
+    });
+    var modal = document.getElementById("clientDetailPanel");
+    if(modal && modal.parentNode === shell) shell.appendChild(modal);
+  })();
+  $$("[data-cl-rub]").forEach(function(b){
+    b.addEventListener("click", function(){
+      gotoClientRubrique(b.getAttribute("data-cl-rub"));
+      window.scrollTo(0,0);
+    });
+  });
   function showView(name, fromBack){
     /* Super-admin : jamais d'espace pro. Toute tentative d'afficher
        la vue pro (bouton « Mon espace », lien, retour navigateur)
@@ -4594,7 +4777,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     window.scrollTo(0,0);
     if(name === "app") renderApp();
     if(name === "superadmin") renderSuperAdmin();
-    if(name === "client") renderClientEstablishments();
+    if(name === "client"){
+      renderClientEstablishments();
+      if(typeof vitrineMode !== "undefined" && vitrineMode) gotoClientRubrique(clientRubrique || "reserver");
+      else gotoClientRubrique(clientRubrique || defaultClientRubrique());
+    }
     updateGlobalBack();
     if(name === "app") startProRefresh(); else stopProRefresh();
   }
@@ -4630,6 +4817,8 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
          sur l'onglet Connexion (e-mail + mot de passe uniquement),
          « Créer un compte client » sur l'onglet création. */
       var clAuth = el.getAttribute("data-client-auth");
+      if(target === "client" && (clAuth === "login" || clAuth === "signup")) gotoClientRubrique("compte");
+      else if(target === "client") gotoClientRubrique(defaultClientRubrique());
       if((clAuth === "login" || clAuth === "signup") && target === "client" && typeof setClientAuthMode === "function"){
         setClientAuthMode(clAuth);
         var clPanel = document.getElementById("clientAccountPanel");
@@ -4752,9 +4941,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   }
   function fmtTimeWindow(w){
     if(!w) return "";
-    if(w.timeFrom && w.timeTo) return "entre " + w.timeFrom + " et " + w.timeTo;
-    if(w.timeFrom) return "à partir de " + w.timeFrom;
-    if(w.timeTo) return "jusqu'à " + w.timeTo;
+    var h = function(t){ return String(t).replace(":", "h"); };
+    if(w.timeFrom && w.timeTo) return "entre " + h(w.timeFrom) + " et " + h(w.timeTo);
+    if(w.timeFrom) return "à partir de " + h(w.timeFrom);
+    if(w.timeTo) return "jusqu'à " + h(w.timeTo);
     return "";
   }
   function fmtRange(w){
@@ -4791,6 +4981,37 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(to && !re.test(to)) return false;
     if(from && to && to <= from) return false;
     return true;
+  }
+  /* Plage de dates liste d'attente : début = aujourd'hui par défaut,
+     fin = début si vide (un seul jour), plage entièrement passée
+     refusée avec un message clair, début passé ramené à aujourd'hui.
+     Plage limitée à 4 jours maximum (bornes incluses :
+     fin - début <= 3 jours, ex. du 2 au 5), décidé le 2026-12-14 :
+     la récupération se joue sur quelques jours. */
+  function waitDatePlus3(str){
+    var d = new Date(str + "T12:00:00");
+    d.setDate(d.getDate() + 3);
+    var m = String(d.getMonth() + 1), j = String(d.getDate());
+    return d.getFullYear() + "-" + (m.length < 2 ? "0" + m : m) + "-" + (j.length < 2 ? "0" + j : j);
+  }
+  function checkWaitDates(from, to){
+    var today = todayStr();
+    if(to && to < today) return { error: "Cette plage de dates est déjà passée : choisissez une date de fin à partir d'aujourd'hui." };
+    if(from && from < today) from = today;
+    if(from && to && to < from) return { error: "La date de fin doit être après la date de début : vérifiez votre plage de dates." };
+    if(from && to && to > waitDatePlus3(from)) return { error: "Choisissez une plage de 4 jours maximum : par exemple du 2 au 5." };
+    return { from: from, to: to };
+  }
+  function prefillWaitDates(fromId, toId){
+    var f = $(fromId), t = $(toId), today = todayStr();
+    if(f){ f.min = today; if(!f.value || f.value < today) f.value = today; }
+    if(t){ t.min = today; if(!t.value) t.value = f ? f.value : today; }
+    /* Borne max dynamique : date de fin au plus tard début + 3 jours. */
+    if(f && t){
+      var syncMax = function(){ if(f.value){ t.min = f.value; t.max = waitDatePlus3(f.value); } };
+      syncMax();
+      if(!f.dataset.waitMaxBound){ f.dataset.waitMaxBound = "1"; f.addEventListener("change", syncMax); }
+    }
   }
   function waitEmail(w){ return w.email || (w.contact && w.contact.indexOf("@") !== -1 ? w.contact : ""); }
   function waitPhone(w){ return w.phone || (w.contact && w.contact.indexOf("@") === -1 ? w.contact : ""); }
@@ -5991,6 +6212,11 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     $$(".tab[data-tab]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===name); });
     $$(".mtab[data-tab]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===name); });
     $$(".tabpane").forEach(function(p){ p.classList.toggle("hidden", p.getAttribute("data-pane") !== name); });
+    var proTitle = document.getElementById("proSpaceTitle");
+    if(proTitle){
+      var proLabels = { dashboard:"Tableau de bord", calendrier:"Calendrier", creneaux:"Créneaux à pourvoir", attente:"Liste d'attente", clients:"Clients", prestations:"Prestations & équipe", stats:"Statistiques", notifications:"Notifications", pilotes:"Pilotes", parametres:"Paramètres", abonnement:"Abonnement", admin:"Administration" };
+      proTitle.textContent = "Espace professionnel" + (proLabels[name] ? " — " + proLabels[name] : "");
+    }
     if(name === "admin") renderAdminTab();
     if(name === "parametres"){ renderCalendarConnections(); renderSmsPanel(); }
     applyProSearch();
@@ -9735,6 +9961,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       $("#dsSubmit").textContent = "Proposer ce créneau à ma liste d'attente";
       if(!$("#dsDate").value) $("#dsDate").value = todayStr();
     }
+    if(id === "addWaitPanel") prefillWaitDates("#awDateFrom", "#awDateTo");
     if(id === "sendLinkPanel"){
       $("#slLink").value = buildVitrineUrl(est) + "&liste=attente#prendre-rendez-vous";
       $("#slError").classList.add("hidden");
@@ -9891,10 +10118,16 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       err.textContent = "Complétez le nom, le téléphone, la prestation et la date souhaitée.";
       err.classList.remove("hidden"); return;
     }
-    if(dateTo < dateFrom){
-      err.textContent = "La date de fin doit être après la date de début.";
+    if(!timeFrom || !timeTo){
+      err.textContent = "Indiquez ses heures de disponibilité : de quelle heure à quelle heure elle peut venir.";
       err.classList.remove("hidden"); return;
     }
+    var chkAw = checkWaitDates(dateFrom, dateTo);
+    if(chkAw.error){
+      err.textContent = chkAw.error;
+      err.classList.remove("hidden"); return;
+    }
+    dateFrom = chkAw.from; dateTo = chkAw.to;
     if(!validTimeWindow(timeFrom, timeTo)){
       err.textContent = "Plage horaire invalide : l'heure de fin doit être après l'heure de début.";
       err.classList.remove("hidden"); return;
@@ -11273,6 +11506,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     updateCbPillLabels();
     renderClientEstablishments();
     showCbStep(1);
+    gotoClientRubrique(defaultClientRubrique());
   }
 
   /* ---------- Prestations de la vitrine : serveur d'abord ----------
@@ -11401,7 +11635,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     vitrinePrefillService = opts.service || null;
     vitrineServicesState = (sb && sb.rpc) ? "loading" : "loaded";
     renderVitrineServices(vitrineLocalServices());
-    if(!$("#vwDateFrom").value) $("#vwDateFrom").value = todayStr();
+    prefillWaitDates("#vwDateFrom", "#vwDateTo");
     var prev2 = document.querySelector('#cbStep2 [data-cb-prev]');
     if(prev2) prev2.classList.add("hidden");
     /* L'option doit exister avant de fixer la valeur : fixer .value
@@ -11423,6 +11657,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     syncWaitlistContact();
     showView("client");
     applyVitrineVisibility();
+    gotoClientRubrique("reserver");
     /* Établissement suspendu : on affiche le bandeau et on masque
        la réservation et la liste d'attente (la base refuse de toute
        façon toute insertion pour un établissement suspendu). */
@@ -11831,13 +12066,12 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var val = $("#cbEst").value;
     if(!val || !service || !date) return;
     var parts = val.split("::");
-    if(name && (email || phone)){
-      doJoinWaitlist({ owner: parts[0], estId: parts[1], name: name, service: service, dateFrom: date, dateTo: date, email: email, phone: phone, availability: "" }).then(function(r){
-        if(r.ok) toast("<b>Vous êtes en liste d'attente</b> pour « " + esc(service) + " » le " + fmtDate(date) + " — on vous prévient dès qu'une place est à pourvoir." + (r.server === false ? " (Inscription enregistrée sur cet appareil : la prévention automatique partira dès que la connexion au service est disponible.)" : ""));
-      });
-      return;
-    }
+    /* Plage horaire obligatoire : on pré-remplit le formulaire, la
+       cliente indique ses heures de disponibilité puis valide. */
     if(vitrineMode){
+      $("#vwName").value = name;
+      $("#vwEmail").value = email;
+      $("#vwPhone").value = phone;
       $("#vwService").value = service;
       $("#vwDateFrom").value = date;
       $("#vwDateTo").value = date;
@@ -11852,6 +12086,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       if(name) $("#cjName").value = name;
       if(email) $("#cjEmail").value = email;
       if(phone) $("#cjPhone").value = phone;
+      gotoClientRubrique("attente");
       var jf = document.getElementById("clientJoinForm");
       if(jf) jf.scrollIntoView({ behavior: "smooth", block: "start" });
     }
@@ -12035,15 +12270,19 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
   var cbAfterBookWaitBtn = $("#cbAfterBookWaitBtn");
   if(cbAfterBookWaitBtn) cbAfterBookWaitBtn.addEventListener("click", function(){
     if(!lastBooking) return;
-    doJoinWaitlist({ owner: lastBooking.owner, estId: lastBooking.estId, name: lastBooking.name, service: lastBooking.service, dateFrom: todayStr(), dateTo: lastBooking.date, email: lastBooking.email, phone: lastBooking.phone, availability: "", appointmentId: lastBooking.id }).then(function(r){
-      var done = $("#cbAfterBookWaitDone");
-      if(r.ok){
-        if(done) done.textContent = "Vous êtes en liste d'attente pour « " + lastBooking.service + " » entre aujourd'hui et le " + fmtDateShort(lastBooking.date) + " — on vous prévient dès qu'une place est à pourvoir plus tôt." + (r.server === false ? " (Inscription enregistrée sur cet appareil : la prévention automatique partira dès que la connexion au service est disponible.)" : "");
-        toast("<b>Vous êtes en liste d'attente</b> — on vous prévient si un créneau est à pourvoir plus tôt." + (r.server === false ? " (enregistré sur cet appareil)" : ""));
-      } else if(done){
-        done.textContent = "Inscription impossible pour le moment : réessayez depuis le formulaire « Rejoindre la liste d'attente » ci-dessous.";
-      }
-    });
+    /* Plage horaire obligatoire : formulaire pré-rempli (plage de
+       dates d'aujourd'hui au jour du rendez-vous), la cliente indique
+       ses heures de disponibilité puis valide. */
+    $("#cjEst").value = lastBooking.owner + "::" + lastBooking.estId;
+    $("#cjName").value = lastBooking.name;
+    $("#cjService").value = lastBooking.service;
+    $("#cjEmail").value = lastBooking.email;
+    $("#cjPhone").value = lastBooking.phone;
+    $("#cjDateFrom").value = todayStr();
+    $("#cjDateTo").value = lastBooking.date;
+    gotoClientRubrique("attente");
+    $("#clientJoinForm").scrollIntoView({ behavior:"smooth", block:"center" });
+    toast("<b>Presque terminé</b> — indiquez vos heures de disponibilité, puis validez : vous serez en liste d'attente immédiatement.");
   });
 
   var vwForm = $("#vitrineWaitForm");
@@ -12058,7 +12297,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var timeFrom = $("#vwTimeFrom") ? $("#vwTimeFrom").value : "", timeTo = $("#vwTimeTo") ? $("#vwTimeTo").value : "";
     if(!name || !service || !dateFrom || !dateTo){ err.textContent = "Complétez votre nom, la prestation et votre plage de dates."; err.classList.remove("hidden"); return; }
     if(!email && !phone){ err.textContent = "Indiquez votre e-mail ou votre téléphone pour être prévenu·e."; err.classList.remove("hidden"); return; }
-    if(dateTo < dateFrom){ err.textContent = "La date de fin doit être après la date de début."; err.classList.remove("hidden"); return; }
+    if(!timeFrom || !timeTo){ err.textContent = "Indiquez vos heures de disponibilité : de quelle heure à quelle heure vous pouvez venir."; err.classList.remove("hidden"); return; }
+    var chkVw = checkWaitDates(dateFrom, dateTo);
+    if(chkVw.error){ err.textContent = chkVw.error; err.classList.remove("hidden"); return; }
+    dateFrom = chkVw.from; dateTo = chkVw.to;
     if(!validTimeWindow(timeFrom, timeTo)){ err.textContent = "Plage horaire invalide : l'heure de fin doit être après l'heure de début."; err.classList.remove("hidden"); return; }
     doJoinWaitlist({ owner: vitrineMode.owner, estId: vitrineMode.estId, name: name, service: service, dateFrom: dateFrom, dateTo: dateTo, email: email, phone: phone, availability: "", timeFrom: timeFrom, timeTo: timeTo }).then(function(r){
       if(!r.ok){ err.textContent = "Inscription impossible pour le moment."; err.classList.remove("hidden"); return; }
@@ -12108,6 +12350,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       }
       sbUser = res.data.user;
       setClientSession(res.data.user);
+      gotoClientRubrique("rdv");
       toast("<b>Bonjour " + esc(clientSession.firstName || "") + "</b> — vos coordonnées sont pré-remplies.");
     }).catch(function(){ err.textContent = "Connexion impossible pour le moment."; err.classList.remove("hidden"); });
   });
@@ -12167,6 +12410,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
      téléphone (formulaire existant du panneau propositions). */
   var clNoAccountBtn = $("#clNoAccountBtn");
   if(clNoAccountBtn) clNoAccountBtn.addEventListener("click", function(){
+    gotoClientRubrique("rdv");
     var propPanel = document.getElementById("clientPropPanel");
     if(propPanel) propPanel.scrollIntoView({ behavior:"smooth", block:"start" });
     var contact = document.getElementById("clContact");
@@ -12444,6 +12688,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       });
     } else {
       showView("client");
+      gotoClientRubrique(liste === "attente" ? "attente" : "reserver");
       renderBookSlots();
     }
     /* État du créneau : encore libre, ou déjà pris ? Le bandeau ne
@@ -12525,6 +12770,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
         lastDeepLink = key;
         showView("client");
       }
+      gotoClientRubrique("rdv");
       if(contact){
         /* Lien e-mail « Voir mon rendez-vous » : le destinataire
            possède cette boîte mail — c'est la preuve d'identité (même
@@ -12600,6 +12846,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     if(key === reminderLinkDone) return;
     reminderLinkDone = key;
     showView("client");
+    gotoClientRubrique("rdv");
     var panel = $("#reminderPanel"), body = $("#reminderBody");
     if(!panel || !body) return;
     panel.classList.remove("hidden");
@@ -12820,7 +13067,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
        (Ex. un rendez-vous de 60 min à 10:00 bloque aussi 10:30.) */
     var taken = slotOverlapsConfirmed(d, estId, date, timeToMin(time), serviceDurationMin(d, estId, service));
     if(taken){
-      $("#cbNoPlaceText").textContent = "Le créneau " + service + " du " + fmtDate(date) + " à " + time + " chez " + est.name + " est déjà réservé. Rejoignez la liste d'attente : vous serez prévenu·e dès qu'une place est à pourvoir dans la plage de dates que vous choisirez.";
+      $("#cbNoPlaceText").textContent = "Le créneau " + service + " du " + fmtDate(date) + " à " + time + " chez " + est.name + " est déjà réservé. Rejoignez la liste d'attente : vous serez prévenue dès qu'une place est à pourvoir dans la plage de dates et les heures de disponibilité que vous choisirez.";
       $("#cbNoPlace").classList.remove("hidden");
       $("#cbNoPlace").scrollIntoView({ behavior:"smooth", block:"center" });
       return;
@@ -12831,7 +13078,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var apptData = { client: name, service: service, date: date, time: time, staff: "", status: "confirmed", createdAt: new Date().toISOString(), email: email, phone: phone, fromClientBooking: true };
     bookAppointmentServer(est, apptData).then(function(server){
       if(server.status === "taken"){
-        $("#cbNoPlaceText").textContent = "Le créneau " + service + " du " + fmtDate(date) + " à " + time + " chez " + est.name + " vient d'être réservé par quelqu'un d'autre. Rejoignez la liste d'attente : vous serez prévenu·e dès qu'une place est à pourvoir dans la plage de dates que vous choisirez.";
+        $("#cbNoPlaceText").textContent = "Le créneau " + service + " du " + fmtDate(date) + " à " + time + " chez " + est.name + " vient d'être réservé par quelqu'un d'autre. Rejoignez la liste d'attente : vous serez prévenue dès qu'une place est à pourvoir dans la plage de dates et les heures de disponibilité que vous choisirez.";
         $("#cbNoPlace").classList.remove("hidden");
         $("#cbNoPlace").scrollIntoView({ behavior:"smooth", block:"center" });
         return;
@@ -12889,6 +13136,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       $("#cjDateFrom").value = iso(from);
       $("#cjDateTo").value = desired;
     }
+    gotoClientRubrique("attente");
     $("#clientJoinForm").scrollIntoView({ behavior:"smooth", block:"center" });
     toast("<b>Presque terminé</b> — vérifiez votre plage de dates ci-dessous, puis validez : vous serez en liste d'attente immédiatement.");
   });
@@ -12904,6 +13152,10 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
     var dateFrom = $("#cjDateFrom").value, dateTo = $("#cjDateTo").value;
     var timeFrom = $("#cjTimeFrom") ? $("#cjTimeFrom").value : "", timeTo = $("#cjTimeTo") ? $("#cjTimeTo").value : "";
     if(!name || !service || !dateFrom || !dateTo){ err.textContent = "Complétez votre nom, la prestation et votre plage de dates."; err.classList.remove("hidden"); return; }
+    if(!timeFrom || !timeTo){ err.textContent = "Indiquez vos heures de disponibilité : de quelle heure à quelle heure vous pouvez venir."; err.classList.remove("hidden"); return; }
+    var chkCj = checkWaitDates(dateFrom, dateTo);
+    if(chkCj.error){ err.textContent = chkCj.error; err.classList.remove("hidden"); return; }
+    dateFrom = chkCj.from; dateTo = chkCj.to;
     if(!email && !phone){ err.textContent = "Indiquez votre e-mail ou votre téléphone pour être prévenu·e."; err.classList.remove("hidden"); return; }
     if(!validTimeWindow(timeFrom, timeTo)){ err.textContent = "Plage horaire invalide : l'heure de fin doit être après l'heure de début."; err.classList.remove("hidden"); return; }
     doJoinWaitlist({ owner: parts[0], estId: parts[1], name: name, service: service, dateFrom: dateFrom, dateTo: dateTo, email: email, phone: phone, availability: $("#cjWhen").value, timeFrom: timeFrom, timeTo: timeTo }).then(function(r){
@@ -12912,7 +13164,7 @@ footer.site{border-top:1px solid var(--line-soft);background:var(--bg-2);padding
       var est = null;
       d.establishments.forEach(function(x){ if(x.id === parts[1]) est = x; });
       var estName = est ? est.name : "";
-      $("#cjDoneText").innerHTML = "<b>Vous êtes bien en liste d'attente chez " + esc(estName) + ".</b> On vous prévient dès qu'une place est à pourvoir <b>entre le " + fmtDateShort(dateFrom) + " et le " + fmtDateShort(dateTo) + "</b> pour un créneau " + esc(service) + " — directement par e-mail (" + esc(email) + ") et dans l'application, sans aucune validation du prestataire : votre inscription est immédiate et automatique. Le créneau apparaîtra aussi dans « Créneaux à pourvoir pour vous » ci-dessous. Premier arrivé, premier servi." + (r.server === false ? " (Inscription enregistrée sur cet appareil : la prévention automatique partira dès que la connexion au service est disponible.)" : "");
+      $("#cjDoneText").innerHTML = "<b>Vous êtes bien en liste d'attente chez " + esc(estName) + ".</b> On vous prévient dès qu'une place est à pourvoir <b>entre le " + fmtDateShort(dateFrom) + " et le " + fmtDateShort(dateTo) + "</b> pour un créneau " + esc(service) + ", jamais après — sur un seul canal (SMS, sinon notification sur votre téléphone si l'application est installée, sinon e-mail), sans aucune validation du prestataire : votre inscription est immédiate et automatique. Le créneau apparaîtra aussi dans « Créneaux à pourvoir pour vous » ci-dessous. Premier arrivé, premier servi." + (r.server === false ? " (Inscription enregistrée sur cet appareil : la prévention automatique partira dès que la connexion au service est disponible.)" : "");
       $("#cjDone").classList.remove("hidden");
       clientMarkVerified(email, phone);
       $("#clContact").value = email || phone;
