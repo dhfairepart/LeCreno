@@ -1348,6 +1348,165 @@ section.block{padding:5.5rem 0}
     .cal-month{gap:.3rem}.cal-month .d{padding:.42rem;min-height:58px}
   }
   @media(prefers-reduced-motion:reduce){.cal-week{scroll-behavior:auto}}
+
+  /* Retouches test téléphone 2026-12-24 : navigation, notifications, calendrier */
+  body{overflow-anchor:none}
+  .notif.clickable{cursor:pointer}
+  .notif.clickable:hover{border-color:rgba(128,87,255,.55)}
+  .notif.clickable:focus-visible{outline:3px solid rgba(128,87,255,.45);outline-offset:2px}
+  .notif-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
+  .notif-delete{color:#B42318!important;border-color:rgba(180,35,24,.35)!important}
+  .notif-date{display:block;color:var(--grey);margin-top:.35rem}
+  .cal-date-controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.1rem}
+  .cal-date-field{margin:0;flex:1 1 220px;max-width:360px}
+  .cal-date-field label{margin-bottom:.3rem}
+  #calDate{min-height:52px;font-size:1.05rem!important;font-weight:800;color:#08080B;border:2px solid rgba(128,87,255,.45);background:#FBFAFF;cursor:pointer}
+  .cal-date-hint{flex:1 1 180px;color:var(--grey);font-size:.85rem;line-height:1.35;padding-bottom:.35rem}
+  .cal-month-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:.45rem;margin-bottom:.4rem}
+  .cal-month-wd span{text-align:center;font-weight:800;color:#5B5B66;font-size:.82rem}
+  .cal-month{gap:.45rem}
+  .cal-month .d{min-height:88px;padding:.65rem;border-radius:16px}
+  #view-app .cal-month .d b{font-size:17px!important;color:#08080B}
+  #view-app .cal-month .d .ev{font-size:12px!important;line-height:1.3}
+  .cal-month .d.sel{border:2px solid #8057FF;background:#F3EFFF;box-shadow:0 0 0 3px rgba(128,87,255,.14)}
+  .cal-month .d.other{opacity:.48}
+  .cal-month-detail{margin-top:1rem;border:1px solid rgba(128,87,255,.28);background:#FBFAFF;border-radius:18px;padding:1rem;scroll-margin-top:118px}
+  .cal-month-detail h4{margin:0 0 .7rem;color:#08080B}
+  .cal-month-detail .cal-row{margin-bottom:.55rem}
+  .cal-month-detail .empty{padding:1.1rem}
+  .cal-mini-day{min-height:44px;font-size:.95rem}
+  @media(max-width:640px){
+    .cal-date-field{flex-basis:calc(100% - 7.5rem);max-width:none}
+    .cal-date-hint{flex-basis:100%;padding-bottom:0}
+    .cal-month,.cal-month-wd{gap:.28rem}
+    .cal-month .d{min-height:76px;padding:.5rem .35rem;border-radius:13px}
+    #view-app .cal-month .d b{font-size:16px!important}
+    .cal-month-dots i{width:9px;height:9px}
+    .cal-mini-day{min-height:44px}
+    .notif-actions .btn{flex:1 1 130px}
+  }
+  @media(prefers-reduced-motion:reduce){.notif.clickable{transition:none}}
+
+  /* ===== Refonte design calendrier 2026-12-24 soir — premium, fond blanc ===== */
+  .cal-panel{background:linear-gradient(180deg,#FFFFFF 0%,#FCFBFF 100%);border:1px solid rgba(128,87,255,.16);border-radius:26px;box-shadow:0 24px 60px rgba(80,50,180,.08),0 2px 8px rgba(8,8,11,.04);padding:1.6rem}
+  .cal-head{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between;margin-bottom:1.3rem}
+  .cal-head-txt{max-width:560px}
+  .cal-kicker{display:inline-block;font-size:.72rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#6D3DF5;background:#F1EBFF;border:1px solid rgba(128,87,255,.25);border-radius:999px;padding:.28rem .7rem;margin-bottom:.55rem}
+  .cal-head h3{font-family:"Sora",sans-serif;font-size:1.9rem;line-height:1.05;letter-spacing:-.02em;color:#08080B;margin:0 0 .4rem}
+  .cal-head .sub{margin:0;font-size:.92rem;line-height:1.5}
+  .cal-seg{background:#F4F2FA;border:1px solid rgba(128,87,255,.18);border-radius:999px;padding:4px;box-shadow:inset 0 1px 3px rgba(8,8,11,.05)}
+  .cal-seg button{border-radius:999px;padding:.55rem 1.15rem;font-weight:800;color:#4B4B57;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+  .cal-seg button.active{background:linear-gradient(135deg,#8057FF,#6D3DF5);color:#fff;box-shadow:0 8px 20px rgba(109,61,245,.35)}
+  .cal-date-controls{background:#FFFFFF;border:1px solid rgba(128,87,255,.16);border-radius:18px;padding:.85rem 1rem;box-shadow:0 10px 30px rgba(80,50,180,.06);align-items:center}
+  .cal-date-field label{font-size:.72rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#6D3DF5}
+  #calDate{border-radius:14px;background:#FBFAFF}
+  #calPrevBtn,#calNextBtn{width:44px;height:44px;border-radius:50%;font-size:1.25rem;line-height:1;padding:0}
+  #calTodayBtn{border-radius:999px;height:44px;padding:0 1.1rem;font-weight:800}
+  .cal-legend{margin:1rem 0 .55rem}
+  .cal-legend span,.cal-service-legend span{background:#FFFFFF;border-color:rgba(8,8,11,.09);box-shadow:0 3px 10px rgba(8,8,11,.04);padding:.36rem .75rem}
+  .cal-view-title{font-family:"Sora",sans-serif;font-size:1.45rem;font-weight:800;letter-spacing:-.015em;color:#08080B;margin:.4rem 0 1rem}
+  .cal-view-title::first-letter{text-transform:uppercase}
+  .cal-month-title{text-transform:capitalize}
+  /* Mini-mois : carte élégante, masquée en vue Mois */
+  .cal-mini-wrap{max-width:430px;background:#FFFFFF;border:1px solid rgba(128,87,255,.16);border-radius:20px;padding:1rem 1.1rem;margin-bottom:1.2rem;box-shadow:0 14px 36px rgba(80,50,180,.07)}
+  .cal-mini-head b{font-size:1.02rem;text-transform:capitalize}
+  .cal-mini-head .btn{width:36px;height:36px;border-radius:50%;padding:0}
+  .cal-mini-wd span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#8A8A96}
+  .cal-mini{gap:.3rem}
+  .cal-mini-day{border:none;background:transparent;border-radius:12px;min-height:42px;transition:background .15s ease,color .15s ease,box-shadow .15s ease}
+  .cal-mini-day:hover{background:#F1EBFF}
+  .cal-mini-day.we{color:#9A9AA6}
+  .cal-mini-day.other{opacity:.35}
+  .cal-mini-day.today{background:linear-gradient(135deg,#8057FF,#6D3DF5);color:#fff;box-shadow:0 8px 18px rgba(109,61,245,.35)}
+  .cal-mini-day.sel{background:#FFFFFF;color:#6D3DF5;box-shadow:inset 0 0 0 2px #8057FF}
+  .cal-mini-day.today.sel{background:linear-gradient(135deg,#8057FF,#6D3DF5);color:#fff;box-shadow:0 8px 18px rgba(109,61,245,.35),inset 0 0 0 2px #fff}
+  .cal-mini-day .day-dot{background:#8057FF}
+  .cal-mini-day.today .day-dot{background:#fff}
+  /* Résumé du jour */
+  #calDaySummary{gap:.8rem}
+  #calDaySummary .kpi{background:#FFFFFF;border:1px solid rgba(128,87,255,.16);border-radius:18px;padding:1rem 1.1rem;box-shadow:0 12px 30px rgba(80,50,180,.06)}
+  #calDaySummary .kpi:first-child{background:linear-gradient(135deg,#8057FF,#6D3DF5);border-color:transparent;color:#fff}
+  #calDaySummary .kpi:first-child small,#calDaySummary .kpi:first-child b,#calDaySummary .kpi:first-child span{color:#fff}
+  #calDaySummary .kpi b{font-family:"Sora",sans-serif;font-size:1.55rem}
+  /* Cartes rendez-vous premium */
+  .cal-day{gap:.85rem}
+  .cal-row{border:1px solid rgba(8,8,11,.07);border-left:5px solid #8057FF;border-radius:20px;padding:1.05rem 1.15rem;background:#FFFFFF;box-shadow:0 14px 34px rgba(8,8,11,.06)}
+  .cal-row.clickable:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(109,61,245,.16)}
+  .cal-row time{font-family:"Sora",sans-serif;font-weight:800;border-right:1px solid rgba(8,8,11,.08);padding-right:1rem;align-self:stretch;justify-content:center}
+  .cal-row .info b{font-family:"Sora",sans-serif;font-size:1.05rem}
+  .cal-row .tag{border-radius:999px;font-weight:800}
+  .cal-free{background:linear-gradient(120deg,#F6F1FF,#FFFFFF 70%);border:1.5px dashed rgba(128,87,255,.5);box-shadow:none}
+  .cal-free:hover{box-shadow:0 16px 36px rgba(109,61,245,.14)}
+  .cal-propose-btn{border-radius:999px;box-shadow:0 10px 24px rgba(109,61,245,.30)}
+  .cal-now{color:#D92D20;font-size:.85rem}
+  .cal-now:before{content:"";width:9px;height:9px;border-radius:50%;background:#D92D20;flex:none;box-shadow:0 0 0 4px rgba(217,45,32,.15)}
+  .cal-now:after{content:"";height:2px;background:linear-gradient(90deg,#D92D20,rgba(217,45,32,.12));flex:1;border-radius:2px}
+  /* Semaine */
+  .cal-week{gap:.75rem}
+  .cal-week .d{background:#FFFFFF;border:1px solid rgba(8,8,11,.07);border-radius:20px;padding:.95rem .8rem;min-height:190px;box-shadow:0 14px 34px rgba(8,8,11,.05);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+  .cal-week .d:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(109,61,245,.14)}
+  .cal-week .d.we{background:#FBFAFD}
+  .cal-week .d.sel{border-color:#8057FF;box-shadow:0 0 0 3px rgba(128,87,255,.16),0 16px 38px rgba(109,61,245,.12)}
+  .cal-week .d.today{background:linear-gradient(180deg,#F6F1FF,#FFFFFF)}
+  .cal-whead{display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem}
+  .cal-wd-name{font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#8A8A96}
+  .cal-wd-num{font-family:"Sora",sans-serif;font-size:1.3rem;font-weight:800;color:#08080B;line-height:1}
+  .cal-week .d.today .cal-wd-num{background:linear-gradient(135deg,#8057FF,#6D3DF5);color:#fff;border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:0 8px 18px rgba(109,61,245,.35)}
+  .cal-whead .day-count{margin-left:auto}
+  .cal-week .d .ev{border-radius:12px;padding:.5rem .6rem;margin-bottom:.45rem;font-size:.78rem;line-height:1.35;box-shadow:0 4px 12px rgba(8,8,11,.05)}
+  .cal-week .d .ev.grey{background:#F4F4F7;color:#8A8A96;box-shadow:none;text-align:center}
+  /* Mois */
+  .cal-month-wd{gap:.55rem;margin-bottom:.55rem}
+  .cal-month-wd span{font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#8A8A96}
+  .cal-month{gap:.55rem;animation:calFade .28s ease}
+  @keyframes calFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .cal-month .d{background:#FFFFFF;border:1px solid rgba(8,8,11,.07);border-radius:18px;min-height:104px;padding:.7rem .75rem;box-shadow:0 10px 26px rgba(8,8,11,.04);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;display:flex;flex-direction:column;gap:.4rem}
+  .cal-month .d:hover{transform:translateY(-2px);border-color:rgba(128,87,255,.55);box-shadow:0 18px 40px rgba(109,61,245,.15)}
+  .cal-month .d.we{background:#FBFAFD}
+  .cal-month .d.other{opacity:.42;box-shadow:none}
+  .cal-month .d.sel{border:2px solid #8057FF;background:#F8F4FF;box-shadow:0 0 0 3px rgba(128,87,255,.16),0 16px 38px rgba(109,61,245,.13)}
+  .cal-mtop{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+  .cal-mday{font-family:"Sora",sans-serif;font-size:1.12rem;font-weight:800;color:#08080B;line-height:1}
+  .cal-month .d.we .cal-mday{color:#7A7A88}
+  .cal-month .d.today .cal-mday{background:linear-gradient(135deg,#8057FF,#6D3DF5);color:#fff;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 10px 22px rgba(109,61,245,.38)}
+  .cal-month .d .day-count{margin:0}
+  .cal-month-dots{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:auto}
+  .cal-month-dots i{width:10px;height:10px;border-radius:50%;box-shadow:0 2px 6px rgba(8,8,11,.18)}
+  .cal-month .d .ev{font-size:.76rem;font-weight:800;color:#6D3DF5}
+  .cal-month .d .ev.grey{color:#B45309}
+  .cal-month-detail{margin-top:1.2rem;background:#FFFFFF;border:1px solid rgba(128,87,255,.2);border-radius:22px;padding:1.2rem;box-shadow:0 18px 44px rgba(80,50,180,.08)}
+  .cal-month-detail h4{font-family:"Sora",sans-serif;font-size:1.2rem}
+  .cal-month-detail h4::first-letter{text-transform:uppercase}
+  @media(max-width:900px){.cal-month .d{min-height:88px}}
+  .cal-week .d .ev b{display:block;font-family:"Sora",sans-serif;font-size:.85rem;margin-bottom:.1rem}
+  .cal-week .d .ev{overflow-wrap:break-word}
+  @media(max-width:640px){
+    .cal-panel{padding:1.05rem;border-radius:22px}
+    .cal-mini-wrap{display:none}
+    .cal-month-wd span{letter-spacing:.04em;font-size:.66rem}
+    .cal-head h3{font-size:1.55rem}
+    .cal-seg{width:100%;display:flex}
+    .cal-seg button{flex:1;padding:.6rem .4rem}
+    .cal-view-title{font-size:1.22rem}
+    .cal-mini-wrap{max-width:none;padding:.85rem}
+    .cal-mini-day{min-height:44px}
+    .cal-row{padding:.95rem}
+    .cal-row time{padding-right:.7rem;min-width:3.6rem}
+    .cal-week{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:.2rem .15rem .8rem}
+    .cal-week .d{flex:0 0 min(80vw,320px);scroll-snap-align:start;min-height:170px}
+    .cal-month,.cal-month-wd{gap:.32rem}
+    .cal-month .d{min-height:78px;padding:.5rem .42rem;border-radius:15px;gap:.3rem}
+    .cal-mday{font-size:1rem}
+    .cal-month .d.today .cal-mday{width:31px;height:31px;font-size:.92rem}
+    .cal-month-dots i{width:8px;height:8px}
+    .cal-month .d .ev{font-size:.68rem}
+    .cal-month .d .day-count{min-width:18px;height:18px;font-size:.66rem}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .cal-month{animation:none}
+    .cal-row,.cal-week .d,.cal-month .d,.cal-mini-day,.cal-seg button{transition:none}
+    .cal-row.clickable:hover,.cal-week .d:hover,.cal-month .d:hover{transform:none}
+  }
 </style>
 </head>
 <body>
@@ -2399,28 +2558,29 @@ section.block{padding:5.5rem 0}
       </div>
       <!-- Calendrier -->
       <div class="tabpane hidden" data-pane="calendrier">
-        <div class="panel">
-          <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
-            <div><h3>Calendrier natif lecréno.fr</h3><p class="sub" style="margin:0">Vos rendez-vous se gèrent ici. Une annulation republie le créneau immédiatement. Un créneau repris garde la trace de son annulation : cliquez sur le badge « Repris » pour voir l'historique complet du créneau.</p></div>
-            <div class="seg" role="group" aria-label="Vue du calendrier">
+        <div class="panel cal-panel">
+          <div class="cal-head">
+            <div class="cal-head-txt"><span class="cal-kicker">Votre agenda</span><h3>Calendrier</h3><p class="sub">Une annulation republie le créneau immédiatement vers votre liste d'attente. Badge « Repris » : historique complet du créneau.</p></div>
+            <div class="seg cal-seg" role="group" aria-label="Vue du calendrier">
               <button class="active" data-calview="jour">Jour</button>
               <button data-calview="semaine">Semaine</button>
               <button data-calview="mois">Mois</button>
             </div>
           </div>
 
-          <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem">
-            <button class="btn btn-ghost btn-sm" id="calPrevBtn" type="button" style="align-self:flex-end" aria-label="Jour précédent">‹</button>
-            <div class="field" style="margin:0"><label for="calDate" style="margin-bottom:.3rem">Jour affiché</label><input id="calDate" type="date" style="min-height:42px" /></div>
-            <button class="btn btn-ghost btn-sm" id="calNextBtn" type="button" style="align-self:flex-end" aria-label="Jour suivant">›</button>
-            <button class="btn btn-ghost btn-sm" id="calTodayBtn" type="button" style="align-self:flex-end">Aujourd'hui</button>
+          <div class="cal-date-controls">
+            <button class="btn btn-ghost btn-sm" id="calPrevBtn" type="button" aria-label="Jour précédent">‹</button>
+            <div class="field cal-date-field"><label for="calDate">Choisir une date</label><input id="calDate" type="date" aria-label="Choisir le jour, le mois et l'année" /></div>
+            <button class="btn btn-ghost btn-sm" id="calNextBtn" type="button" aria-label="Jour suivant">›</button>
+            <button class="btn btn-ghost btn-sm" id="calTodayBtn" type="button">Aujourd'hui</button>
+            <span class="cal-date-hint">Touchez la date pour choisir directement le jour, le mois et l'année sur votre téléphone.</span>
           </div>
           <div class="cal-legend" aria-label="Légende des statuts du calendrier"><span><i class="lg-dot" style="background:#8057FF"></i>Confirmé</span><span><i class="lg-dot" style="background:#B45309"></i>À pourvoir</span><span><i class="lg-dot" style="background:#2563EB"></i>Proposé</span><span><i class="lg-dot" style="background:#0B6B4A"></i>Repris</span><span>Créneau libre : cliquez pour créer</span></div>
           <div class="cal-service-legend" id="calServiceLegend" aria-label="Couleurs par prestation"></div>
-            <div id="calMiniMonth" style="margin-bottom:1.1rem"></div>
+            <div id="calMiniMonth" class="cal-mini-wrap"></div>
 
           <div id="calJour">
-            <p style="font-weight:800;color:#08080B;margin-bottom:.9rem" id="calDayTitle">—</p>
+            <p class="cal-view-title" id="calDayTitle">—</p>
             <div class="kpis" id="calDaySummary" style="margin-bottom:1rem"></div>
             <div class="cal-day" id="calDayList"></div>
             <div class="empty hidden" id="calDayEmpty">
@@ -2430,13 +2590,15 @@ section.block{padding:5.5rem 0}
           </div>
 
           <div id="calSemaine" class="hidden">
-            <p style="font-weight:800;color:#08080B;margin-bottom:.9rem" id="calWeekTitle">—</p>
+            <p class="cal-view-title" id="calWeekTitle">—</p>
             <div class="cal-week" id="calWeekGrid"></div>
           </div>
 
           <div id="calMois" class="hidden">
-            <p style="font-weight:800;color:#08080B;margin-bottom:.9rem" id="calMonthTitle">—</p>
+            <p class="cal-view-title cal-month-title" id="calMonthTitle">—</p>
+            <div class="cal-month-wd" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
             <div class="cal-month" id="calMonthGrid"></div>
+            <div class="cal-month-detail" id="calMonthDetail" aria-live="polite"></div>
           </div>
 
           <form id="newApptForm" style="margin-top:1.4rem;border-top:1px solid var(--line-soft);padding-top:1.3rem">
@@ -2662,6 +2824,7 @@ section.block{padding:5.5rem 0}
           <p class="sub">Chaque créneau à pourvoir est proposé immédiatement aux seuls clients compatibles, sur un seul canal : SMS si votre option SMS est active, sinon notification sur le téléphone si l'application est installée, sinon e-mail. Et dès qu'un créneau annulé est repris, <b style="color:#08080B">vous</b> êtes prévenu·e immédiatement (statut « Créneau repris »), selon le canal choisi dans Paramètres &gt; Notifications. Les e-mails partent vraiment ; le SMS s'ajoute si vous avez choisi l'option SMS (Paramètres &gt; Option SMS), sinon vos clients sont prévenus par notification ou e-mail, jamais les deux. Chaque notification est affichée « prête à envoyer » jusqu'à ce que l'envoi réel soit confirmé — elle est alors marquée « envoyée ».</p>
           <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem">
             <button class="btn btn-ghost btn-sm" type="button" id="notifMarkAllRead">Tout marquer comme lu</button>
+            <button class="btn btn-ghost btn-sm notif-delete" type="button" id="notifDeleteAll">Tout effacer</button>
             <span style="color:var(--grey);font-size:.88rem" id="notifUnreadLabel"></span>
           </div>
           <div id="notifFeed"></div>
@@ -5490,6 +5653,14 @@ section.block{padding:5.5rem 0}
     }, delay);
   }
   function scrollToId(id, opts){ scrollToTarget(document.getElementById(id), opts); }
+  /* Changement de rubrique : toujours repartir en haut de l'espace,
+     jamais au milieu de la page précédente (test téléphone 24/12). */
+  function resetScrollTop(){
+    var jump = function(){ window.scrollTo(0, 0); if(document.documentElement) document.documentElement.scrollTop = 0; if(document.body) document.body.scrollTop = 0; };
+    jump();
+    if(window.requestAnimationFrame) requestAnimationFrame(jump);
+    setTimeout(jump, 60); setTimeout(jump, 180); setTimeout(jump, 400);
+  }
   function goBack(){
     /* Rubrique de l'accueil atteinte via le menu : retour en haut. */
     if(sectionArrived){
@@ -5550,10 +5721,7 @@ section.block{padding:5.5rem 0}
     if(name === "attente" && typeof prefillWaitDates === "function"){ prefillWaitDates("#cjDateFrom", "#cjDateTo"); prefillWaitDates("#vwDateFrom", "#vwDateTo"); }
     var title = document.getElementById("clSpaceTitle");
     if(title) title.textContent = inVitrine ? "Espace client" : "Espace client — " + CL_RUB_LABELS[name];
-    if(opts && opts.scroll){
-      var targets = { rdv:"clientApptsPanel", reserver:"prendre-rendez-vous", attente:(inVitrine ? "vitrineWaitPanel" : "clientJoinPanel"), compte:"clientAccountPanel" };
-      scrollToId(targets[name] || "clSpaceTitle", { focus: opts.focus || null, force:true });
-    }
+    if(opts && opts.scroll) resetScrollTop();
   }
   function defaultClientRubrique(){ return clientIdentified() ? "rdv" : "compte"; }
   /* ---------- Classement partout : sous-rubriques une à la fois ----------
@@ -5610,7 +5778,7 @@ section.block{padding:5.5rem 0}
       b.classList.toggle("active", i === idx);
       b.setAttribute("aria-selected", i === idx ? "true" : "false");
     });
-    if(scroll && secs[idx]) scrollToTarget(secs[idx]);
+    if(scroll && secs[idx]) resetScrollTop();
   }
   function refreshSubrub(pane){
     var st = pane.__subrub; if(!st) return;
@@ -5691,15 +5859,22 @@ section.block{padding:5.5rem 0}
   function goScroll(id){
     showView("home");
     clearSectionArrived();
-    setTimeout(function(){
-      var el = document.getElementById(id);
-      if(el){
+    sectionArrived = id;
+    updateGlobalBack();
+    /* Saut immédiat et répété brièvement : les images et l'annuaire
+       chargés après coup déplaçaient la section et /tarifs restait
+       en haut du hero. On recale sur la cible pendant la première
+       seconde, sans défilement doux qui peut être interrompu. */
+    [0, 80, 300, 700, 1200].forEach(function(delay){
+      setTimeout(function(){
+        if(sectionArrived !== id || currentViewName() !== "home") return;
+        var el = document.getElementById(id);
+        if(!el) return;
         el.classList.add("arrived");
-        sectionArrived = id;
-        updateGlobalBack();
-        scrollToTarget(el, { delay:0, force:true });
-      }
-    }, 60);
+        var top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - 104;
+        window.scrollTo(0, Math.max(0, top));
+      }, delay);
+    });
   }
   $$("[data-nav]").forEach(function(el){
     el.addEventListener("click", function(e){
@@ -7176,13 +7351,7 @@ section.block{padding:5.5rem 0}
     } else {
       refreshProData();
     }
-    if(opts && opts.scroll){
-      var pane = document.querySelector('.tabpane[data-pane="' + name + '"]');
-      /* Cible exacte : premier panneau visible de la rubrique
-         (sous-rubrique active), sinon la rubrique elle-même. */
-      var inner = pane ? Array.prototype.filter.call(pane.children, function(c){ return (c.classList.contains('panel') || c.classList.contains('dash-zone')) && !c.classList.contains('hidden') && !c.classList.contains('subrub-hidden'); })[0] : null;
-      scrollToTarget(inner || pane, { focus: opts.focus || null, force:true });
-    }
+    if(opts && opts.scroll) resetScrollTop();
   }
 
   /* ---------- Barre du haut de l'espace pro : recherche client + nouveau rendez-vous ----------
@@ -7337,7 +7506,7 @@ section.block{padding:5.5rem 0}
     if(suffix === "repris") cls += " repris";
     if(suffix === "à pourvoir") cls += " topourvoir";
     var c = calServiceColor(a.service);
-    return '<span data-appt="' + a.id + '" class="ev clickable' + cls + '" style="background:' + c.bg + ';color:' + c.fg + ';border-left-color:' + c.dot + '"><b>' + esc(a.time) + '</b> · ' + esc(a.client || "") + '<br>' + esc(a.service) + (suffix ? " · " + esc(suffix) : "") + "</span>";
+    return '<span data-appt="' + a.id + '" class="ev clickable' + cls + '" style="background:' + c.bg + ';color:' + c.fg + ';border-left-color:' + c.dot + '"><b>' + esc(a.time) + '</b>' + esc(a.client || "") + '<br>' + esc(a.service) + (suffix ? " · " + esc(suffix) : "") + "</span>";
   }
 
   /* ---------- Compatibilité liste d'attente / créneau ----------
@@ -8471,11 +8640,7 @@ section.block{padding:5.5rem 0}
     $$(".sa-nav").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-sa") === key); });
     $$(".sapane").forEach(function(p){ p.classList.toggle("hidden", p.getAttribute("data-sa") !== key); });
     saLoadSection(key);
-    if(opts && opts.scroll){
-      var sp = document.querySelector('.sapane[data-sa="' + key + '"]');
-      var sinner = sp ? Array.prototype.filter.call(sp.children, function(c){ return (c.classList.contains('panel') || c.classList.contains('dash-zone')) && !c.classList.contains('hidden') && !c.classList.contains('subrub-hidden'); })[0] : null;
-      scrollToTarget(sinner || sp, { force:true });
-    }
+    if(opts && opts.scroll) resetScrollTop();
   }
 
   function saLoadSection(key){
@@ -9824,10 +9989,17 @@ section.block{padding:5.5rem 0}
   });
   $("#calTodayBtn").addEventListener("click", function(){ $("#calDate").value = todayStr(); renderCalendar(); });
   $("#calDate").addEventListener("change", renderCalendar);
+  $("#calDate").addEventListener("input", function(){ if(this.value) renderCalendar(); });
+  /* Sélecteur natif du téléphone (jour / mois / année, type iPhone) :
+     un toucher sur le champ ouvre le sélecteur du système quand le
+     navigateur le permet ; sinon le champ date natif reste utilisable. */
+  $("#calDate").addEventListener("click", function(){
+    if(typeof this.showPicker === "function"){ try{ this.showPicker(); }catch(e){} }
+  });
 
-  /* Navigation rapide du calendrier : jour précédent / suivant. */
-  $("#calPrevBtn").addEventListener("click", function(){ shiftCalDay(-1); });
-  $("#calNextBtn").addEventListener("click", function(){ shiftCalDay(1); });
+  /* Navigation rapide : pas adapté à la vue (jour / semaine / mois). */
+  $("#calPrevBtn").addEventListener("click", function(){ if(calView === "mois") shiftCalMonth(-1); else shiftCalDay(calView === "semaine" ? -7 : -1); });
+  $("#calNextBtn").addEventListener("click", function(){ if(calView === "mois") shiftCalMonth(1); else shiftCalDay(calView === "semaine" ? 7 : 1); });
 
   /* Balayage tactile : jour suivant / précédent (vue Jour), semaine
      suivante / précédente (vue Semaine). Le défilement vertical reste
@@ -10067,7 +10239,7 @@ section.block{padding:5.5rem 0}
       else { dayNum = c - lead + 1; cellDate = new Date(y, m, dayNum); }
       var cds = cellDate.getFullYear() + "-" + String(cellDate.getMonth() + 1).padStart(2, "0") + "-" + String(cellDate.getDate()).padStart(2, "0");
       var has = dayAppts(d, est.id, cds).length > 0;
-      var cls = "cal-mini-day" + (c < lead || c >= lead + daysIn ? " other" : "") + (cds === today ? " today" : "") + (cds === ds ? " sel" : "");
+      var cls = "cal-mini-day" + (c < lead || c >= lead + daysIn ? " other" : "") + ((c % 7) >= 5 ? " we" : "") + (cds === today ? " today" : "") + (cds === ds ? " sel" : "");
       html += '<button type="button" class="' + cls + '" data-mini-day="' + cds + '">' + dayNum + (has ? '<i class="day-dot"></i>' : "") + "</button>";
     }
     html += "</div>";
@@ -10160,6 +10332,10 @@ section.block{padding:5.5rem 0}
       }).join("");
     }
 
+    var prevBtn = $("#calPrevBtn"), nextBtn = $("#calNextBtn");
+    if(prevBtn) prevBtn.setAttribute("aria-label", calView === "mois" ? "Mois précédent" : (calView === "semaine" ? "Semaine précédente" : "Jour précédent"));
+    if(nextBtn) nextBtn.setAttribute("aria-label", calView === "mois" ? "Mois suivant" : (calView === "semaine" ? "Semaine suivante" : "Jour suivant"));
+    var miniWrap = $("#calMiniMonth"); if(miniWrap) miniWrap.classList.toggle("hidden", calView==="mois");
     $("#calJour").classList.toggle("hidden", calView!=="jour");
     $("#calSemaine").classList.toggle("hidden", calView!=="semaine");
     $("#calMois").classList.toggle("hidden", calView!=="mois");
@@ -10256,11 +10432,12 @@ section.block{padding:5.5rem 0}
       if(i===0) first = dstr; if(i===6) last = dstr;
       var cell = document.createElement("div");
       cell.className = "d";
-      if(dstr === ds) cell.style.borderColor = "rgba(128,87,255,.5)";
+      if(dstr === ds) cell.classList.add("sel");
+      if(i >= 5) cell.classList.add("we");
       if(dstr === todayStr()) cell.classList.add("today");
       cell.setAttribute("tabindex","0");
       var da = dayAppts(d, est.id, dstr);
-      var html = "<b>" + names[i] + " " + day.getDate() + (da.length ? '<span class="day-dot"></span><span class="day-count">' + da.length + "</span>" : "") + "</b>";
+      var html = '<div class="cal-whead"><span class="cal-wd-name">' + names[i] + '</span><span class="cal-wd-num">' + day.getDate() + "</span>" + (da.length ? '<span class="day-count">' + da.length + "</span>" : "") + "</div>";
       if(da.length === 0) html += '<span class="ev grey">Aucun RDV</span>';
       da.forEach(function(a){
         var wkSlot = a.status === "confirmed" ? findSlotForAppt(d, a) : null;
@@ -10310,14 +10487,54 @@ section.block{padding:5.5rem 0}
       var ca = caAll.filter(function(a){ return a.status==="confirmed"; });
       if(caAll.length) cellEl.classList.add("has");
       if(cds===todayStr()) cellEl.classList.add("today");
+      if(cds===ds) cellEl.classList.add("sel");
+      if(cellDate.getDay() === 0 || cellDate.getDay() === 6) cellEl.classList.add("we");
+      if(c < lead || c >= lead + daysIn) cellEl.classList.add("other");
       cellEl.setAttribute("tabindex","0");
       cellEl.classList.add("clickable");
       cellEl.setAttribute("role", "button");
       cellEl.setAttribute("title", caAll.length ? ("Voir les " + caAll.length + " rendez-vous de ce jour") : "Aucun rendez-vous ce jour-là — cliquez pour ouvrir ce jour");
       var monthDots = ca.slice(0, 4).map(function(a){ return '<i style="background:' + calServiceColor(a.service).dot + '"></i>'; }).join("");
-      cellEl.innerHTML = "<b>" + dayNum + (caAll.length ? '<span class="day-count">' + caAll.length + "</span>" : "") + "</b>" + (ca.length ? '<span class="ev">' + ca.length + " RDV confirmé" + (ca.length > 1 ? "s" : "") + '</span><span class="cal-month-dots">' + monthDots + "</span>" : (caAll.length ? '<span class="ev grey">Annulé / à pourvoir</span>' : ""));
-      (function(dsCopy){ cellEl.addEventListener("click", function(){ gotoCalDay(dsCopy); }); })(cds);
+      cellEl.setAttribute("aria-label", fmtDate(cds) + (caAll.length ? " — " + caAll.length + " rendez-vous" : " — aucun rendez-vous"));
+      cellEl.innerHTML = '<span class="cal-mtop"><span class="cal-mday">' + dayNum + "</span>" + (caAll.length ? '<span class="day-count">' + caAll.length + "</span>" : "") + "</span>" + (ca.length ? '<span class="cal-month-dots">' + monthDots + '</span><span class="ev">' + ca.length + " RDV</span>" : (caAll.length ? '<span class="ev grey">À pourvoir</span>' : ""));
+      (function(dsCopy){
+        var selectMonthDay = function(){
+          $("#calDate").value = dsCopy;
+          renderCalendar();
+          var detail = document.getElementById("calMonthDetail");
+          if(detail){
+            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            setTimeout(function(){ detail.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); }, 60);
+          }
+        };
+        cellEl.addEventListener("click", selectMonthDay);
+        cellEl.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); selectMonthDay(); } });
+      })(cds);
       mg.appendChild(cellEl);
+    }
+
+    /* Détail du jour sélectionné, juste sous le mois : toucher une
+       date ne doit plus emmener tout en bas de la page. */
+    var monthDetail = document.getElementById("calMonthDetail");
+    if(monthDetail){
+      monthDetail.innerHTML = "";
+      var mdTitle = document.createElement("h4");
+      mdTitle.textContent = fmtDate(ds);
+      monthDetail.appendChild(mdTitle);
+      var mdAppts = dayAppts(d, est.id, ds);
+      if(mdAppts.length){
+        mdAppts.forEach(function(a){ monthDetail.appendChild(apptCardEl(d, a, {})); });
+      } else {
+        var mdEmpty = document.createElement("div");
+        mdEmpty.className = "empty";
+        mdEmpty.innerHTML = "<b>Aucun rendez-vous ce jour-là</b>Vous pouvez ouvrir ce jour pour ajouter un rendez-vous ou proposer un créneau libre.";
+        monthDetail.appendChild(mdEmpty);
+      }
+      var mdBtn = document.createElement("button");
+      mdBtn.type = "button"; mdBtn.className = "btn btn-primary btn-sm"; mdBtn.textContent = "Ouvrir ce jour";
+      mdBtn.style.marginTop = ".7rem";
+      mdBtn.addEventListener("click", function(){ gotoCalDay(ds); });
+      monthDetail.appendChild(mdBtn);
     }
 
     /* Datalists prestations / collaborateurs */
@@ -10329,7 +10546,7 @@ section.block{padding:5.5rem 0}
     d.staff.filter(function(x){ return x.estId===est.id; }).forEach(function(x){
       var o = document.createElement("option"); o.value = x.name; stl.appendChild(o);
     });
-    var naDate = $("#naDate"); if(!naDate.value) naDate.value = ds;
+    var naDate = $("#naDate"); if(naDate) naDate.value = ds;
   }
 
   /* Tous mes rendez-vous (pro) : liste triée par date, les plus
@@ -10715,8 +10932,8 @@ section.block{padding:5.5rem 0}
     calView = "jour";
     $$("[data-calview]").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-calview")==="jour"); });
     renderCalendar();
-    var el = $("#calDayList");
-    if(el) scrollToTarget(el);
+    var el = $("#calDayTitle") || $("#calDaySummary") || $("#calDayList");
+    if(el) scrollToTarget(el, { force:true });
   }
   function apptContact(d, a){
     var email = a.email || "", phone = a.phone || "";
@@ -11600,42 +11817,98 @@ section.block{padding:5.5rem 0}
   });
 
   /* ---------- Notifications & statistiques ---------- */
+  function notifDestination(n){
+    if(n.slotId || n.type === "creneau_libere" || n.type === "creneau_repris" || n.subtype === "reprise") return "creneaux";
+    if(n.type === "reservation") return "calendrier";
+    return "dashboard";
+  }
+  function deleteProNotifications(ids, done){
+    var user = currentUser(); if(!user || !currentEstId){ if(done) done(false); return; }
+    var d = userData(user.email);
+    var removed = d.notifs.filter(function(n){ return ids.indexOf(n.id) !== -1; });
+    if(!removed.length){ if(done) done(false); return; }
+    d.notifs = d.notifs.filter(function(n){ return ids.indexOf(n.id) === -1; });
+    /* Annule une poussée en attente qui contiendrait encore ces lignes,
+       supprime côté Supabase (policy propriétaire : for all), puis
+       repousse l'état restant. Sans session, suppression locale seule. */
+    if(typeof sbSyncTimer !== "undefined" && sbSyncTimer) clearTimeout(sbSyncTimer);
+    renderNotifs();
+    var finish = function(ok){
+      if(!ok){
+        d.notifs = removed.concat(d.notifs);
+        renderNotifs();
+        toast("<b>Suppression impossible</b> — la notification n'a pas pu être effacée sur le serveur. Réessayez.");
+      } else {
+        saveStore();
+        toast(ids.length > 1 ? "<b>Notifications effacées</b> pour cet établissement." : "<b>Notification effacée</b>.");
+      }
+      if(done) done(ok);
+    };
+    if(sb && sbUser && typeof db !== "undefined" && db.del){
+      Promise.all(ids.map(function(id){ return db.del("notifications", "id", id); }))
+        .then(function(results){ finish(results.every(function(r){ return r && !r.error; })); })
+        .catch(function(){ finish(false); });
+    } else finish(true);
+  }
   function renderNotifs(){
     var user = currentUser(); if(!user || !currentEstId) return;
     var d = userData(user.email);
     var feed = $("#notifFeed"); feed.innerHTML = "";
-    /* Notifications du prestataire uniquement (celles des clients sont
-       dans « Mes notifications » de l'espace client). Elles viennent de
-       la table notifications de Supabase (sbPullUserData au chargement),
-       le local ne servant que de secours hors-ligne. */
-    var items = d.notifs.filter(function(n){ return n.estId===currentEstId && n.kind==="notif" && n.audience!=="client"; }).slice(0,30);
-    var unread = items.filter(function(n){ return !n.read; }).length;
+    var allItems = d.notifs.filter(function(n){ return n.estId===currentEstId && n.kind==="notif" && n.audience!=="client"; });
+    var items = allItems.slice(0,30);
+    var unread = allItems.filter(function(n){ return !n.read; }).length;
     var badge = $("#notifTabBadge");
     if(badge){ badge.textContent = unread; badge.classList.toggle("hidden", unread === 0); }
     var ulabel = $("#notifUnreadLabel");
-    if(ulabel) ulabel.textContent = unread ? unread + " notification" + (unread > 1 ? "s" : "") + " non lue" + (unread > 1 ? "s" : "") : "Tout est lu.";
+    if(ulabel) ulabel.textContent = allItems.length ? (unread ? unread + " notification" + (unread > 1 ? "s" : "") + " non lue" + (unread > 1 ? "s" : "") : "Tout est lu.") : "";
     var markAll = $("#notifMarkAllRead");
     if(markAll) markAll.style.display = unread ? "" : "none";
+    var deleteAll = $("#notifDeleteAll");
+    if(deleteAll) deleteAll.style.display = allItems.length ? "" : "none";
     items.forEach(function(n){
       var div = document.createElement("div");
-      div.className = "notif" + (n.subtype === "reprise" ? " reprise" : "") + (!n.read ? " unread" : "");
+      div.className = "notif clickable" + (n.subtype === "reprise" ? " reprise" : "") + (!n.read ? " unread" : "");
+      div.setAttribute("role", "button");
+      div.setAttribute("tabindex", "0");
+      div.setAttribute("aria-label", "Ouvrir cette notification");
       var typeTag = (n.subtype === "reprise" || n.type === "creneau_repris")
         ? '<span class="tag tag-green" style="margin-bottom:.35rem">Créneau repris</span><br />'
         : (n.type === "creneau_libere" ? '<span class="tag tag-violet" style="margin-bottom:.35rem">Créneau à pourvoir</span><br />'
         : (n.type === "reservation" ? '<span class="tag tag-green" style="margin-bottom:.35rem">Nouveau rendez-vous</span><br />' : ""));
+      var dateTxt = n.at ? '<small class="notif-date">' + esc(fmtDateShort(String(n.at).slice(0,10))) + " à " + esc(fmtTime(n.at)) + "</small>" : "";
       div.innerHTML = (!n.read ? '<span class="unread-dot" title="Non lu"></span>' : "") +
-        '<span class="ic"' + (n.subtype === "reprise" ? ' style="background:rgba(11,138,95,.14);color:#0B6B4A"' : "") + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z" stroke="currentColor" stroke-width="1.8"/></svg></span><div>' + typeTag + safeNotifHtml(notifDisplayText(n)) + "</div>";
+        '<span class="ic"' + (n.subtype === "reprise" ? ' style="background:rgba(11,138,95,.14);color:#0B6B4A"' : "") + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.25a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9Z" stroke="currentColor" stroke-width="1.8"/></svg></span><div>' + typeTag + safeNotifHtml(notifDisplayText(n)) + dateTxt + "</div>";
+      var actions = document.createElement("div");
+      actions.className = "notif-actions";
       if(!n.read){
         var mb = document.createElement("button");
         mb.className = "btn btn-ghost btn-sm mark-read"; mb.type = "button"; mb.textContent = "Marquer comme lu";
-        mb.addEventListener("click", function(){
+        mb.addEventListener("click", function(e){
+          e.stopPropagation();
           n.read = true;
-          saveStore(); /* saveStore resynchronise la table notifications de Supabase (champ read) */
+          saveStore();
           renderNotifs();
         });
-        div.querySelector("div").appendChild(document.createElement("br"));
-        div.querySelector("div").appendChild(mb);
+        actions.appendChild(mb);
       }
+      var del = document.createElement("button");
+      del.className = "btn btn-ghost btn-sm notif-delete"; del.type = "button"; del.textContent = "Supprimer";
+      del.setAttribute("aria-label", "Supprimer cette notification");
+      del.addEventListener("click", function(e){
+        e.stopPropagation();
+        deleteProNotifications([n.id]);
+      });
+      actions.appendChild(del);
+      div.querySelector("div").appendChild(actions);
+      var openNotif = function(){
+        if(!n.read){ n.read = true; saveStore(); }
+        renderNotifs();
+        gotoTab(notifDestination(n), { scroll:true });
+      };
+      div.addEventListener("click", function(e){ if(e.target.closest("button")) return; openNotif(); });
+      div.addEventListener("keydown", function(e){
+        if((e.key === "Enter" || e.key === " ") && !e.target.closest("button")){ e.preventDefault(); openNotif(); }
+      });
       feed.appendChild(div);
     });
     $("#notifEmpty").classList.toggle("hidden", items.length > 0);
@@ -12041,6 +12314,18 @@ section.block{padding:5.5rem 0}
       saveStore(); /* resynchronise le champ read dans Supabase */
       renderNotifs();
       toast("<b>Notifications marquées comme lues</b> pour cet établissement.");
+    });
+  }
+
+  var notifDeleteAllBtn = $("#notifDeleteAll");
+  if(notifDeleteAllBtn){
+    notifDeleteAllBtn.addEventListener("click", function(){
+      var user = currentUser(); if(!user || !currentEstId) return;
+      var d = userData(user.email);
+      var ids = d.notifs.filter(function(n){ return n.estId===currentEstId && n.kind==="notif" && n.audience!=="client"; }).map(function(n){ return n.id; });
+      if(!ids.length) return;
+      if(!window.confirm("Effacer toutes les notifications de cet établissement (" + ids.length + ") ?")) return;
+      deleteProNotifications(ids);
     });
   }
 
@@ -16300,7 +16585,11 @@ section.block{padding:5.5rem 0}
      le panneau « Prendre rendez-vous » pré-rempli. Second passage
      différé : si les données arrivent de Supabase (restauration de
      session), l'état du créneau (libre / déjà pris) est recalculé. */
-  if(!seoRoutePath()) applyReserveLink();
+  if(!seoRoutePath()){
+    applyReserveLink();
+    var homeHash = (window.location.hash || "").replace(/^#/, "");
+    if(["tarifs","fonctionnement","pour-qui","avantages","a-quoi-ca-sert","nos-prestataires"].indexOf(homeHash) !== -1) goScroll(homeHash);
+  }
   if(/prendre-rendez-vous/.test(window.location.hash || "") || /[?&](etablissement|prestation|date|heure)=/.test(window.location.search || "")){
     setTimeout(applyReserveLink, 1500);
   }
