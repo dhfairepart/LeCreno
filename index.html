@@ -1402,6 +1402,35 @@ section.block{padding:5.5rem 0}
   #calDate{border-radius:14px;background:#FBFAFF}
   #calPrevBtn,#calNextBtn{width:44px;height:44px;border-radius:50%;font-size:1.25rem;line-height:1;padding:0}
   #calTodayBtn{border-radius:999px;height:44px;padding:0 1.1rem;font-weight:800}
+  /* Sélecteur de date type iPhone : bouton + molettes jour/mois/année */
+  #calDateBtn{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:52px;padding:.6rem .9rem;border:2px solid rgba(128,87,255,.45);border-radius:14px;background:#FBFAFF;color:#08080B;font-family:"Sora",sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;text-transform:capitalize}
+  #calDateBtn .cal-date-ico{color:#6D3DF5;font-size:1.15rem}
+  .wheel-backdrop{position:fixed;inset:0;background:rgba(8,8,11,.45);z-index:1200;display:flex;align-items:flex-end;justify-content:center}
+  .wheel-backdrop.hidden{display:none}
+  .wheel-sheet{background:#FFFFFF;width:100%;max-width:460px;border-radius:26px 26px 0 0;padding:1.1rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(8,8,11,.25)}
+  @media(min-width:641px){.wheel-backdrop{align-items:center}.wheel-sheet{border-radius:26px}}
+  .wheel-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.4rem}
+  .wheel-head b{font-family:"Sora",sans-serif;font-size:1.05rem;color:#08080B}
+  .wheel-cols{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:.4rem;position:relative}
+  .wheel-cols::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;background:#F1EBFF;border:1px solid rgba(128,87,255,.3);border-radius:12px;pointer-events:none}
+  .wheel-col{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent)}
+  .wheel-col::-webkit-scrollbar{display:none}
+  .wheel-pad{height:88px}
+  .wheel-item{height:44px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-family:"Sora",sans-serif;font-size:1.05rem;font-weight:600;color:#8A8A96;cursor:pointer}
+  .wheel-item.sel{color:#08080B;font-weight:900}
+  .wheel-labels{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:.4rem;text-align:center;font-size:.7rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#6D3DF5;margin-top:.2rem}
+  .wheel-actions{display:flex;gap:.6rem;margin-top:1rem}
+  .wheel-actions .btn{flex:1;min-height:50px;border-radius:999px;font-weight:800}
+  .wheel-title{background:none;border:0;font-family:"Sora",sans-serif;font-size:1.15rem;font-weight:800;color:#08080B;cursor:pointer;text-transform:capitalize;padding:.3rem 0}
+  .wheel-title span{color:#6D3DF5}
+  .wheel-nav{display:flex;gap:.4rem}
+  .wheel-nav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(128,87,255,.3);background:#FBFAFF;color:#6D3DF5;font-size:1.2rem;cursor:pointer}
+  .wheel-wd{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8A8A96;margin:.6rem 0 .3rem}
+  .wheel-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.25rem}
+  .wheel-day{aspect-ratio:1;border:0;border-radius:50%;background:none;font-family:"Sora",sans-serif;font-size:1rem;font-weight:600;color:#08080B;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .wheel-day.other{color:#C4C4CE}
+  .wheel-day.today{box-shadow:inset 0 0 0 2px rgba(128,87,255,.55)}
+  .wheel-day.sel{background:linear-gradient(135deg,#8057FF,#6D3DF5);color:#FFFFFF;font-weight:900}
   .cal-legend{margin:1rem 0 .55rem}
   .cal-legend span,.cal-service-legend span{background:#FFFFFF;border-color:rgba(8,8,11,.09);box-shadow:0 3px 10px rgba(8,8,11,.04);padding:.36rem .75rem}
   .cal-view-title{font-family:"Sora",sans-serif;font-size:1.45rem;font-weight:800;letter-spacing:-.015em;color:#08080B;margin:.4rem 0 1rem}
@@ -2570,10 +2599,37 @@ section.block{padding:5.5rem 0}
 
           <div class="cal-date-controls">
             <button class="btn btn-ghost btn-sm" id="calPrevBtn" type="button" aria-label="Jour précédent">‹</button>
-            <div class="field cal-date-field"><label for="calDate">Choisir une date</label><input id="calDate" type="date" aria-label="Choisir le jour, le mois et l'année" /></div>
+            <div class="field cal-date-field"><label for="calDateBtn">Choisir une date</label><button id="calDateBtn" type="button" aria-haspopup="dialog" aria-label="Choisir le jour, le mois et l'année"><span id="calDateLabel">—</span><span class="cal-date-ico" aria-hidden="true">▾</span></button><input id="calDate" type="hidden" /></div>
             <button class="btn btn-ghost btn-sm" id="calNextBtn" type="button" aria-label="Jour suivant">›</button>
             <button class="btn btn-ghost btn-sm" id="calTodayBtn" type="button">Aujourd'hui</button>
-            <span class="cal-date-hint">Touchez la date pour choisir directement le jour, le mois et l'année sur votre téléphone.</span>
+            <span class="cal-date-hint">Touchez la date et faites défiler le jour, le mois et l'année, comme sur iPhone.</span>
+          </div>
+          <div class="wheel-backdrop hidden" id="calWheel" role="dialog" aria-modal="true" aria-label="Choisir une date">
+            <div class="wheel-sheet">
+              <div class="wheel-head">
+                <button class="wheel-title" type="button" id="calWheelTitle" aria-label="Choisir le mois et l'année">— <span>›</span></button>
+                <div class="wheel-nav">
+                  <button type="button" id="calWheelPrev" aria-label="Mois précédent">‹</button>
+                  <button type="button" id="calWheelNext" aria-label="Mois suivant">›</button>
+                </div>
+              </div>
+              <div id="calWheelGridWrap">
+                <div class="wheel-wd"><span>Lun.</span><span>Mar.</span><span>Mer.</span><span>Jeu.</span><span>Ven.</span><span>Sam.</span><span>Dim.</span></div>
+                <div class="wheel-grid" id="calWheelGrid"></div>
+              </div>
+              <div id="calWheelPickWrap" class="hidden">
+                <div class="wheel-cols" style="grid-template-columns:1.4fr 1fr">
+                  <div class="wheel-col" id="wheelMonth" aria-label="Mois"></div>
+                  <div class="wheel-col" id="wheelYear" aria-label="Année"></div>
+                </div>
+                <div class="wheel-labels" style="grid-template-columns:1.4fr 1fr"><span>Mois</span><span>Année</span></div>
+              </div>
+              <div class="wheel-actions">
+                <button class="btn btn-ghost" type="button" id="calWheelCancel">Annuler</button>
+                <button class="btn btn-ghost" type="button" id="calWheelToday">Aujourd'hui</button>
+                <button class="btn btn-primary" type="button" id="calWheelOk">Valider ✓</button>
+              </div>
+            </div>
           </div>
           <div class="cal-legend" aria-label="Légende des statuts du calendrier"><span><i class="lg-dot" style="background:#8057FF"></i>Confirmé</span><span><i class="lg-dot" style="background:#B45309"></i>À pourvoir</span><span><i class="lg-dot" style="background:#2563EB"></i>Proposé</span><span><i class="lg-dot" style="background:#0B6B4A"></i>Repris</span><span>Créneau libre : cliquez pour créer</span></div>
           <div class="cal-service-legend" id="calServiceLegend" aria-label="Couleurs par prestation"></div>
@@ -9996,12 +10052,147 @@ section.block{padding:5.5rem 0}
   $("#calTodayBtn").addEventListener("click", function(){ $("#calDate").value = todayStr(); renderCalendar(); });
   $("#calDate").addEventListener("change", renderCalendar);
   $("#calDate").addEventListener("input", function(){ if(this.value) renderCalendar(); });
-  /* Sélecteur natif du téléphone (jour / mois / année, type iPhone) :
-     un toucher sur le champ ouvre le sélecteur du système quand le
-     navigateur le permet ; sinon le champ date natif reste utilisable. */
-  $("#calDate").addEventListener("click", function(){
-    if(typeof this.showPicker === "function"){ try{ this.showPicker(); }catch(e){} }
+  /* Sélecteur de date type iPhone : trois molettes jour / mois / année
+     qui défilent au doigt (ou à la molette), validation explicite.
+     Le champ caché #calDate garde la valeur au format AAAA-MM-JJ pour
+     tout le reste du calendrier. */
+  var WHEEL_MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  var wheelSel = { day:1, month:0, year:2026 };
+  var wheelView = { month:0, year:2026 };
+  var wheelPickMode = false;
+  function syncCalDateLabel(){
+    var inp = $("#calDate"), lab = $("#calDateLabel");
+    if(!inp || !lab) return;
+    var ds = inp.value || todayStr();
+    var p = ds.split("-");
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    lab.textContent = d.toLocaleDateString("fr-FR", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+  }
+  function wheelDaysInMonth(y, m){ return new Date(y, m + 1, 0).getDate(); }
+  function buildWheel(colId, values, selectedIdx){
+    var col = document.getElementById(colId);
+    if(!col) return;
+    var html = '<div class="wheel-pad"></div>';
+    values.forEach(function(v, i){ html += '<div class="wheel-item' + (i === selectedIdx ? " sel" : "") + '" data-idx="' + i + '">' + v + "</div>"; });
+    html += '<div class="wheel-pad"></div>';
+    col.innerHTML = html;
+    col.scrollTop = selectedIdx * 44;
+    $$(".wheel-item", col).forEach(function(it){
+      it.addEventListener("click", function(){ col.scrollTo({ top:Number(it.getAttribute("data-idx")) * 44, behavior:"smooth" }); });
+    });
+  }
+  function readWheel(colId){
+    var col = document.getElementById(colId);
+    if(!col) return 0;
+    var idx = Math.round(col.scrollTop / 44);
+    var max = $$(".wheel-item", col).length - 1;
+    return Math.max(0, Math.min(max, idx));
+  }
+  function markWheel(colId, idx){
+    var col = document.getElementById(colId);
+    if(!col) return;
+    $$(".wheel-item", col).forEach(function(it, i){ it.classList.toggle("sel", i === idx); });
+  }
+  var wheelScrollTimers = {};
+  function bindWheel(colId, onSettle){
+    var col = document.getElementById(colId);
+    if(!col) return;
+    col.addEventListener("scroll", function(){
+      markWheel(colId, readWheel(colId));
+      clearTimeout(wheelScrollTimers[colId]);
+      wheelScrollTimers[colId] = setTimeout(onSettle, 140);
+    }, { passive:true });
+  }
+  function renderWheelGrid(){
+    var title = $("#calWheelTitle");
+    if(title) title.innerHTML = WHEEL_MONTHS[wheelView.month] + " " + wheelView.year + " <span>›</span>";
+    var grid = $("#calWheelGrid");
+    if(!grid) return;
+    var first = new Date(wheelView.year, wheelView.month, 1);
+    var startOffset = (first.getDay() + 6) % 7;
+    var dim = wheelDaysInMonth(wheelView.year, wheelView.month);
+    var prevDim = wheelDaysInMonth(wheelView.year, wheelView.month - 1);
+    var today = todayStr();
+    var html = "";
+    for(var i = 0; i < 42; i++){
+      var dayNum, mOff = 0;
+      if(i < startOffset){ dayNum = prevDim - startOffset + 1 + i; mOff = -1; }
+      else if(i >= startOffset + dim){ dayNum = i - startOffset - dim + 1; mOff = 1; }
+      else dayNum = i - startOffset + 1;
+      var dObj = new Date(wheelView.year, wheelView.month + mOff, dayNum);
+      var ds = dObj.getFullYear() + "-" + String(dObj.getMonth() + 1).padStart(2, "0") + "-" + String(dObj.getDate()).padStart(2, "0");
+      var selDs = wheelSel.year + "-" + String(wheelSel.month + 1).padStart(2, "0") + "-" + String(wheelSel.day).padStart(2, "0");
+      html += '<button type="button" class="wheel-day' + (mOff !== 0 ? " other" : "") + (ds === today ? " today" : "") + (ds === selDs ? " sel" : "") + '" data-ds="' + ds + '">' + dayNum + "</button>";
+    }
+    grid.innerHTML = html;
+    $$(".wheel-day", grid).forEach(function(b){
+      b.addEventListener("click", function(){
+        var p = b.getAttribute("data-ds").split("-");
+        wheelSel = { day:Number(p[2]), month:Number(p[1]) - 1, year:Number(p[0]) };
+        wheelView = { month:wheelSel.month, year:wheelSel.year };
+        renderWheelGrid();
+      });
+    });
+  }
+  function setWheelMode(pick){
+    wheelPickMode = pick;
+    $("#calWheelGridWrap").classList.toggle("hidden", pick);
+    $("#calWheelPickWrap").classList.toggle("hidden", !pick);
+    if(pick){
+      var years = [];
+      for(var y = 2024; y <= 2032; y++) years.push(String(y));
+      buildWheel("wheelMonth", WHEEL_MONTHS, wheelView.month);
+      buildWheel("wheelYear", years, Math.max(0, Math.min(years.length - 1, wheelView.year - 2024)));
+    } else {
+      renderWheelGrid();
+    }
+  }
+  bindWheel("wheelMonth", function(){ wheelView.month = readWheel("wheelMonth"); var t = $("#calWheelTitle"); if(t) t.innerHTML = WHEEL_MONTHS[wheelView.month] + " " + wheelView.year + " <span>›</span>"; });
+  bindWheel("wheelYear", function(){ wheelView.year = 2024 + readWheel("wheelYear"); var t = $("#calWheelTitle"); if(t) t.innerHTML = WHEEL_MONTHS[wheelView.month] + " " + wheelView.year + " <span>›</span>"; });
+  function openCalWheel(){
+    var ds = $("#calDate").value || todayStr();
+    var p = ds.split("-");
+    wheelSel = { day:Number(p[2]), month:Number(p[1]) - 1, year:Number(p[0]) };
+    wheelView = { month:wheelSel.month, year:wheelSel.year };
+    setWheelMode(false);
+    $("#calWheel").classList.remove("hidden");
+  }
+  function closeCalWheel(){ $("#calWheel").classList.add("hidden"); }
+  $("#calDateBtn").addEventListener("click", openCalWheel);
+  $("#calWheelTitle").addEventListener("click", function(){ setWheelMode(!wheelPickMode); });
+  $("#calWheelPrev").addEventListener("click", function(){
+    wheelView.month--; if(wheelView.month < 0){ wheelView.month = 11; wheelView.year--; }
+    if(wheelPickMode) setWheelMode(true); else renderWheelGrid();
   });
+  $("#calWheelNext").addEventListener("click", function(){
+    wheelView.month++; if(wheelView.month > 11){ wheelView.month = 0; wheelView.year++; }
+    if(wheelPickMode) setWheelMode(true); else renderWheelGrid();
+  });
+  $("#calWheelCancel").addEventListener("click", closeCalWheel);
+  $("#calWheel").addEventListener("click", function(e){ if(e.target === this) closeCalWheel(); });
+  $("#calWheelToday").addEventListener("click", function(){
+    $("#calDate").value = todayStr();
+    closeCalWheel();
+    syncCalDateLabel();
+    renderCalendar();
+  });
+  $("#calWheelOk").addEventListener("click", function(){
+    if(wheelPickMode){
+      wheelView.month = readWheel("wheelMonth");
+      wheelView.year = 2024 + readWheel("wheelYear");
+      wheelSel.month = wheelView.month;
+      wheelSel.year = wheelView.year;
+      var maxDay = wheelDaysInMonth(wheelSel.year, wheelSel.month);
+      if(wheelSel.day > maxDay) wheelSel.day = maxDay;
+    }
+    var mm = String(wheelSel.month + 1).padStart(2, "0");
+    var dd = String(wheelSel.day).padStart(2, "0");
+    $("#calDate").value = wheelSel.year + "-" + mm + "-" + dd;
+    closeCalWheel();
+    syncCalDateLabel();
+    renderCalendar();
+  });
+  syncCalDateLabel();
 
   /* Navigation rapide : pas adapté à la vue (jour / semaine / mois). */
   $("#calPrevBtn").addEventListener("click", function(){ if(calView === "mois") shiftCalMonth(-1); else shiftCalDay(calView === "semaine" ? -7 : -1); });
@@ -10327,6 +10518,7 @@ section.block{padding:5.5rem 0}
     var dateInput = $("#calDate");
     if(!dateInput.value) dateInput.value = todayStr();
     var ds = dateInput.value;
+    if(typeof syncCalDateLabel === "function") syncCalDateLabel();
     var svcLegend = $("#calServiceLegend");
     if(svcLegend){
       var seenSvc = {}, svcNames = [];
