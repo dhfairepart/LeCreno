@@ -5721,7 +5721,8 @@ section.block{padding:5.5rem 0}
     if(name === "attente" && typeof prefillWaitDates === "function"){ prefillWaitDates("#cjDateFrom", "#cjDateTo"); prefillWaitDates("#vwDateFrom", "#vwDateTo"); }
     var title = document.getElementById("clSpaceTitle");
     if(title) title.textContent = inVitrine ? "Espace client" : "Espace client — " + CL_RUB_LABELS[name];
-    if(opts && opts.scroll) resetScrollTop();
+    /* Aller directement à la rubrique choisie, pas en haut de page. */
+    if(opts && opts.scroll && !inVitrine) scrollToTarget(document.querySelector('#view-client [data-cl-rubrique="' + name + '"]:not(.hidden):not(.cl-rub-hidden)'), { force:true, delay:30 });
   }
   function defaultClientRubrique(){ return clientIdentified() ? "rdv" : "compte"; }
   /* ---------- Classement partout : sous-rubriques une à la fois ----------
@@ -5778,7 +5779,8 @@ section.block{padding:5.5rem 0}
       b.classList.toggle("active", i === idx);
       b.setAttribute("aria-selected", i === idx ? "true" : "false");
     });
-    if(scroll && secs[idx]) resetScrollTop();
+    /* Aller directement à la sous-rubrique choisie, pas en haut de page. */
+    if(scroll && secs[idx]) scrollToTarget(secs[idx], { force:true, delay:30 });
   }
   function refreshSubrub(pane){
     var st = pane.__subrub; if(!st) return;
@@ -7351,7 +7353,10 @@ section.block{padding:5.5rem 0}
     } else {
       refreshProData();
     }
-    if(opts && opts.scroll) resetScrollTop();
+    /* Aller directement à la rubrique choisie (ex. Liste d'attente),
+       pas en haut de page : le scroll-margin du panneau dégage
+       l'en-tête fixe. */
+    if(opts && opts.scroll) scrollToTarget(document.querySelector('.tabpane[data-pane="' + name + '"]'), { force:true, delay:30 });
   }
 
   /* ---------- Barre du haut de l'espace pro : recherche client + nouveau rendez-vous ----------
@@ -8640,7 +8645,8 @@ section.block{padding:5.5rem 0}
     $$(".sa-nav").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-sa") === key); });
     $$(".sapane").forEach(function(p){ p.classList.toggle("hidden", p.getAttribute("data-sa") !== key); });
     saLoadSection(key);
-    if(opts && opts.scroll) resetScrollTop();
+    /* Aller directement à la rubrique choisie, pas en haut de page. */
+    if(opts && opts.scroll) scrollToTarget(document.querySelector('.sapane[data-sa="' + key + '"]'), { force:true, delay:30 });
   }
 
   function saLoadSection(key){
