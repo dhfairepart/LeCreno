@@ -2978,6 +2978,12 @@ section.block{padding:5.5rem 0}
           </form>
         </div>
         <div class="panel">
+          <h3>Créneaux libres proposés automatiquement</h3>
+          <p class="sub">Les annulations de rendez-vous pris dans Le Créno sont déjà proposées toutes seules à votre liste d'attente, sans aucune action de votre part. Cette option va plus loin : quand un trou libre de votre agenda correspond à une demande en liste d'attente (même prestation, durée qui tient dans le trou, date et plage horaire demandées, début dans 30 minutes ou plus), le créneau est mis à pourvoir et proposé automatiquement, sans que vous ayez à cliquer. Un trou n'est proposé qu'une fois. Les annulations reçues par téléphone ou sur un autre agenda restent à déclarer avec le bouton « Déclarer un créneau à pourvoir », car Le Créno ne peut pas les voir. Laissez cette option désactivée si vos trous sont souvent des pauses que vous ne voulez pas vendre.</p>
+          <label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:400;color:var(--grey-2);font-size:.95rem"><input type="checkbox" id="autoProposeGaps" style="margin-top:.25rem;flex:none" /> <span><b style="color:#08080B">Proposer automatiquement mes créneaux libres à la liste d'attente</b></span></label>
+          <p style="color:var(--grey);font-size:.85rem;margin-top:.8rem" id="autoProposeCurrent">—</p>
+        </div>
+        <div class="panel">
           <h3>Notifications — quand un créneau annulé est repris</h3>
           <p class="sub">Dès qu'un client de votre liste d'attente réserve un créneau annulé (premier arrivé, premier servi), vous recevez une notification directe et immédiate avec le détail : créneau (date, heure, prestation), client qui l'a repris, heure de la reprise et délai depuis l'annulation. Choisissez comment vous voulez être prévenu·e.</p>
           <form id="proNotifForm">
@@ -4451,7 +4457,7 @@ section.block{padding:5.5rem 0}
     emailProvider: "Brevo (fonction Supabase send-email)",
     emailConfigured: true, /* envoi réel branché : send-email déployée */
     smsProvider: "Brevo (fonction Supabase send-sms)",
-    smsConfigured: false,   /* → true seulement une fois la fonction send-sms déployée ET les crédits Brevo achetés */
+    smsConfigured: true,    /* fonction send-sms déployée : l'envoi part tout seul, le serveur vérifie l'option SMS active ; sans crédits Brevo, refus propre et repli push/e-mail */
     LOCK_MINUTES: 5         /* verrou premier arrivé, premier servi */
   };
 
@@ -4581,8 +4587,12 @@ section.block{padding:5.5rem 0}
       var emailRes = sendEmailNotification(email, payload);
       var done = finish("email");
       emailRes.promise.then(function(sent){
-        if(sent){ entry.emailStatus = "sent"; markEmailSent(d, slot, w.id, proNotif ? [proNotif] : []); }
-        else { entry.emailStatus = "refused"; saveStore(); }
+        if(sent){ entry.emailStatus = "sent"; markEmailSent(d, slot, w.id, proNotif ? [proNotif] : []); return; }
+        /* Échec technique : un réessai automatique, puis statut honnête. */
+        sendEmailNotification(email, payload).promise.then(function(sent2){
+          if(sent2){ entry.emailStatus = "sent"; markEmailSent(d, slot, w.id, proNotif ? [proNotif] : []); }
+          else { entry.emailStatus = "refused"; saveStore(); }
+        });
       });
       return done;
     }
@@ -5125,7 +5135,7 @@ section.block{padding:5.5rem 0}
     sbSyncing = true;
     /* photo_url = URL publique Storage uniquement ; photoLocal (repli
        data URL sur cet appareil) n'est JAMAIS envoyée à Supabase. */
-    var ests = d.establishments.map(function(e){ return { id: e.id, owner_id: oid, name: e.name, city: e.city, sector: e.sector, open_time: e.openTime || null, close_time: e.closeTime || null, photo_url: e.photoUrl || null, mode: (e.mode === "recuperation" ? "recuperation" : "agenda"), reminder_time: e.reminderTime || "09:30" }; });
+    var ests = d.establishments.map(function(e){ return { id: e.id, owner_id: oid, name: e.name, city: e.city, sector: e.sector, open_time: e.openTime || null, close_time: e.closeTime || null, photo_url: e.photoUrl || null, mode: (e.mode === "recuperation" ? "recuperation" : "agenda"), reminder_time: e.reminderTime || "09:30", auto_propose_gaps: !!e.autoProposeGaps }; });
     var svcs = d.services.map(function(x){ return { id: x.id, establishment_id: x.estId, owner_id: oid, name: x.name, duration_min: x.duration ? parseInt(x.duration,10) : null, price: x.price ? parseFloat(x.price) : null }; });
     var staff = d.staff.map(function(x){ return { id: x.id, establishment_id: x.estId, owner_id: oid, name: x.name, role: x.role || "" }; });
     var appts = d.appointments.map(function(a){ return { id: a.id, establishment_id: a.estId, owner_id: oid, client_name: a.client, service: a.service, date: a.date, time: a.time, staff: a.staff || "", status: a.status, cancelled_at: a.cancelledAt || null, source_slot_id: a.sourceSlotId || null, client_email: a.email || null, client_phone: a.phone || null }; });
@@ -5139,7 +5149,7 @@ section.block{padding:5.5rem 0}
     d.waitlist.forEach(function(w){ var k = w.estId + "::" + norm(w.name); if(!cmap[k]) cmap[k] = { id: "cli_" + w.estId + "_" + norm(w.name).replace(/[^a-z0-9]+/g,"-"), establishment_id: w.estId, owner_id: oid, name: w.name, email: waitEmail(w) || null, phone: waitPhone(w) || null }; else { cmap[k].email = cmap[k].email || waitEmail(w) || null; cmap[k].phone = cmap[k].phone || waitPhone(w) || null; } });
     var clients = Object.keys(cmap).map(function(k){ return cmap[k]; });
     return sbPushProfile()
-      .then(function(){ return upsertSafe("establishments", ests, ["mode", "reminder_time"]); })
+      .then(function(){ return upsertSafe("establishments", ests, ["mode", "reminder_time", "auto_propose_gaps"]); })
       .then(function(){ return db.upsert("services", svcs); })
       .then(function(){ return db.upsert("collaborators", staff); })
       .then(function(){ return db.upsert("appointments", appts); })
@@ -5165,7 +5175,7 @@ section.block{padding:5.5rem 0}
            peut légitimement être absent. */
         if(res.slice(0,7).indexOf(null) !== -1) return false;
         var d = blankData();
-        d.establishments = res[0].map(function(e){ return { id: e.id, name: e.name, city: e.city, sector: e.sector, openTime: e.open_time || "", closeTime: e.close_time || "", photoUrl: e.photo_url || "", mode: (e.mode === "recuperation" ? "recuperation" : "agenda"), reminderTime: e.reminder_time || "09:30" }; });
+        d.establishments = res[0].map(function(e){ return { id: e.id, name: e.name, city: e.city, sector: e.sector, openTime: e.open_time || "", closeTime: e.close_time || "", photoUrl: e.photo_url || "", mode: (e.mode === "recuperation" ? "recuperation" : "agenda"), reminderTime: e.reminder_time || "09:30", autoProposeGaps: !!e.auto_propose_gaps }; });
         d.services = res[1].map(function(x){ return { id: x.id, estId: x.establishment_id, name: x.name, duration: x.duration_min != null ? String(x.duration_min) : "", price: x.price != null ? String(x.price) : "" }; });
         d.staff = res[2].map(function(x){ return { id: x.id, estId: x.establishment_id, name: x.name, role: x.role || "" }; });
         d.appointments = res[3].map(function(a){ return { id: a.id, estId: a.establishment_id, client: a.client_name, service: a.service, date: a.date, time: a.time, staff: a.staff || "", status: a.status, cancelledAt: a.cancelled_at || undefined, sourceSlotId: a.source_slot_id || undefined, email: a.client_email || "", phone: a.client_phone || "" }; });
@@ -5181,7 +5191,7 @@ section.block{padding:5.5rem 0}
         (old.establishments || []).forEach(function(x){ oldEstById[x.id] = x; });
         d.establishments.forEach(function(e){
           var o = oldEstById[e.id];
-          if(o){ if(!e.openTime && o.openTime) e.openTime = o.openTime; if(!e.closeTime && o.closeTime) e.closeTime = o.closeTime; if(!e.photoUrl && o.photoUrl) e.photoUrl = o.photoUrl; if(!e.photoLocal && o.photoLocal) e.photoLocal = o.photoLocal; if(o.mode === "recuperation" && e.mode !== "recuperation" && !res[0].some(function(x){ return x.id === e.id && x.mode; })) e.mode = "recuperation"; if(o.reminderTime && o.reminderTime !== "09:30") e.reminderTime = o.reminderTime; }
+          if(o){ if(!e.openTime && o.openTime) e.openTime = o.openTime; if(!e.closeTime && o.closeTime) e.closeTime = o.closeTime; if(!e.photoUrl && o.photoUrl) e.photoUrl = o.photoUrl; if(!e.photoLocal && o.photoLocal) e.photoLocal = o.photoLocal; if(o.mode === "recuperation" && e.mode !== "recuperation" && !res[0].some(function(x){ return x.id === e.id && x.mode; })) e.mode = "recuperation"; if(o.reminderTime && o.reminderTime !== "09:30") e.reminderTime = o.reminderTime; if(o.autoProposeGaps && !e.autoProposeGaps) e.autoProposeGaps = true; }
         });
         sbPushSuspended = true;
         store.data[email] = d;
@@ -8082,6 +8092,7 @@ section.block{padding:5.5rem 0}
     renderVitrineLink();
     renderGoogleReviewsSettings();
 
+    if(est.autoProposeGaps) autoProposeFreeSlots(d, est);
     renderRecupPanel(d, est);
     applyModeVisibility(est);
     renderDashPrio(d, est.id);
@@ -10368,6 +10379,71 @@ section.block{padding:5.5rem 0}
     });
     return n;
   }
+  /* Proposition automatique des trous libres (option du prestataire,
+     désactivée par défaut) : pour les 4 prochains jours, chaque trou
+     de l'agenda qui correspond à une demande en liste d'attente
+     (prestation, durée qui tient, date et plage horaire strictes,
+     début dans 30 min ou plus) devient un créneau à pourvoir proposé
+     via dispatchSlotNotifications, sans clic du prestataire.
+     Déduplication : un créneau déjà à pourvoir (ou déjà proposé puis
+     expiré le même jour, même heure, même prestation) n'est jamais
+     recréé, donc aucun envoi en boucle. Les pauses/blocages ne sont
+     pas distingués des rendez-vous dans le modèle actuel : un
+     rendez-vous « Pause » confirmé occupe son trou et le protège. */
+  var autoProposeRunning = false;
+  function autoProposeFreeSlots(d, est){
+    if(!est || !est.autoProposeGaps || autoProposeRunning) return 0;
+    if(estMode(est) === "recuperation") return 0;
+    autoProposeRunning = true;
+    var created = 0;
+    try{
+      var today = todayStr();
+      for(var offset = 0; offset < 4 && created < 10; offset++){
+        var ref = new Date(today + "T12:00:00");
+        ref.setDate(ref.getDate() + offset);
+        var ds = ref.getFullYear() + "-" + String(ref.getMonth() + 1).padStart(2, "0") + "-" + String(ref.getDate()).padStart(2, "0");
+        var appts = dayAppts(d, est.id, ds);
+        var gaps = calFreeGaps(d, est, ds, appts);
+        gaps.forEach(function(gap){
+          if(created >= 10) return;
+          var byService = {};
+          d.waitlist.forEach(function(w){
+            if(w.estId !== est.id || !dateInRange(ds, w)) return;
+            var dur = serviceDurationMin(d, est.id, w.service);
+            var start = gap.s;
+            if(w.timeFrom) start = Math.max(start, timeToMin(w.timeFrom) || start);
+            if(start + dur > gap.e) return;
+            if(w.timeTo && start > (timeToMin(w.timeTo) || 0)) return;
+            var key = norm(w.service) + "|" + start;
+            if(!byService[key]) byService[key] = { service: w.service, start: start };
+          });
+          Object.keys(byService).forEach(function(key){
+            if(created >= 10) return;
+            var cand = byService[key];
+            var time = minToTime(cand.start);
+            if(slotTooSoon({ date: ds, time: time })) return;
+            var already = d.freed.some(function(f){
+              return f.estId === est.id && f.date === ds && String(f.time).slice(0, 5) === time &&
+                norm(f.service) === norm(cand.service) && f.status !== "booked";
+            });
+            if(already) return;
+            if(declareOverlapLocal(d, est, cand.service, ds, time, "")) return;
+            var slot = { id: uid(), estId: est.id, apptId: null, service: cand.service, date: ds, time: time,
+              status: "open", bookedBy: null, bookedContact: null, notified: [], lock: null,
+              cancelledAt: new Date().toISOString(), cancelledClient: null, bookedAt: null,
+              staff: "", origin: "auto" };
+            d.freed.push(slot);
+            var matches = dispatchSlotNotifications(d, est, slot);
+            pushActivity(d, est.id, "<b>Créneau libre proposé automatiquement</b> — " + esc(cand.service) + ", " + fmtDate(ds) + " à " + esc(time) + ". " + (matches.length ? matches.length + " client(s) compatible(s) prévenu(s) immédiatement." : "Aucun client compatible en liste d'attente."));
+            created++;
+          });
+        });
+      }
+      if(created) saveStore();
+    }catch(e){}
+    autoProposeRunning = false;
+    return created;
+  }
   function calFreeGapEl(d, est, ds, gap){
     var row = document.createElement("div");
     row.className = "cal-row cal-free clickable";
@@ -11538,6 +11614,12 @@ section.block{padding:5.5rem 0}
       : "Mode actuel : Agenda complet — calendrier, réservation en ligne et récupération automatique.";
     var rt = $("#reminderTime");
     if(rt) rt.value = est.reminderTime || "09:30";
+    var apg = $("#autoProposeGaps");
+    if(apg) apg.checked = !!est.autoProposeGaps;
+    var apc = $("#autoProposeCurrent");
+    if(apc) apc.textContent = est.autoProposeGaps
+      ? "Activé pour " + est.name + " : les trous compatibles de votre agenda sont proposés automatiquement à votre liste d'attente."
+      : "Désactivé pour " + est.name + " : seuls les créneaux annulés dans Le Créno partent tout seuls ; les trous libres se proposent avec le bouton « Proposer à la liste d'attente » du calendrier.";
     var rtc = $("#reminderTimeCurrent");
     if(rtc) rtc.textContent = "Rappels envoyés à " + (est.reminderTime || "09:30") + " la veille, pour les rendez-vous du lendemain pris dans Le Créno chez " + est.name + ".";
   }
@@ -11859,6 +11941,21 @@ section.block{padding:5.5rem 0}
       renderWorkspace();
       gotoTab("dashboard");
     });
+  });
+  var autoProposeBox = $("#autoProposeGaps");
+  if(autoProposeBox) autoProposeBox.addEventListener("change", function(){
+    var user = currentUser(); if(!user) return;
+    var est = currentEst(); if(!est) return;
+    est.autoProposeGaps = !!autoProposeBox.checked;
+    saveStore();
+    applyModeVisibility(est);
+    if(est.autoProposeGaps){
+      var created = autoProposeFreeSlots(userData(user.email), est);
+      toast("<b>Proposition automatique activée</b>" + (created ? " — " + created + " créneau(x) libre(s) compatible(s) proposé(s) à votre liste d'attente." : " — aucun trou compatible avec votre liste d'attente pour le moment."));
+      renderWorkspace({ keepScroll:true });
+    } else {
+      toast("<b>Proposition automatique désactivée</b> — les annulations dans Le Créno restent proposées toutes seules.");
+    }
   });
   var reminderForm = $("#reminderTimeForm");
   if(reminderForm) reminderForm.addEventListener("submit", function(e){
